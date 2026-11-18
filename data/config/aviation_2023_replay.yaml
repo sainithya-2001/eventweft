@@ -1,0 +1,82 @@
+# EVENTWEFT v0.1 — 2023 NOTAM replay configuration (TEMPLATE, NOT FROZEN)
+# Every replay parameter lives here. Code must not hard-code any of these values.
+# Fill the TODOs, run calibration, review, then freeze (see design.md §7).
+
+config_version: 1
+incident_id: faa-notam-2023-01-11
+domain: aviation
+
+ground_stop:
+  # Candidates from your selected primary sources. Jan 11, 2023 was on EST (UTC-5).
+  # Each source_id must match a source in data/seed/evidence.yaml.
+  candidates:
+    # Minute values below are model readings of the source wording, not source facts.
+    - label: FAA chronology
+      source_id: TODO
+      start: {wording: "shortly before 7:30 AM ET", precision: approximate, model_reading_utc: "2023-01-11T12:30:00Z", note: "upper bound of 'shortly before'"}
+      end:   {wording: "around 9 AM ET", precision: approximate, model_reading_utc: "2023-01-11T14:00:00Z", note: "nearest hour"}
+    - label: ICAO account
+      source_id: TODO
+      start: {wording: "ordered around 7:15 AM ET", precision: approximate, model_reading_utc: "2023-01-11T12:15:00Z", note: TODO}
+      end:   {wording: "lifted at 9:07 AM ET", precision: exact_minute, model_reading_utc: "2023-01-11T14:07:00Z", note: TODO}
+    # Fill wording from the source text itself before freezing; the wording above is from our notes.
+  selected:
+    start_utc: null                       # TODO: choose one candidate
+    end_utc: null
+    classification: assumed
+    rationale: TODO                        # why this candidate was chosen
+  scope: all_airports_departures          # ground stop applies to departures at every airport in the dataset
+
+days:
+  incident: "2023-01-11"
+  controls: ["2023-01-04", "2023-01-18", "2023-01-25", "2023-02-01"]
+  control_day_decisions:                  # one entry per candidate; decision: retained | flagged | excluded
+    - {day: "2023-01-04", decision: TODO, reason: TODO, source_id: null}
+    - {day: "2023-01-18", decision: TODO, reason: TODO, source_id: null}
+    - {day: "2023-01-25", decision: TODO, reason: TODO, source_id: null}
+    - {day: "2023-02-01", decision: TODO, reason: TODO, source_id: null}
+  calibration: ["2023-01-03", "2023-01-05", "2023-01-06", "2023-01-09"]
+  # Calibration must exclude 2023-01-10..12, all control days, and late December 2022.
+
+calibration_rules:
+  departure_rate_percentile: 95           # of observed departures per UTC hour, per airport — an inferred THROUGHPUT PROXY, not capacity
+  departure_rate_floor_per_hour: 1
+  turnaround_percentile: 10               # of (next actual dep - prev actual arr) on the same tail, per carrier
+  turnaround_floor_min: 15
+  turnaround_ceiling_min: 90
+
+sensitivity_variants:                     # declared before freezing; run and reported next to the baseline
+  departure_rate_percentiles: [90, 99]
+  ground_stop_candidates: all             # every candidate above runs as its own variant
+  position_unknown: [included, excluded]  # validation with and without position_unknown flights
+
+calibrated:                               # written by calibrate.py; classification: inferred
+  departure_rate_per_hour: {}             # {IATA: rate}
+  min_turnaround_min: {}                  # {carrier: minutes}
+
+model_rules:
+  initial_state: observed_departures_before_ground_stop_start
+  arrival_rule: departure_plus_scheduled_block_time   # assumed: no airborne holding
+  cancellations: fixed_input_removed_from_both_runs
+  diversions: fixed_input_removed_from_both_runs
+  chain_after_removed_flight: break_chain_flag_next_position_unknown
+  position_unknown_assumption: available_at_scheduled_departure                 # assumed; flagged and counted
+  same_instant_event_order: [shock_end, arrival_and_release, slot_request]
+  queue_priority: [ready_time, scheduled_departure, flight_id]
+
+validation:
+  metric: departure_delay_minutes_clipped_at_zero
+  normalized_metric: excess_delay_minutes_per_scheduled_departure   # scheduled includes cancelled flights
+  hour_basis: utc
+  control_alignment: local_clock_hour
+  reporting_airports: top_30_by_incident_day_scheduled_departures
+  recovery_threshold_min_per_hour: TODO   # set before freezing
+  min_abs_D_for_percentage_error: TODO
+  cause_alignment: arrival_side_destination_airport_arrival_hour_min_15
+  cause_mapping:
+    rotation_wait: LateAircraftDelay
+    outage_hold_plus_capacity_queue: NASDelay
+    not_attributed: [WeatherDelay, CarrierDelay, SecurityDelay]
+
+datasets:                                 # written by ingest; SHA-256 of each normalized file
+  manifest: data/normalized/manifest.json
