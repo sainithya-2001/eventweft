@@ -1,0 +1,52 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "engine-tests-on-save",
+      "description": "Run fast targeted unit and property tests when engine, domain, run, or validation code changes. The full suite runs at checkpoints.",
+      "trigger": "PostFileSave",
+      "matcher": "backend/eventweft/(engine|domains|runs|validation)/.*\\.py$",
+      "action": {
+        "type": "command",
+        "command": "[ -d backend/tests ] || { echo \"tests not scaffolded yet (task 1)\"; exit 0; }; cd backend && HYPOTHESIS_PROFILE=fast pytest -q -x tests/unit tests/properties -k \"engine or adapter or runs or validation or synthetic\""
+      },
+      "timeout": 300,
+      "enabled": true
+    },
+    {
+      "name": "schema-tests-on-save",
+      "description": "Run evidence and ingestion tests when the evidence layer, ingestion, or seed evidence changes.",
+      "trigger": "PostFileSave",
+      "matcher": "(backend/eventweft/(evidence|ingest)/.*\\.py|data/seed/evidence\\.yaml)$",
+      "action": {
+        "type": "command",
+        "command": "[ -d backend/tests ] || { echo \"tests not scaffolded yet (task 1)\"; exit 0; }; cd backend && HYPOTHESIS_PROFILE=fast pytest -q -x tests/unit tests/properties -k \"evidence or ingest or timezone or claim or utc or timeline\""
+      },
+      "timeout": 180,
+      "enabled": true
+    },
+    {
+      "name": "frozen-config-check",
+      "description": "Check the replay config against the frozen record when saved. The test skips while the config is still a template (no frozen record).",
+      "trigger": "PostFileSave",
+      "matcher": "data/config/aviation_2023_replay\\.yaml$",
+      "action": {
+        "type": "command",
+        "command": "[ -d backend/tests ] || { echo \"tests not scaffolded yet (task 1)\"; exit 0; }; [ -f backend/tests/unit/test_frozen_config.py ] || { echo \"frozen-config test not written yet (task 2)\"; exit 0; }; cd backend && pytest -q tests/unit/test_frozen_config.py"
+      },
+      "timeout": 60,
+      "enabled": true
+    },
+    {
+      "name": "frozen-config-warning",
+      "description": "Remind the agent of the validation protocol when the replay config is edited.",
+      "trigger": "PostFileSave",
+      "matcher": "data/config/aviation_2023_replay\\.yaml$",
+      "action": {
+        "type": "agent",
+        "prompt": "The replay configuration was just saved. If data/frozen/baseline_2023.json exists, this config is frozen: do not continue with further edits. Tell the user what changed, and that any post-freeze change needs data/frozen/OVERRIDE.md with a reason and date, and must be reported as a post-freeze result. If no frozen record exists yet, confirm the change does not use any January 10-12, 2023 data or any control-day outcomes to set parameters."
+      },
+      "enabled": true
+    }
+  ]
+}
