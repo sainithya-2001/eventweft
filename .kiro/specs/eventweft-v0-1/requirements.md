@@ -24,7 +24,10 @@ The incident is the **January 11, 2023 FAA NOTAM outage and nationwide ground st
 | E | Signed model error: M − D (equals −R). |
 | R | Residual: D − M. |
 | Throughput proxy | An airport's departure rate estimated from observed departures on calibration days. It is `inferred`, not measured airport capacity. |
-| Airport-hour | One airport during one UTC clock hour. |
+| Airport-hour | One airport during one UTC clock hour; flights are assigned to it by scheduled departure time. |
+| Scheduled departures (N) | All scheduled departures from an airport in an airport-hour on a day, including cancelled and diverted flights. The denominator of `excess departure delay minutes per scheduled departure`. |
+| Position status | What the model knows about where an aircraft is (`chain_observed_departure`, `chain_simulated`, `schedule_only`, `unknown`, `no_aircraft_identity`). Separate from availability basis. |
+| Availability basis | The rule that decides when a unit may start its next activity. An assumed availability never changes the position status. |
 | Frozen configuration | The replay configuration file, hashed and recorded before the baseline replay results are inspected. |
 
 ---
@@ -73,9 +76,9 @@ The incident is the **January 11, 2023 FAA NOTAM outage and nationwide ground st
 
 #### Acceptance criteria
 1. THE SYSTEM SHALL create entities of type airport, flight, and aircraft from the normalized data.
-2. THE SYSTEM SHALL create an **aircraft-rotation** dependency from each flight to the next scheduled flight operated by the same tail number on the same day.
+2. THE SYSTEM SHALL create an **aircraft-rotation** dependency from a flight to the next scheduled flight operated by the same tail number on the same day only when the link is valid. A link is valid only if the preceding flight operates in the run and its destination airport equals the succeeding flight's origin airport, with no schedule overlap.
 3. THE SYSTEM SHALL create an **airport-departure-capacity** dependency from each flight to its origin airport.
-4. IF a tail number is missing, or two flights on the same tail overlap in schedule, THEN THE SYSTEM SHALL break the rotation chain at that point, flag the affected flights, and count them in the data-quality report.
+4. IF a tail number is missing, a link is invalid because the predecessor was removed, two flights on the same tail overlap in schedule, or the preceding flight's destination differs from the succeeding flight's origin, THEN THE SYSTEM SHALL break the rotation chain at that point, record a structured reason (`removed_flight`, `schedule_overlap`, `origin_mismatch`, with both airport codes for a mismatch), flag the affected flights, and count them by reason in the data-quality report. THE SYSTEM SHALL NOT infer any aircraft movement between mismatched airports.
 5. THE SYSTEM SHALL record, for every dependency, its type, source and target entity, parameters, classification, and evidence references.
 6. THE SYSTEM SHALL reject any dependency whose source or target entity does not exist.
 
@@ -87,6 +90,7 @@ The incident is the **January 11, 2023 FAA NOTAM outage and nationwide ground st
 1. THE SYSTEM SHALL implement the engine in terms of generic concepts only: entities, activities, unit resources (one activity at a time, with a minimum gap between uses), rate resources (limited throughput), shocks (resource unavailability windows), and recovery.
 2. THE SYSTEM SHALL provide aviation behaviour only through a domain adapter and a configuration file.
 3. THE SYSTEM SHALL NOT import any domain module from the engine package; this SHALL be enforced by an automated test.
+4. THE SYSTEM SHALL include a synthetic non-aviation test that runs a model built from generic engine concepts only, with the `domains` package made unimportable, and that checks the engine source for aviation terms (design §11). The test SHALL verify hand-computed times, exact delay decomposition, determinism, and input-order independence.
 
 ## Requirement 6 — Simulation runs
 
@@ -96,15 +100,18 @@ The incident is the **January 11, 2023 FAA NOTAM outage and nationwide ground st
 1. THE SYSTEM SHALL execute S_outage and S_no_outage from the same initial state, schedule, and parameters, differing only in the ground-stop shock.
 2. THE SYSTEM SHALL set the initial state at the ground-stop start: flights that departed before it use their observed departure times; flights after it are simulated.
 3. THE SYSTEM SHALL remove observed cancelled and diverted flights from both runs as fixed inputs, and SHALL NOT let an aircraft operate a removed flight.
-4. WHEN a flight is removed THEN THE SYSTEM SHALL break the tail's rotation chain and flag the tail's next flight as `position_unknown`, because the model cannot establish where the aircraft is. A `position_unknown` flight SHALL be treated as available at its scheduled departure only under the configured assumption. Flagged flights SHALL be counted in the data-quality report and shown in the network view, and validation SHALL be reported both with and without them.
+4. WHEN a flight is removed THEN THE SYSTEM SHALL break the tail's rotation chain, SHALL NOT move the aircraft to the removed flight's destination, and SHALL set the tail's next flight to position status `unknown` with the reason `removed_flight`. A chain broken by a schedule overlap or an origin mismatch is treated the same way, with the reason `schedule_overlap` or `origin_mismatch`. Requirements 6.13 and 6.14 govern availability and reporting.
 5. THE SYSTEM SHALL compute each simulated flight's departure as the latest of: its scheduled departure, its aircraft's availability plus the minimum turnaround, and the next departure slot at its origin airport.
-6. THE SYSTEM SHALL compute simulated arrival as simulated departure plus scheduled block time, recorded as an `assumed` modelling rule.
-7. THE SYSTEM SHALL decompose each simulated delay into `outage_hold`, `capacity_queue`, and `rotation_wait` components that sum to the total delay.
-8. THE SYSTEM SHALL resolve simultaneous events in this fixed order: (1) shock ends, (2) arrivals and resource releases, (3) slot requests. Requests at the same instant SHALL be ordered by (ready time, scheduled departure, activity id). A slot that becomes free at the instant a shock ends SHALL go to the highest-priority waiting request.
-9. WHEN the same inputs and configuration are run twice THEN THE SYSTEM SHALL produce identical outputs.
+6. THE SYSTEM SHALL compute simulated arrival as simulated departure plus scheduled block time, recorded as an `assumed` modelling rule. Simulated arrival SHALL NOT be used in any validation metric, and simulated departure delay SHALL NOT be treated as equal to observed arrival delay.
+7. THE SYSTEM SHALL decompose each simulated delay into `rotation_wait`, `outage_hold`, and `capacity_queue` over mutually exclusive, consecutive time intervals, and SHALL report delay that accrued before the run start T0 separately as `pre_t0_backlog` (design §5.2c). All values SHALL be integer seconds and at least 0. The three components SHALL sum exactly to the post-T0 delay, and the four parts together SHALL sum exactly to the total delay `simulated start − scheduled start`, with no tolerance. `pre_t0_backlog` is a separate non-disruption diagnostic, SHALL be identical in S_outage and S_no_outage under the same initial conditions, SHALL remain in total departure delay, and SHALL NOT be included in `capacity_queue` or any disruption-component attribution. Time before the activity is ready is `rotation_wait`; time after it is ready and inside a shock window is `outage_hold`; all other waiting time is `capacity_queue`.
+8. THE SYSTEM SHALL resolve simultaneous events with a coordinator that does not depend on SimPy tie-breaking, `PriorityResource` ordering, or process creation order. At each instant the phases run in this order: (0) `shock_end`, (1) `shock_start`, (2) `release`, (3) `request`, (4) `grant` (design §5.2a). Requests SHALL be ordered by (ready time, scheduled start, activity id). Event ids `(kind, entity_id, ordinal)` SHALL be unique and deterministic within a run, including repeated events for the same entity. Events SHALL be ordered by the canonical sort key `(time, phase, phase_key, kind, entity_id, ordinal)` in design §5.2a, with ids compared by Unicode code point; the processed order SHALL be recorded in the run result. A shock window is half-open: a grant is allowed at the instant a shock ends and blocked at the instant a shock starts. A slot that is free when a shock ends SHALL go to the lowest-key queued request, including a request that became ready at that same instant.
+9. WHEN the same inputs and configuration are run twice, or the same model is given with its activities, units, resources, and shocks in a different order, THEN THE SYSTEM SHALL produce byte-identical outputs.
 10. THE SYSTEM SHALL derive a state for every rate resource in each time step: `operational` (no queue, no shock), `disrupted` (shock active), `recovering` (shock ended, queue not yet cleared), and `restored` (queue cleared after a shock).
 11. THE SYSTEM SHALL record the time each airport enters `restored` as its modelled recovery time.
 12. THE SYSTEM SHALL never grant more starts from a rate resource than its configured rate allows in any window.
+13. THE SYSTEM SHALL record for every activity a position status and a separate availability basis (design §5.2b). An assumed availability, such as availability at scheduled departure for a `position_unknown` flight under the configured assumption, SHALL NOT change the position status. An unknown position SHALL NOT be labelled confirmed, observed, or located at any airport in code, API, or interface.
+14. THE SYSTEM SHALL count flights with position status `unknown` in the data-quality report, show them in the network view, and report validation with them included and excluded (design §8.1).
+15. THE SYSTEM SHALL represent every engine time as an integer number of seconds, treat shock windows as half-open `[start, end)`, and space rate-resource grants by `ceil(3600 / rate)` seconds. A shock that targets a unit resource SHALL be rejected at model validation in v0.1.
 
 ## Requirement 7 — Run records and frozen configuration
 
@@ -130,21 +137,25 @@ The incident is the **January 11, 2023 FAA NOTAM outage and nationwide ground st
 1. THE SYSTEM SHALL use the configured matched control Wednesdays (default: January 4, January 18, January 25, and February 1, 2023).
 2. THE SYSTEM SHALL compute, per airport-hour and in aggregate: M, D, E, R, and percentage error where |D| exceeds the configured minimum.
 3. THE SYSTEM SHALL compute D against the control mean, and SHALL also report the minimum and maximum of the control days as a variability band.
-4. THE SYSTEM SHALL use departure delay minutes with negative values clipped to zero, for both observed and modelled data.
-5. THE SYSTEM SHALL report: excess departure delay minutes (modelled and observed), excess delay minutes per scheduled departure (scheduled departures including cancelled flights, so traffic-volume differences between days do not read as disruption), the hour of peak disruption, recovery time (the first hour after which excess delay stays below the configured threshold for two consecutive hours), and the late-arriving-aircraft contribution.
+4. THE SYSTEM SHALL use departure delay minutes with negative values clipped to zero, for both observed and modelled data, assigned to airport-hours by scheduled departure time, and computed over the same set of flights on the observed and modelled sides (design §8.1).
+5. THE SYSTEM SHALL make simulated departure delay versus observed departure delay the primary validation comparison, and SHALL report `total excess departure delay minutes` (modelled and observed) and `excess departure delay minutes per scheduled departure` (a system-level delay-burden metric, not the average delay among operated flights), using the exact formulas in design §8.1. The normalized control mean SHALL be the mean of per-day ratios, each control day divided by its own scheduled departure count, and the denominator SHALL be all scheduled departures, including cancelled flights. No eligible-only metric is defined in v0.1. Undefined values (no scheduled departures) SHALL be stored as null and never treated as zero. The report SHALL also include the hour of peak disruption and recovery time (the first hour after which excess delay stays below the configured threshold for two consecutive hours).
+5a. THE SYSTEM SHALL report scheduled departures, cancellations, operated departures, diversions, flights missing required data, and eligible flights as separate counts for every airport-hour on the incident day and every control day, and SHALL satisfy `scheduled = cancelled + operated` and `operated = diverted + missing + eligible`. THE SYSTEM SHALL display these counts alongside every raw and normalized validation metric in the interface and API. v0.1 SHALL NOT report an eligible-only (per operated flight) metric unless its definition and interpretation are first documented.
+5b. THE SYSTEM SHALL include only eligible flights (operated, not diverted, with required fields and a valid departure delay) in every delay numerator, raw and normalized, observed and modelled. Cancelled flights SHALL NOT be assigned a delay of zero or any other value. Diverted flights SHALL be removed from both runs, SHALL be excluded from the observed and modelled numerators, and SHALL remain in the scheduled-departure denominator. THE SYSTEM SHALL state this treatment in the limitations panel.
 6. THE SYSTEM SHALL report results for the configured set of reporting airports and for the whole network.
 7. THE SYSTEM SHALL record, for every candidate control day, a decision (`retained`, `flagged`, or `excluded`) with a reason and, where relevant, a source. Flagged days stay in the calculation but are marked; excluded days are removed. Both appear in the results.
 8. THE SYSTEM SHALL NOT present results as flight-by-flight causal claims.
 9. THE SYSTEM SHALL store each validation output as a ValidationRecord linking the outage run, the no-outage run, the control days used, the metric definitions, and the results.
 
-## Requirement 9 — Delay-cause comparison
+## Requirement 9 — Delay-cause diagnostic
 
-**User story:** As an incident researcher, I want to use BTS delay categories to check the mechanism, not just the totals.
+**User story:** As an incident researcher, I want to see the BTS delay categories next to the model's delay components, without the two being treated as the same measurement.
 
 #### Acceptance criteria
-1. THE SYSTEM SHALL compare modelled `rotation_wait` with observed `LateAircraftDelay` excess, and modelled `outage_hold + capacity_queue` with observed `NASDelay` excess, aligned on the arrival side: modelled components are carried to each flight's modelled arrival, counted only for flights whose modelled arrival delay is 15 minutes or more (matching the BTS rule), and aggregated by destination airport and arrival hour; observed cause minutes are aggregated by destination airport and actual arrival hour.
+1. THE SYSTEM SHALL show BTS delay-cause minutes as an observed diagnostic, aggregated by destination airport and actual arrival hour, as Jan 11 minus the control mean with the control band, labelled `observed`.
 2. THE SYSTEM SHALL report weather, carrier, and security delay minutes separately, labelled `not attributed`.
-3. THE SYSTEM SHALL title the comparison "Approximate mechanism comparison — not causal proof" and state why: NAS delay covers more than ground stops, and a late-aircraft code does not show where the original delay began.
+3. THE SYSTEM SHALL show modelled `pre_t0_backlog`, `rotation_wait`, `outage_hold`, and `capacity_queue` in a separate panel, aggregated by origin airport and scheduled departure hour, labelled `modelled`.
+4. THE SYSTEM SHALL NOT compute any difference, ratio, error, or percentage between BTS cause minutes and modelled components, and SHALL NOT treat departure delay and arrival delay as interchangeable. A numerical late-aircraft attribution is deferred until a method is defined and reviewed.
+5. THE SYSTEM SHALL title the observed panel "Observed delay-cause diagnostic — not causal proof" and state why: NAS delay covers more than ground stops, BTS populates cause minutes only for flights arriving 15 or more minutes late, and a late-aircraft code does not show where the original delay began.
 
 ## Requirement 10 — Labelling in the interface
 
@@ -164,7 +175,7 @@ The incident is the **January 11, 2023 FAA NOTAM outage and nationwide ground st
 2. THE SYSTEM SHALL provide an **Evidence and Timeline** view listing claims with their classification and source, and plotting the incident timeline in UTC with local-time tooltips.
 3. THE SYSTEM SHALL provide a **Dependency Network** view at airport level, with drill-down to an airport's flights and a single tail's rotation chain.
 4. WHEN a user selects a dependency THEN THE SYSTEM SHALL show its type, parameters, classification, and evidence.
-5. THE SYSTEM SHALL provide a **Simulation and Validation** view showing airport states over time, M, D, E per airport over time, the aggregate metrics, the control-day decisions, and the delay-cause comparison.
+5. THE SYSTEM SHALL provide a **Simulation and Validation** view showing airport states over time, M, D, E per airport over time, the aggregate metrics with the six cohort counts beside each, the control-day decisions, the observed delay-cause diagnostic, and the modelled delay components.
 6. THE SYSTEM SHALL provide simulation controls to run the ground-stop scenario and the no-ground-stop baseline separately, to load the frozen baseline runs, and to show each run record.
 7. THE SYSTEM SHALL load the preloaded investigation without any login.
 
@@ -178,13 +189,16 @@ The incident is the **January 11, 2023 FAA NOTAM outage and nationwide ground st
 ## Requirement 13 — Testing
 
 #### Acceptance criteria
-1. THE SYSTEM SHALL include property-based tests (Hypothesis) for: identical inputs give identical outputs; no negative delays; delay components sum to total delay; every dependency references existing entities; running a child scenario never alters its parent scenario or run records; every accepted claim has a valid source; every normalized timestamp is timezone-aware UTC; a removed flight never appears in a simulated rotation; no rate resource exceeds its configured rate in any window; re-running from a stored run record reproduces identical outputs; every run record contains the engine version and the full parameter set.
+1. THE SYSTEM SHALL include property-based tests (Hypothesis) for: identical inputs give identical outputs; no negative delays; every dependency references existing entities; running a child scenario never alters its parent scenario or run records; every accepted claim has a valid source; every normalized timestamp is timezone-aware UTC; a removed flight never appears in a simulated rotation; no rate resource exceeds its configured rate in any window; re-running from a stored run record reproduces identical outputs; every run record contains the engine version and the full parameter set; delay components and `pre_t0_backlog` are non-negative integers that sum exactly to the total and tile `[scheduled start, simulated start)` without overlap; every rotation link and chain status has predecessor destination equal to successor origin; cohort counts satisfy the identities in Requirement 8.5a; event order is independent of input order and ties are broken by stable keys; shuffling the order of model inputs gives byte-identical outputs.
 2. THE SYSTEM SHALL include a test that M equals zero for every airport-hour when S_outage and S_no_outage are given the same shock configuration.
 3. THE SYSTEM SHALL include the frozen-configuration test (Requirement 7.4) and the engine-isolation test (Requirement 5.3).
 4. THE SYSTEM SHALL include a synthetic scenario test (two airports, several aircraft, simultaneous ready times, and a ground stop ending at the same instant as a release) with hand-computed expected departure times, run before any BTS data is used.
+5. THE SYSTEM SHALL include the synthetic non-aviation engine test (Requirement 5.4).
+6. THE SYSTEM SHALL register the Hypothesis profiles `fast` and `full` in one place, select the profile only through `HYPOTHESIS_PROFILE`, fail on an unknown profile name, and print the active profile in the test header. Test selection for hooks SHALL use pytest markers, and an automated check SHALL fail if any hook filter selects zero tests (design §11.1).
+7. THE SYSTEM SHALL include unit tests for valid and invalid aircraft location continuity, cohort counting and numerator eligibility, event tie-breaking, and pre-T0 backlog separation (design §11).
 
 ## Requirement 14 — Documentation of limits
 
 #### Acceptance criteria
-1. THE SYSTEM SHALL document, in the repository and in the interface: BTS covers only reporting carriers' domestic flights; cancellations are fixed inputs, not predictions; arrival times assume no airborne holding; the outage's effects before the ground-stop start are outside the modelled window; and the delay-cause mapping is approximate.
+1. THE SYSTEM SHALL document, in the repository and in the interface: BTS covers only reporting carriers' domestic flights; cancellations are fixed inputs, not predictions; arrival times assume no airborne holding; the outage's effects before the ground-stop start are outside the modelled window; BTS cause codes are an observed arrival-side diagnostic with no numerical link to modelled departure-delay components; and diverted flights are removed from both runs.
 2. THE SYSTEM SHALL show validation failures and misses with the same prominence as successes.

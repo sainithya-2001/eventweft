@@ -9,7 +9,8 @@ inclusion: always
 - Time zones: `airportsdata` for airport → IANA zone; `zoneinfo` for conversion.
 - Frontend: Next.js (App Router), React, TypeScript (strict), React Flow.
 - Tests: pytest and Hypothesis. Run with `cd backend && pytest -q`.
-- Hypothesis profiles: `fast` (few examples, used by on-save hooks) and `full` (checkpoints and release). Select with `HYPOTHESIS_PROFILE=full`.
+- Hypothesis profiles `fast` and `full` are registered only in `backend/tests/conftest.py` (design §11.1). Select with `HYPOTHESIS_PROFILE` (default `fast`; an unknown name is an error). Checkpoints and release run with `HYPOTHESIS_PROFILE=full`. Never set `max_examples` or `derandomize` in an individual test.
+- Select tests with pytest markers (`-m`), not `-k`. Every test module declares an area marker from `backend/pytest.ini`. `scripts/check_test_selection.py` must show that every hook filter selects at least one test.
 
 ## Conventions
 - Type hints everywhere; `mypy --strict` on `engine/` and `validation/`.
