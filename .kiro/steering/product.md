@@ -19,4 +19,4 @@ Infrastructure risk analysts and incident researchers. Design for someone who wi
 - EVENTWEFT does not predict disasters, replace operators, or make decisions.
 
 ## Out of scope for v0.1
-AI extraction, Butterfly Lab branching UI, Reverse Butterfly, the November 2026 investigation, maps, Monte Carlo runs, the electricity domain, report export. Do not build these unless the task says so; do keep the schema ready for them.
+AI extraction, Butterfly Lab branching UI, Reverse Butterfly, the November 2026 investigation, maps, Monte Carlo runs, the electricity domain, report export, numerical late-aircraft attribution. Do not build these unless the task says so; do keep the schema ready for them.

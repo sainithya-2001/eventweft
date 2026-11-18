@@ -59,24 +59,33 @@ model_rules:
   arrival_rule: departure_plus_scheduled_block_time   # assumed: no airborne holding
   cancellations: fixed_input_removed_from_both_runs
   diversions: fixed_input_removed_from_both_runs
+  cancelled_and_diverted_in_delay_numerators: excluded_both_sides   # both stay in the scheduled-departure denominator
+  pre_t0_backlog: separate_diagnostic_not_in_capacity_queue
   chain_after_removed_flight: break_chain_flag_next_position_unknown
+  chain_origin_mismatch: break_chain_flag_position_unknown_reason_origin_mismatch   # link valid only if predecessor destination == successor origin
   position_unknown_assumption: available_at_scheduled_departure                 # assumed; flagged and counted
-  same_instant_event_order: [shock_end, arrival_and_release, slot_request]
+  same_instant_event_order: [shock_end, shock_start, release, request, grant]   # engine invariant (design 5.2a); the schema rejects any other value
+  event_sort_key: [time, phase, phase_key, kind, entity_id, ordinal]            # engine invariant; event ids (kind, entity_id, ordinal) are unique per run
   queue_priority: [ready_time, scheduled_departure, flight_id]
 
 validation:
   metric: departure_delay_minutes_clipped_at_zero
-  normalized_metric: excess_delay_minutes_per_scheduled_departure   # scheduled includes cancelled flights
+  raw_metric: "total excess departure delay minutes"
+  normalized_metric: "excess departure delay minutes per scheduled departure"   # system-level delay burden; denominator = all scheduled departures, including cancelled flights; not the average delay among operated flights; no eligible-only metric in v0.1
+  cohort_counts_displayed_with_metrics: [scheduled, cancelled, operated, diverted, missing, eligible]
   hour_basis: utc
   control_alignment: local_clock_hour
   reporting_airports: top_30_by_incident_day_scheduled_departures
-  recovery_threshold_min_per_hour: TODO   # set before freezing
-  min_abs_D_for_percentage_error: TODO
-  cause_alignment: arrival_side_destination_airport_arrival_hour_min_15
-  cause_mapping:
-    rotation_wait: LateAircraftDelay
-    outage_hold_plus_capacity_queue: NASDelay
+  summary_window_utc: TODO                # contiguous UTC hours; set before freezing
+  recovery_threshold_raw_min_per_hour: TODO   # set before freezing
+  recovery_threshold_norm_min_per_departure: TODO
+  min_abs_D_raw_for_percentage_error: TODO
+  min_abs_D_norm_for_percentage_error: TODO
+  delay_cause_diagnostic:                 # observed arrival-side BTS diagnostic; no numerical comparison with modelled components
+    alignment: destination_airport_actual_arrival_hour
+    fields: [CarrierDelay, WeatherDelay, NASDelay, SecurityDelay, LateAircraftDelay]
     not_attributed: [WeatherDelay, CarrierDelay, SecurityDelay]
+    late_aircraft_attribution: deferred
 
 datasets:                                 # written by ingest; SHA-256 of each normalized file
   manifest: data/normalized/manifest.json

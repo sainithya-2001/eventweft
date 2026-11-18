@@ -205,11 +205,12 @@ Evaluate aggregate results, not individual-flight causal claims.
 
 Initial metrics:
 
-- Excess departure delay minutes.
+- `total excess departure delay minutes`.
+- `excess departure delay minutes per scheduled departure`. This is a system-level delay-burden metric: excess delay minutes divided by all scheduled departures, including cancelled flights. It is not the average delay among operated flights.
+- Counts of scheduled departures, operated departures, cancellations, diversions, flights missing required data, and eligible flights, shown with every metric so exclusions are visible.
 - Departure delay by airport and hour.
 - Peak delay timing.
 - Recovery profile.
-- Late-arriving-aircraft delay contribution.
 - Difference between modelled and observed excess delay.
 - Percentage error where the denominator makes that meaningful.
 
@@ -223,7 +224,7 @@ Keep recorded BTS delay categories distinct:
 - Carrier.
 - Security.
 
-NAS and late-arriving-aircraft categories are relevant indicators for evaluating the model. Weather, carrier, and security delays must be reported separately rather than automatically attributed to the ground stop.
+NAS and late-arriving-aircraft categories are shown in v0.1 as observed diagnostics only. They are not compared numerically with modelled delay components, because BTS cause codes describe arrival delay and v0.1 validates departure delay. A numerical late-arriving-aircraft contribution and any causal attribution are deferred until a defensible method is defined and reviewed. Weather, carrier, and security delays must be reported separately rather than automatically attributed to the ground stop.
 
 These categories are not perfect causal labels. In particular, a late-arriving-aircraft code does not prove that every such delay originated with the ground stop.
 

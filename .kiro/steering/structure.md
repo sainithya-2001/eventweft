@@ -9,7 +9,7 @@ inclusion: always
 - `backend/eventweft/ingest/`: BTS normalization and time-zone handling.
 - `backend/eventweft/evidence/`: sources, claims, classification rules.
 - `backend/eventweft/runs/`: scenarios, run records, freezing.
-- `backend/eventweft/validation/`: M, D, E metrics and delay-cause comparison.
+- `backend/eventweft/validation/`: M, D, E metrics and the observed delay-cause diagnostic.
 - `backend/eventweft/api/`: FastAPI routes.
 - `frontend/`: Next.js app.
 - `data/config/aviation_2023_replay.yaml`: every replay parameter. Code must not contain replay parameter values.
