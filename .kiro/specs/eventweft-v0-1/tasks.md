@@ -29,9 +29,9 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - [x] 3.8 Run `scripts/check_test_selection.py` for the engine hook expression and confirm it collects tests.
   - _Requirements: 5.1–5.3, 6.4, 6.5, 6.7–6.15, 13.3, 13.7_
 
-- [ ] 4. Synthetic scenario tests
-  - [ ] 4.1 Aviation-flavoured scenario: two airports, several aircraft, simultaneous ready times, a ground stop ending at the same instant as a slot release, and one removed flight. Include the design §5.2a worked vector and one case per same-instant rule. Hand-compute the expected departure times and delay components, commit them in the test, and make it pass.
-  - [ ] 4.2 Non-aviation test `tests/unit/test_engine_domain_agnostic.py` per design §11: laboratory model, `domains` blocked in a subprocess, aviation-term scan of `engine/`, hand-computed expected values, decomposition, determinism, and input-shuffle checks.
+- [x] 4. Synthetic scenario tests
+  - [x] 4.1 Aviation-flavoured scenario: two airports, several aircraft, simultaneous ready times, a ground stop ending at the same instant as a slot release, and one removed flight. Include the design §5.2a worked vector and one case per same-instant rule. Hand-compute the expected departure times and delay components, commit them in the test, and make it pass.
+  - [x] 4.2 Non-aviation test `tests/unit/test_engine_domain_agnostic.py` per design §11: laboratory model, `domains` blocked in a subprocess, aviation-term scan of `engine/`, hand-computed expected values, decomposition, determinism, and input-shuffle checks.
   - _Requirements: 5.4, 6.4, 6.8, 13.4, 13.5_
 
 - [ ] 5. Engine property tests (Hypothesis, synthetic models)
