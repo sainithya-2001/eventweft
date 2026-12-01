@@ -431,6 +431,37 @@ def test_every_grant_respects_its_units_min_gap(case: Case) -> None:
 
 
 @given(engine_cases())
+def test_every_grant_goes_to_the_lowest_queue_key_queued_at_that_instant(case: Case) -> None:
+    """Replays the trace: a request joins its resource's queue, a grant removes the granted one.
+
+    At each grant, no request still queued at the same rate resource (including one that
+    became ready at that same instant) has a lower (ready, scheduled_start, activity_id).
+    """
+    import json
+
+    result = run_case(case)
+    resource_of = {a.id: a.rate_resource_id for a in case.model.activities}
+    queues: dict[str, set[tuple[int, int, str]]] = {r.id: set() for r in case.model.rate_resources}
+    grants = 0
+    for e in (json.loads(x) for x in result.event_trace):
+        time, phase, key, kind, entity = e[0], e[1], e[2], e[3], e[4]
+        if kind == "request":
+            assert phase == 3
+            queues[resource_of[entity]].add((key[0], key[1], key[2]))
+        elif kind == "grant":
+            assert phase == 4
+            granted = (key[1], key[2], key[3])
+            queue = queues[entity]
+            assert granted in queue, f"grant at {time} for a request that was not queued"
+            lower = [k for k in queue if k < granted]
+            assert lower == [], f"grant at {time} on {entity} skipped lower keys {sorted(lower)}"
+            queue.remove(granted)
+            grants += 1
+    assert grants == len(simulated(result))
+    assert all(not q for q in queues.values()), "a request was never granted"
+
+
+@given(engine_cases())
 def test_each_simulated_activity_is_granted_once_after_it_is_ready(case: Case) -> None:
     result = run_case(case)
     durations = {a.id: a.duration for a in case.model.activities}
