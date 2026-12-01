@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eventweft"
+version = "0.1.0"
+description = "Evidence-grounded incident investigation and cascading consequence simulation."
+license = { text = "MIT" }
+requires-python = ">=3.12"
+# One-line justification per dependency (tech.md convention).
+dependencies = [
+  "fastapi>=0.115",         # HTTP API
+  "uvicorn>=0.30",          # ASGI server for the API
+  "pydantic>=2.7",          # validated models between layers, replay config schema
+  "pyyaml>=6.0",            # read the replay configuration and seed evidence
+  "simpy>=4.1",             # simulation clock for the engine
+  "networkx>=3.3",          # dependency network
+  "pandas>=2.2",            # flight tables
+  "pyarrow>=16",            # Parquet storage of normalized data
+  "sqlalchemy>=2.0",        # investigation objects
+  "psycopg[binary]>=3.2",   # PostgreSQL driver for SQLAlchemy
+  "airportsdata>=20240101", # airport to IANA time-zone lookup
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",       # test runner
+  "hypothesis>=6.100", # property-based tests
+  "mypy>=1.10",        # strict typing on engine/ and validation/
+]
+
+[tool.setuptools.packages.find]
+include = ["eventweft*"]
+
+[tool.mypy]
+python_version = "3.12"
+
+[[tool.mypy.overrides]]
+module = ["eventweft.engine", "eventweft.engine.*", "eventweft.validation", "eventweft.validation.*"]
+strict = true
