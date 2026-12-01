@@ -18,15 +18,15 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - [x] 2.3 Freeze preconditions: refuse to freeze while any source id, selected value, rationale, threshold, or control-day decision is unset or `TODO`.
   - _Requirements: 1.2–1.4, 1.7, 7.1, 7.10_
 
-- [ ] 3. Generic engine
-  - [ ] 3.1 Generic dataclasses: Activity, UnitResource, RateResource, Shock, FixedOutcome, Model, RunResult, with integer-second times and model validation (duplicate ids, `start < end`, duration ≥ 1, rate 1 to 3600, unit-resource shocks rejected).
-  - [ ] 3.2 `simulate()` per design §5.2 and §5.2a: SimPy as the clock, one coordinator, the five-phase order, request keys, half-open shocks, `ceil(3600 / rate)` spacing, canonical input ordering. Do not use `Resource` or `PriorityResource` for ordering.
-  - [ ] 3.3 Chain status and availability basis per design §5.2b; removed activities break the chain and never move the unit. The adapter maps these to position status in task 6.2.
-  - [ ] 3.4 Resource states (operational, disrupted, recovering, restored) and modelled recovery time.
-  - [ ] 3.5 Engine-isolation test: no module under `engine/` imports `domains`.
-  - [ ] 3.6 Delay decomposition per design §5.2c, with `pre_t0_backlog` reported separately and never in `capacity_queue`, and the required tests listed there (non-negative integers, both exact identities, four disjoint intervals covering `[scheduled_start, sim_start)`, boundary and pre-T0 cases).
-  - [ ] 3.7 Unique event ids, the canonical sort key and `event_trace` serialization per design §5.2a, with the tie-breaking tests listed in design §11.
-  - [ ] 3.8 Run `scripts/check_test_selection.py` for the engine hook expression and confirm it collects tests.
+- [x] 3. Generic engine
+  - [x] 3.1 Generic dataclasses: Activity, UnitResource, RateResource, Shock, FixedOutcome, Model, RunResult, with integer-second times and model validation (duplicate ids, `start < end`, duration ≥ 1, rate 1 to 3600, unit-resource shocks rejected).
+  - [x] 3.2 `simulate()` per design §5.2 and §5.2a: SimPy as the clock, one coordinator, the five-phase order, request keys, half-open shocks, `ceil(3600 / rate)` spacing, canonical input ordering. Do not use `Resource` or `PriorityResource` for ordering.
+  - [x] 3.3 Chain status and availability basis per design §5.2b; removed activities break the chain and never move the unit. The adapter maps these to position status in task 6.2.
+  - [x] 3.4 Resource states (operational, disrupted, recovering, restored) and modelled recovery time.
+  - [x] 3.5 Engine-isolation test: no module under `engine/` imports `domains`.
+  - [x] 3.6 Delay decomposition per design §5.2c, with `pre_t0_backlog` reported separately and never in `capacity_queue`, and the required tests listed there (non-negative integers, both exact identities, four disjoint intervals covering `[scheduled_start, sim_start)`, boundary and pre-T0 cases).
+  - [x] 3.7 Unique event ids, the canonical sort key and `event_trace` serialization per design §5.2a, with the tie-breaking tests listed in design §11.
+  - [x] 3.8 Run `scripts/check_test_selection.py` for the engine hook expression and confirm it collects tests.
   - _Requirements: 5.1–5.3, 6.4, 6.5, 6.7–6.15, 13.3, 13.7_
 
 - [ ] 4. Synthetic scenario tests
