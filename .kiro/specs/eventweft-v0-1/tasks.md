@@ -34,7 +34,7 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - [x] 4.2 Non-aviation test `tests/unit/test_engine_domain_agnostic.py` per design §11: laboratory model, `domains` blocked in a subprocess, aviation-term scan of `engine/`, hand-computed expected values, decomposition, determinism, and input-shuffle checks.
   - _Requirements: 5.4, 6.4, 6.8, 13.4, 13.5_
 
-- [ ] 5. Engine property tests (Hypothesis, synthetic models)
+- [x] 5. Engine property tests (Hypothesis, synthetic models)
   - Determinism; shuffled input order gives byte-identical results; no negative delays or components; delay parts are integers that satisfy both exact identities and tile the delay interval, including `pre_t0_backlog`; event order and `event_trace` are independent of input order; an empty shock list gives zero outage hold and M = 0; a removed activity never appears in a chain; no rate resource exceeds its rate in any 60-minute window.
   - _Requirements: 6.7, 6.9, 6.12, 13.1, 13.2_
 
