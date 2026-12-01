@@ -291,6 +291,10 @@ Freezing (`runs/freeze.py`):
 5. Commit the config and the frozen record together, before opening the validation results.
 
 Test `test_frozen_config.py` fails if the current config hash differs from the frozen record, unless `data/frozen/OVERRIDE.md` exists with a reason and a date.
+Schema decisions made in task 2 (`backend/eventweft/config.py`, `runs/freeze.py`):
+- `validation.summary_window_utc` is `{start_utc, end_utc}`: both timezone-aware UTC, both on the hour, `end_utc` after `start_utc`. The window is the half-open range of whole hours `[start_utc, end_utc)`. `TODO` is accepted in the template and blocks freezing.
+- Approximation note: each ground-stop candidate boundary has a `note`. It is required (not unset or `TODO`) for precision `approximate` and `hour_only`, and optional for `exact_minute`. An unset required note blocks freezing (Requirement 1.3).
+- `OVERRIDE.md` format: a non-empty `Reason:` line (not `TODO`) and a `Date:` line with an ISO date (`YYYY-MM-DD`). Without both, the override does not count and the frozen-config test still fails.
 
 ## 8. Validation (`validation/`)
 

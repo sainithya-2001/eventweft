@@ -4,7 +4,7 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
 
 ## Phase 1 — Prove the engine on data we control
 
-- [ ] 1. Project scaffolding
+- [ x] 1. Project scaffolding
   - Create the repository structure from design §2: README with run instructions, `.gitignore` (gitignore `data/raw/`, secrets, and tool caches such as `.hypothesis/` and `__pycache__`; never `.kiro/`), an open-source LICENSE, docker-compose (PostgreSQL, API, frontend), backend and frontend skeletons.
   - Test configuration per design §11.1: `backend/pytest.ini` with `--strict-markers --strict-config` and the markers `engine`, `adapter`, `runs`, `validation`, `synthetic`, `evidence`, `ingest`, `config`; `backend/tests/conftest.py` registering Hypothesis profiles `fast` and `full`, loading the one named by `HYPOTHESIS_PROFILE` (default `fast`, error on unknown), printing it in the report header, and failing collection for any test without an area marker.
   - `tests/unit/test_hypothesis_profiles.py` (registered values, active profile matches the variable, no per-test `max_examples` or `derandomize`), run under both profiles.
@@ -12,10 +12,10 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - Update `.kiro/hooks/eventweft-hooks.json` to select with `-m` and to fail on pytest exit code 5.
   - _Requirements: 12.1, 13.6, 14.1_
 
-- [ ] 2. Replay configuration schema
-  - [ ] 2.1 Pydantic model for `aviation_2023_replay.yaml` (design §7), including ground-stop candidates with original wording, precision, and approximation note, sensitivity variants, and control-day decisions. Require the §8 metric keys (summary window, raw and normalized recovery thresholds, raw and normalized minimum |D|), the `delay_cause_diagnostic` block, and reject any `same_instant_event_order`, `event_sort_key`, or `queue_priority` that differs from design §5.2a.
-  - [ ] 2.2 Canonical YAML hashing (SHA-256) and the template/frozen state check.
-  - [ ] 2.3 Freeze preconditions: refuse to freeze while any source id, selected value, rationale, threshold, or control-day decision is unset or `TODO`.
+- [x] 2. Replay configuration schema
+  - [x] 2.1 Pydantic model for `aviation_2023_replay.yaml` (design §7), including ground-stop candidates with original wording, precision, and approximation note, sensitivity variants, and control-day decisions. Require the §8 metric keys (summary window, raw and normalized recovery thresholds, raw and normalized minimum |D|), the `delay_cause_diagnostic` block, and reject any `same_instant_event_order`, `event_sort_key`, or `queue_priority` that differs from design §5.2a.
+  - [x] 2.2 Canonical YAML hashing (SHA-256) and the template/frozen state check.
+  - [x] 2.3 Freeze preconditions: refuse to freeze while any source id, selected value, rationale, threshold, or control-day decision is unset or `TODO`.
   - _Requirements: 1.2–1.4, 1.7, 7.1, 7.10_
 
 - [ ] 3. Generic engine
