@@ -4,7 +4,7 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
 
 ## Phase 1 — Prove the engine on data we control
 
-- [ x] 1. Project scaffolding
+- [x] 1. Project scaffolding
   - Create the repository structure from design §2: README with run instructions, `.gitignore` (gitignore `data/raw/`, secrets, and tool caches such as `.hypothesis/` and `__pycache__`; never `.kiro/`), an open-source LICENSE, docker-compose (PostgreSQL, API, frontend), backend and frontend skeletons.
   - Test configuration per design §11.1: `backend/pytest.ini` with `--strict-markers --strict-config` and the markers `engine`, `adapter`, `runs`, `validation`, `synthetic`, `evidence`, `ingest`, `config`; `backend/tests/conftest.py` registering Hypothesis profiles `fast` and `full`, loading the one named by `HYPOTHESIS_PROFILE` (default `fast`, error on unknown), printing it in the report header, and failing collection for any test without an area marker.
   - `tests/unit/test_hypothesis_profiles.py` (registered values, active profile matches the variable, no per-test `max_examples` or `derandomize`), run under both profiles.
