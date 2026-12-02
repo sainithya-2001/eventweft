@@ -135,7 +135,7 @@ def test_each_record_shows_d_m_e_and_r_together_for_both_position_treatments(cli
             for name in ("total_excess_departure_delay_minutes", "excess_departure_delay_minutes_per_scheduled_departure"):
                 h = record["positions"][pv]["headline"][name]
                 assert {k: h[k]["label"] for k in ("observed", "D", "M", "E", "R", "percentage_error")} == {
-                    "observed": "observed", "D": "observed", "M": "modelled", "E": "residual", "R": "residual", "percentage_error": "residual",
+                    "observed": "observed", "D": "attributed_data", "M": "attributed_model", "E": "residual", "R": "residual", "percentage_error": "residual",
                 }  # fmt: skip
                 assert h["D"]["value"] is not None and h["M"]["value"] is not None
                 assert abs(h["R"]["value"] + h["E"]["value"]) < 1e-6  # R = D - M and E = M - D
@@ -208,6 +208,58 @@ def test_the_numbers_are_the_bundles_numbers(client: TestClient) -> None:
         assert (got["M"]["value"], got["D"]["value"]) == (want["M"], want["D"])
 
 
+# --- labels of M, D, E, R, observed and the control mean (requirement 10.1, design 9) ---------------------------------
+
+PINNED = {
+    "observed": "observed", "control_mean": "observed", "D": "attributed_data", "M": "attributed_model",
+    "E": "residual", "R": "residual", "percentage_error": "residual",
+}  # fmt: skip
+METRICS = ("total_excess_departure_delay_minutes", "excess_departure_delay_minutes_per_scheduled_departure")
+
+
+def pinned_labels(group: dict[str, Any]) -> dict[str, str]:
+    return {k: group[k]["label"] for k in PINNED}
+
+
+def test_the_labels_of_m_d_e_r_observed_and_control_mean_are_pinned_in_the_list_and_the_detail(client: TestClient) -> None:
+    listing = ok(client, "/validation")
+    for record in listing["records"]:
+        for pv in ("included", "excluded"):
+            for name in METRICS:
+                assert pinned_labels(record["positions"][pv]["headline"][name]) == PINNED, (record["variant"], pv, name)
+    detail = ok(client, f"/validation/{listing['records'][0]['record_id']}")
+    for pv in ("included", "excluded"):
+        block = detail["positions"][pv]
+        groups = [block["network_window_totals"], block["reporting_airports"]["window_total"],
+                  *block["hourly_network"], *block["airports_over_window"],
+                  *block["airport_residuals"]["largest"], *block["airport_residuals"]["smallest"]]  # fmt: skip
+        for g in groups:
+            for name in METRICS:
+                assert pinned_labels(g[name]) == PINNED
+        totals = block["network_window_totals"][METRICS[0]]
+        assert {v["label"] for v in totals["control_values"].values()} == {"observed"}
+        assert totals["control_min"]["label"] == totals["control_max"]["label"] == "observed"
+
+
+def test_m_and_d_never_carry_the_old_labels(client: TestClient) -> None:
+    detail = ok(client, f"/validation/{ok(client, '/validation')['records'][0]['record_id']}")
+
+    def walk(node: Any) -> list[tuple[str, str]]:
+        found: list[tuple[str, str]] = []
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in ("M", "D") and isinstance(v, dict) and "label" in v:
+                    found.append((k, v["label"]))
+                found += walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                found += walk(v)
+        return found
+
+    pairs = set(walk(detail)) | set(walk(ok(client, "/validation")))
+    assert pairs == {("M", "attributed_model"), ("D", "attributed_data")}
+
+
 # --- integrity ------------------------------------------------------------------------------------------------------
 
 def test_a_bundle_file_that_differs_from_the_manifest_is_refused(tmp_path: Path) -> None:
@@ -238,7 +290,7 @@ def test_only_the_defined_labels_appear(client: TestClient) -> None:
         return set()
 
     detail = ok(client, f"/validation/{ok(client, '/validation')['records'][0]['record_id']}")
-    assert labels(detail) == {"observed", "modelled", "residual"}
+    assert labels(detail) == {"observed", "modelled", "attributed_model", "attributed_data", "residual"}
 
 
 # --- with the optional artifacts present ---------------------------------------------------------------------------
@@ -285,6 +337,10 @@ def test_with_full_validation_results_the_panels_and_airport_hours_are_served(fu
     assert {v["label"] for part in ("baseline", "outage", "m") for v in row[part].values()} == {"attributed_model"}
     hours = ok(full_client, f"/validation/{record['record_id']}/airport-hours?airport=jfk")
     assert hours["airport"] == "JFK" and hours["positions"]["included"][0]["k"]["label"] == "observed"
+    for pv in ("included", "excluded"):
+        for row in hours["positions"][pv]:
+            for name in METRICS:
+                assert pinned_labels(row[name]) == PINNED
     assert ok(full_client, f"/validation/{record['record_id']}?panels=false")["observed_delay_cause_diagnostic"]["available"] is False
 
 

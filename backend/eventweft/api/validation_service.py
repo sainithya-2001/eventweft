@@ -27,7 +27,7 @@ RAW_UNIT = "minutes"
 NORM_UNIT = "minutes per scheduled departure"
 VALUE_LABELS: Mapping[str, Label] = {
     "observed": "observed", "control_mean": "observed", "control_min": "observed", "control_max": "observed",
-    "D": "observed", "M": "modelled", "E": "residual", "R": "residual", "percentage_error": "residual",
+    "D": "attributed_data", "M": "attributed_model", "E": "residual", "R": "residual", "percentage_error": "residual",
     "modelled_baseline": "modelled", "modelled_outage": "modelled",
 }  # fmt: skip
 SMALL_LIST = 5

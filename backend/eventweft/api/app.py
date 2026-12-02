@@ -11,7 +11,8 @@ from __future__ import annotations
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 from eventweft import __version__
@@ -21,6 +22,7 @@ from eventweft.api.context import (
     ApiContext,
     ArtifactsMissing,
     DataIntegrityError,
+    EncodedJSON,
 )
 from eventweft.api.labels import num
 from eventweft.api.runs_service import ConflictError
@@ -41,6 +43,15 @@ def create_app(context: ApiContext | None = None) -> FastAPI:
     ctx = context or ApiContext()
     app = FastAPI(title="EVENTWEFT", version=__version__)
     app.state.ctx = ctx
+    # Compresses every other response. A cached response is stored compressed and passes through unchanged.
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=6)
+
+    def send(request: Request, encoded: EncodedJSON) -> Response:
+        gzip_ok = "gzip" in request.headers.get("accept-encoding", "").lower()
+        headers = {"Vary": "Accept-Encoding"}
+        if gzip_ok:
+            headers["Content-Encoding"] = "gzip"
+        return Response(encoded.gz if gzip_ok else encoded.raw, headers=headers, media_type="application/json")
 
     @app.exception_handler(ArtifactsMissing)
     async def _missing(_request: Request, error: ArtifactsMissing) -> JSONResponse:
@@ -172,14 +183,17 @@ def create_app(context: ApiContext | None = None) -> FastAPI:
     # --- network ---------------------------------------------------------------------------------------------------------
 
     @app.get("/incidents/{incident_id}/network")
-    def network(incident_id: str, level: Literal["airport"] = "airport") -> dict[str, Any]:
+    def network(request: Request, incident_id: str, level: Literal["airport"] = "airport") -> Response:
         known_incident(incident_id)
-        return network_service.network_json(ctx)
+        key = ("network", incident_id, level, *ctx.network_key())
+        return send(request, ctx.cached_response(key, lambda: network_service.network_json(ctx)))
 
     @app.get("/incidents/{incident_id}/network/airport/{iata}")
-    def network_airport(incident_id: str, iata: str) -> dict[str, Any]:
+    def network_airport(request: Request, incident_id: str, iata: str) -> Response:
         known_incident(incident_id)
-        return network_service.airport_json(ctx, iata)
+        code = iata.upper()
+        key = ("network_airport", incident_id, code, *ctx.network_key())
+        return send(request, ctx.cached_response(key, lambda: network_service.airport_json(ctx, code)))
 
     @app.get("/incidents/{incident_id}/network/tail/{tail}")
     def network_tail(incident_id: str, tail: str, outage_run_id: str | None = None, no_outage_run_id: str | None = None) -> dict[str, Any]:
@@ -229,17 +243,28 @@ def create_app(context: ApiContext | None = None) -> FastAPI:
 
     # --- validation --------------------------------------------------------------------------------------------------------
 
+    def validation_key(*parts: Any) -> tuple[Any, ...]:
+        """Validation records are immutable, so their results SHA-256 plus the committed-data key is a complete key.
+        Whether the full results are here changes what is served, so that is in the key too."""
+        full = (ctx.paths.validation_dir / "validation.sqlite").is_file()
+        return ("validation", *ctx.committed_key(), full, *parts)
+
     @app.get("/validation")
-    def validation_list() -> dict[str, Any]:
+    def validation_list(request: Request) -> Response:
         """Every variant, in a fixed order (baseline first, then by name). There is no ranking and no filter."""
         index = validation_service.record_index(ctx)
         if not index:
             raise ArtifactsMissing("no validation records: results/validation_2023/ is not present; regenerate with python -m eventweft.validation.export")
-        return {
-            "ordering": "fixed: baseline first, then by variant name; not ranked by agreement",
-            "metric_names": ["total excess departure delay minutes", "excess departure delay minutes per scheduled departure"],
-            "records": [validation_service.summary_item(ctx, i) for i in index],
-        }
+
+        def build() -> dict[str, Any]:
+            return {
+                "ordering": "fixed: baseline first, then by variant name; not ranked by agreement",
+                "metric_names": ["total excess departure delay minutes", "excess departure delay minutes per scheduled departure"],
+                "records": [validation_service.summary_item(ctx, i) for i in index],
+            }
+
+        key = validation_key("list", tuple((i["record_id"], i["results_sha256"]) for i in index))
+        return send(request, ctx.cached_response(key, build))
 
     def find_record(record_id: str) -> dict[str, Any]:
         item = next((i for i in validation_service.record_index(ctx) if i["record_id"] == record_id), None)
@@ -248,13 +273,18 @@ def create_app(context: ApiContext | None = None) -> FastAPI:
         return item
 
     @app.get("/validation/{record_id}")
-    def validation_detail(record_id: str, panels: bool = True) -> dict[str, Any]:
+    def validation_detail(request: Request, record_id: str, panels: bool = True) -> Response:
         """`panels=false` leaves out the two panels' rows (they are most of the size); the rest is unchanged."""
-        return validation_service.record_json(ctx, find_record(record_id), panels=panels)
+        item = find_record(record_id)
+        key = validation_key("detail", record_id, item["results_sha256"], panels)
+        return send(request, ctx.cached_response(key, lambda: validation_service.record_json(ctx, item, panels=panels)))
 
     @app.get("/validation/{record_id}/airport-hours")
-    def validation_airport_hours(record_id: str, airport: str) -> dict[str, Any]:
-        return validation_service.airport_hours_json(ctx, find_record(record_id), airport.upper())
+    def validation_airport_hours(request: Request, record_id: str, airport: str) -> Response:
+        item = find_record(record_id)
+        code = airport.upper()
+        key = validation_key("airport_hours", record_id, item["results_sha256"], code)
+        return send(request, ctx.cached_response(key, lambda: validation_service.airport_hours_json(ctx, item, code)))
 
     @app.post("/validation", status_code=201)
     def validation_create(body: ValidationRequest) -> dict[str, Any]:

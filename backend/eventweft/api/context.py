@@ -18,6 +18,7 @@ store (`DATABASE_URL`, `EVENTWEFT_RUNTIME_DIR`), never into `data/`.
 """
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import os
@@ -59,6 +60,22 @@ class ArtifactsMissing(LookupError):
 
 class DataIntegrityError(RuntimeError):
     """A committed file does not match its recorded SHA-256."""
+
+
+GZIP_LEVEL = 6
+
+
+@dataclass(frozen=True)
+class EncodedJSON:
+    """A response body built once: the JSON bytes and the same bytes gzip-compressed."""
+
+    raw: bytes
+    gz: bytes
+
+
+def encode_json(data: object) -> EncodedJSON:
+    raw = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    return EncodedJSON(raw, gzip.compress(raw, compresslevel=GZIP_LEVEL, mtime=0))
 
 
 @dataclass(frozen=True)
@@ -139,6 +156,56 @@ class ApiContext:
         self._cache: dict[str, Any] = {}
         self._engine = engine
         self._results: dict[str, dict[str, Any]] = {}
+        self._responses: dict[tuple[Any, ...], EncodedJSON] = {}
+        self._stamps: dict[str, tuple[tuple[int, int], str]] = {}
+
+    # --- response cache ------------------------------------------------------------------------------------------
+
+    def _file_sha(self, path: Path) -> str:
+        """SHA-256 of a file, recomputed only when its size or modification time changes. "-" if it does not exist."""
+        try:
+            st = path.stat()
+        except FileNotFoundError:
+            return "-"
+        stamp = (st.st_size, st.st_mtime_ns)
+        with self._lock:
+            known = self._stamps.get(str(path))
+            if known is not None and known[0] == stamp:
+                return known[1]
+        digest = _sha(path.read_bytes())
+        with self._lock:
+            self._stamps[str(path)] = (stamp, digest)
+        return digest
+
+    def committed_key(self) -> tuple[str, str, str]:
+        """What the frozen and committed views are built from: the replay config, the normalized data (its manifest lists
+        every file's SHA-256), and the validation bundle manifest. A change to any of them gives a new key, so a stale
+        cached response is never served."""
+        return (
+            self._file_sha(self.paths.config_path),
+            self._file_sha(self.paths.normalized_dir / "manifest.json"),
+            self._file_sha(self.paths.bundle_dir / "manifest.json"),
+        )
+
+    def network_key(self) -> tuple[str, str]:
+        """The config hash and a digest of the dataset hashes of the incident data the network is built from."""
+        data = self.incident
+        datasets = _sha(json.dumps(data.dataset_sha256s, sort_keys=True).encode("utf-8"))
+        return (data.config_sha256 or "-", datasets)
+
+    def cached_response(self, key: tuple[Any, ...], build: Callable[[], object]) -> EncodedJSON:
+        """The encoded response for `key`, built and encoded on first use. Callers put the data hashes in the key."""
+        with self._lock:
+            hit = self._responses.get(key)
+        if hit is not None:
+            return hit
+        encoded = encode_json(build())
+        with self._lock:
+            return self._responses.setdefault(key, encoded)
+
+    def cached_keys(self) -> list[tuple[Any, ...]]:
+        with self._lock:
+            return list(self._responses)
 
     def _once(self, key: str, make: Callable[[], Any]) -> Any:
         with self._lock:

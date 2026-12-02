@@ -3,10 +3,12 @@
 A numeric field is `{"value": ..., "label": ...}` (and, where useful, `"unit"` and `"classification"`). The label says
 what kind of number it is:
 
-    observed         taken from BTS records or counted in them (delays, counts, control values, the control band, D)
-    modelled         produced by the simulation, or a parameter of it (M, rates, queue lengths, thresholds)
-    attributed_model a modelled delay component (`pre_t0_backlog`, `rotation_wait`, `outage_hold`, `capacity_queue`)
-    attributed_data  a BTS cause-code minute that is shown as an observed indicator (NAS delay, late aircraft)
+    observed         taken from BTS records or counted in them (delays, counts, control values, the control mean and band)
+    modelled         produced by the simulation, or a parameter of it (run totals, rates, queue lengths, thresholds)
+    attributed_model the excess the model attributes to the shock (M) and a modelled delay component
+                     (`pre_t0_backlog`, `rotation_wait`, `outage_hold`, `capacity_queue`)
+    attributed_data  the excess the data attributes to the incident (D, incident day minus the control mean), and a BTS
+                     cause-code minute shown as an observed indicator (NAS delay, late aircraft)
     not_attributed   a BTS cause-code minute with no attribution (weather, carrier, security)
     residual         observed excess the model does not reproduce, or its signed error (R, E, percentage error)
 
