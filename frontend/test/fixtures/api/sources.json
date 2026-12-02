@@ -1,0 +1,69 @@
+{
+ "url": "/incidents/faa-notam-2023-01-11/sources",
+ "status": 200,
+ "body": [
+  {
+   "id": "afp-inquirer-snow-2023-01-25",
+   "title": "AFP photo caption, Chicago, 2023-01-25 (page title not retrieved)",
+   "publisher": "AFP, via Philippine Daily Inquirer",
+   "url": "https://newsinfo.inquirer.net/?p=1723361",
+   "source_type": "secondary",
+   "published_on": "2023-01-25",
+   "retrieved_on": "2026-12-01"
+  },
+  {
+   "id": "aopa-notam-outage-2023-01-11",
+   "title": "Notam outage halted air traffic",
+   "publisher": "AOPA (Jim Moore)",
+   "url": "https://aopa.org/news-and-media/all-news/2023/january/11/notam-outage-halted-air-traffic",
+   "source_type": "secondary",
+   "published_on": "2023-01-11",
+   "retrieved_on": "2026-12-01"
+  },
+  {
+   "id": "aviationpros-sfo-storm-2023-01-05",
+   "title": "Dozens of flights canceled at SFO as storm pummels Bay Area (title taken from the URL slug)",
+   "publisher": "AviationPros, reprinting the San Francisco Chronicle (Ricardo Cano)",
+   "url": "https://www.aviationpros.com/airlines/news/21291577/dozens-of-flights-canceled-at-sfo-as-storm-pummels-bay-area",
+   "source_type": "secondary",
+   "published_on": "2023-01-05",
+   "retrieved_on": "2026-12-01"
+  },
+  {
+   "id": "faa-nolen-testimony-2023-02-15",
+   "title": "The Federal Aviation Administration's NOTAM System Failure and its Impacts on a Resilient National Airspace",
+   "publisher": "Federal Aviation Administration (Billy Nolen, Acting Administrator, testimony to the Senate Committee on Commerce, Science, and Transportation)",
+   "url": "https://www.transportation.gov/federal-aviation-administrations-notam-system-failure-and-its-impacts-resilient-national-airspace",
+   "source_type": "primary",
+   "published_on": "2023-02-15",
+   "retrieved_on": "2026-12-01"
+  },
+  {
+   "id": "faa-notam-statements-2023-01-11",
+   "title": "FAA NOTAM Statement",
+   "publisher": "Federal Aviation Administration",
+   "url": "https://www.faa.gov/newsroom/faa-statement-system-outage",
+   "source_type": "primary",
+   "published_on": "2023-01-11",
+   "retrieved_on": "2026-12-01"
+  },
+  {
+   "id": "npr-notam-outage-2023-01-12",
+   "title": "Here's the latest on the NOTAM outage that caused flight delays and cancellations",
+   "publisher": "NPR",
+   "url": "https://www.npr.org/2023/01/12/1148480971/faa-notam-outage-ground-stop",
+   "source_type": "secondary",
+   "published_on": "2023-01-12",
+   "retrieved_on": "2026-12-01"
+  },
+  {
+   "id": "reuters-ice-storm-2023-02-01",
+   "title": "Airlines cancel over 1,400 US flights as ice storm hits multiple states (title taken from the URL slug)",
+   "publisher": "Reuters, via Investing.com",
+   "url": "https://m.investing.com/news/stock-market-news/airlines-cancel-over-1400-us-flights-as-ice-storm-hits-multiple-states-2993087",
+   "source_type": "secondary",
+   "published_on": "2023-02-01",
+   "retrieved_on": "2026-12-01"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "url": "/incidents/faa-notam-2023-01-11/network/tail/N601LR",
+ "status": 404,
+ "body": {
+  "detail": "run artifacts not present; regenerate with python -m eventweft.runs.baseline",
+  "artifacts_missing": true
+ }
+}

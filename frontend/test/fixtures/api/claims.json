@@ -1,0 +1,309 @@
+{
+ "url": "/incidents/faa-notam-2023-01-11/claims",
+ "status": 200,
+ "body": [
+  {
+   "id": "C01",
+   "text": "FAA Acting Administrator Billy Nolen told the Senate Commerce Committee on 2023-02-15 that he ordered the ground stop at approximately 7:15 a.m. EST on 2023-01-11.",
+   "classification": "reported",
+   "confidence": "medium",
+   "status": "accepted",
+   "valid_time": "2023-01-11T12:15:00Z",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "Stated as approximate. 12:15Z is a reading of the stated minute (EST is UTC-5).",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "faa-nolen-testimony-2023-02-15",
+     "title": "The Federal Aviation Administration's NOTAM System Failure and its Impacts on a Resilient National Airspace",
+     "publisher": "Federal Aviation Administration (Billy Nolen, Acting Administrator, testimony to the Senate Committee on Commerce, Science, and Transportation)",
+     "url": "https://www.transportation.gov/federal-aviation-administrations-notam-system-failure-and-its-impacts-resilient-national-airspace",
+     "source_type": "primary",
+     "locator": "section \"NOTAM Service Interruption and Response\", paragraph 2",
+     "excerpt": "I ordered a ground stop at approximately 7:15 a.m. EST",
+     "dataset_ref": null
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "text": "FAA Acting Administrator Billy Nolen told the Senate Commerce Committee on 2023-02-15 that he lifted the ground stop at 9:07 a.m. EST on 2023-01-11.",
+   "classification": "reported",
+   "confidence": "medium",
+   "status": "accepted",
+   "valid_time": "2023-01-11T14:07:00Z",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "Stated to the minute, but the FAA's own 8:50 a.m. EST statement already said the ground stop had been lifted (C04). The sources disagree.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "faa-nolen-testimony-2023-02-15",
+     "title": "The Federal Aviation Administration's NOTAM System Failure and its Impacts on a Resilient National Airspace",
+     "publisher": "Federal Aviation Administration (Billy Nolen, Acting Administrator, testimony to the Senate Committee on Commerce, Science, and Transportation)",
+     "url": "https://www.transportation.gov/federal-aviation-administrations-notam-system-failure-and-its-impacts-resilient-national-airspace",
+     "source_type": "primary",
+     "locator": "section \"NOTAM Service Interruption and Response\", paragraph 2",
+     "excerpt": "I lifted the ground stop at 9:07 a.m. EST on January 11, 2023",
+     "dataset_ref": null
+    }
+   ]
+  },
+  {
+   "id": "C03",
+   "text": "In its 8:15 a.m. EST statement on 2023-01-11 the FAA said departures were resuming at Newark (EWR) and Atlanta (ATL) airports, and that it expected departures to resume at other airports at 9 a.m. Eastern Time.",
+   "classification": "reported",
+   "confidence": "high",
+   "status": "accepted",
+   "valid_time": "2023-01-11T13:15:00Z",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11",
+    "airport:EWR",
+    "airport:ATL"
+   ],
+   "uncertainty_note": "The time is the statement's time. It says departures were resuming, not when each airport began.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "faa-notam-statements-2023-01-11",
+     "title": "FAA NOTAM Statement",
+     "publisher": "Federal Aviation Administration",
+     "url": "https://www.faa.gov/newsroom/faa-statement-system-outage",
+     "source_type": "primary",
+     "locator": "statement stamped \"FAA STATEMENT 8:15 a.m. EST\"",
+     "excerpt": "Departures are resuming at Newark Liberty (EWR) and Atlanta Hartsfield-Jackson (ATL) airports due to air traffic congestion in those areas. We expect departures to resume at other airports at 9 a.m. Eastern Time.",
+     "dataset_ref": null
+    }
+   ]
+  },
+  {
+   "id": "C04",
+   "text": "In its 8:50 a.m. EST statement on 2023-01-11 the FAA said the ground stop had been lifted.",
+   "classification": "reported",
+   "confidence": "medium",
+   "status": "accepted",
+   "valid_time": "2023-01-11T13:50:00Z",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "The time is the statement's time, so the ground stop was lifted at or before 8:50 a.m. EST by this source. It conflicts with the 9:07 a.m. EST in C02.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "faa-notam-statements-2023-01-11",
+     "title": "FAA NOTAM Statement",
+     "publisher": "Federal Aviation Administration",
+     "url": "https://www.faa.gov/newsroom/faa-statement-system-outage",
+     "source_type": "primary",
+     "locator": "statement stamped \"FAA STATEMENT 8:50 a.m. EST\"",
+     "excerpt": "The ground stop has been lifted.",
+     "dataset_ref": null
+    }
+   ]
+  },
+  {
+   "id": "C05",
+   "text": "In its 7:15 a.m. EST statement on 2023-01-11 the FAA said it had ordered airlines to pause all domestic departures until 9 a.m. Eastern Time.",
+   "classification": "reported",
+   "confidence": "high",
+   "status": "accepted",
+   "valid_time": "2023-01-11T12:15:00Z",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "The time is the statement's time: the order was in place by then and may have been given earlier. The 9 a.m. end was a planned time, not the observed end.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "faa-notam-statements-2023-01-11",
+     "title": "FAA NOTAM Statement",
+     "publisher": "Federal Aviation Administration",
+     "url": "https://www.faa.gov/newsroom/faa-statement-system-outage",
+     "source_type": "primary",
+     "locator": "statement stamped \"FAA STATEMENT 7:15 a.m. EST\"",
+     "excerpt": "The FAA has ordered airlines to pause all domestic departures until 9 a.m. Eastern Time to allow the agency to validate the integrity of flight and safety information.",
+     "dataset_ref": null
+    }
+   ]
+  },
+  {
+   "id": "C06",
+   "text": "In a preliminary review (statement stamped 7:15 p.m. EST on 2023-01-19) the FAA said contract personnel unintentionally deleted files while correcting synchronization between the live primary and backup databases, and that it had found no evidence of a cyber-attack or malicious intent.",
+   "classification": "reported",
+   "confidence": "high",
+   "status": "accepted",
+   "valid_time": "2023-01-20T00:15:00Z",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "Preliminary. The FAA said its investigation was continuing.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "faa-notam-statements-2023-01-11",
+     "title": "FAA NOTAM Statement",
+     "publisher": "Federal Aviation Administration",
+     "url": "https://www.faa.gov/newsroom/faa-statement-system-outage",
+     "source_type": "primary",
+     "locator": "preliminary-review statement stamped \"FAA STATEMENT 7:15 p.m. EST\" (2023-01-19)",
+     "excerpt": "contract personnel unintentionally deleted files while working to correct synchronization between the live primary database and a backup database. The agency has so far found no evidence of a cyber-attack or malicious intent.",
+     "dataset_ref": null
+    }
+   ]
+  },
+  {
+   "id": "C07",
+   "text": "AOPA reported that the FAA had removed NOTAMs posted after 1:05 p.m. Eastern time on 2023-01-10.",
+   "classification": "reported",
+   "confidence": "medium",
+   "status": "accepted",
+   "valid_time": "2023-01-10T18:05:00Z",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "'After' makes 1:05 p.m. ET a lower bound, not an instant. 18:05Z is a reading (ET on 2023-01-10 is EST, UTC-5).",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "aopa-notam-outage-2023-01-11",
+     "title": "Notam outage halted air traffic",
+     "publisher": "AOPA (Jim Moore)",
+     "url": "https://aopa.org/news-and-media/all-news/2023/january/11/notam-outage-halted-air-traffic",
+     "source_type": "secondary",
+     "locator": "paragraph 4",
+     "excerpt": "had removed notams posted after 1:05 p.m. Eastern time on January 10",
+     "dataset_ref": null
+    }
+   ]
+  },
+  {
+   "id": "C08",
+   "text": "NPR reported that the FAA ordered the ground stop a little after 7 ET on 2023-01-11.",
+   "classification": "reported",
+   "confidence": "medium",
+   "status": "accepted",
+   "valid_time": null,
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "Hour-level wording ('a little after 7 ET'). It corroborates C01 only to within minutes.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "npr-notam-outage-2023-01-12",
+     "title": "Here's the latest on the NOTAM outage that caused flight delays and cancellations",
+     "publisher": "NPR",
+     "url": "https://www.npr.org/2023/01/12/1148480971/faa-notam-outage-ground-stop",
+     "source_type": "secondary",
+     "locator": "paragraph beginning \"This NOTAM technology\", before the \"The outage raises concerns\" subheading",
+     "excerpt": "The FAA ordered a ground stop a little after 7 ET and ended it around 9.",
+     "dataset_ref": null
+    }
+   ]
+  },
+  {
+   "id": "C09",
+   "text": "NPR reported that the ground stop ended around 9 ET on 2023-01-11.",
+   "classification": "reported",
+   "confidence": "medium",
+   "status": "accepted",
+   "valid_time": null,
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "Hour-level wording ('around 9'). It is consistent with C02 (9:07) and C04 (by 8:50) only to within the hour.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "npr-notam-outage-2023-01-12",
+     "title": "Here's the latest on the NOTAM outage that caused flight delays and cancellations",
+     "publisher": "NPR",
+     "url": "https://www.npr.org/2023/01/12/1148480971/faa-notam-outage-ground-stop",
+     "source_type": "secondary",
+     "locator": "paragraph beginning \"This NOTAM technology\", before the \"The outage raises concerns\" subheading",
+     "excerpt": "The FAA ordered a ground stop a little after 7 ET and ended it around 9.",
+     "dataset_ref": null
+    }
+   ]
+  },
+  {
+   "id": "C10",
+   "text": "On 2023-01-04 a storm hit the San Francisco Bay Area. The San Francisco Chronicle reported more than 70 flights canceled at SFO as of noon, 74 in the report, 49 of them SkyWest, and 7% of SFO arrivals and departures canceled that day.",
+   "classification": "reported",
+   "confidence": "medium",
+   "status": "accepted",
+   "valid_time": "2023-01-04",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11",
+    "airport:SFO"
+   ],
+   "uncertainty_note": "Station-level report for one airport. The control-day exclusion rests on this plus the BTS delay level, not on this source alone.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "aviationpros-sfo-storm-2023-01-05",
+     "title": "Dozens of flights canceled at SFO as storm pummels Bay Area (title taken from the URL slug)",
+     "publisher": "AviationPros, reprinting the San Francisco Chronicle (Ricardo Cano)",
+     "url": "https://www.aviationpros.com/airlines/news/21291577/dozens-of-flights-canceled-at-sfo-as-storm-pummels-bay-area",
+     "source_type": "secondary",
+     "locator": "article text, paragraphs on SFO cancellations as of noon Wednesday",
+     "excerpt": "More than 70 flights were canceled as of noon Wednesday at the Bay Area's largest airport",
+     "dataset_ref": null
+    }
+   ]
+  },
+  {
+   "id": "C11",
+   "text": "On 2023-02-01 an ice storm hit states from Texas to West Virginia. Reuters reported that airlines canceled over 1,800 flights in the United States that Wednesday.",
+   "classification": "reported",
+   "confidence": "medium",
+   "status": "accepted",
+   "valid_time": "2023-02-01",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "The quote was supplied by the project owner. The page returned HTTP 403 to the agent, so it was not checked against the page. The URL slug says 1,400 flights and the quote says 1,800, so the article was probably updated during the day.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "reuters-ice-storm-2023-02-01",
+     "title": "Airlines cancel over 1,400 US flights as ice storm hits multiple states (title taken from the URL slug)",
+     "publisher": "Reuters, via Investing.com",
+     "url": "https://m.investing.com/news/stock-market-news/airlines-cancel-over-1400-us-flights-as-ice-storm-hits-multiple-states-2993087",
+     "source_type": "secondary",
+     "locator": "article text (quote supplied by the project owner)",
+     "excerpt": "Airlines canceled over 1,800 flights in the United States on Wednesday, after an ice storm hit states from Texas to West Virginia.",
+     "dataset_ref": null
+    }
+   ]
+  },
+  {
+   "id": "C12",
+   "text": "On 2023-01-25 a weather system moved across the United States bringing snow and travel disruption from St. Louis to Boston, according to an AFP photo caption taken in Chicago.",
+   "classification": "reported",
+   "confidence": "medium",
+   "status": "accepted",
+   "valid_time": "2023-01-25",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "A photo caption, not a flight count. It supports flagging 2023-01-25 as a control day, not excluding it. The quote was supplied by the project owner and the page returned HTTP 403 to the agent.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "afp-inquirer-snow-2023-01-25",
+     "title": "AFP photo caption, Chicago, 2023-01-25 (page title not retrieved)",
+     "publisher": "AFP, via Philippine Daily Inquirer",
+     "url": "https://newsinfo.inquirer.net/?p=1723361",
+     "source_type": "secondary",
+     "locator": "photo caption, Chicago, 2023-01-25 (quote supplied by the project owner)",
+     "excerpt": "a weather system moved across the nation dropping snow and wreaking havoc on travel from St. Louis to Boston",
+     "dataset_ref": null
+    }
+   ]
+  }
+ ]
+}

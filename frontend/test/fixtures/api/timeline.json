@@ -1,0 +1,78 @@
+{
+ "url": "/incidents/faa-notam-2023-01-11/timeline",
+ "status": 200,
+ "body": [
+  {
+   "id": "tl-01",
+   "time_utc": "2023-01-10T18:05:00Z",
+   "original_time_text": "after 1:05 p.m. Eastern time on January 10",
+   "original_tz": "Eastern time",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "claim_id": "C07"
+  },
+  {
+   "id": "tl-02",
+   "time_utc": "2023-01-11T12:15:00Z",
+   "original_time_text": "7:15 a.m. EST (statement)",
+   "original_tz": "EST",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "claim_id": "C05"
+  },
+  {
+   "id": "tl-03",
+   "time_utc": "2023-01-11T12:15:00Z",
+   "original_time_text": "approximately 7:15 a.m. EST",
+   "original_tz": "EST",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "claim_id": "C01"
+  },
+  {
+   "id": "tl-04",
+   "time_utc": "2023-01-11T13:15:00Z",
+   "original_time_text": "8:15 a.m. EST (statement)",
+   "original_tz": "EST",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11",
+    "airport:EWR",
+    "airport:ATL"
+   ],
+   "claim_id": "C03"
+  },
+  {
+   "id": "tl-05",
+   "time_utc": "2023-01-11T13:50:00Z",
+   "original_time_text": "8:50 a.m. EST (statement)",
+   "original_tz": "EST",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "claim_id": "C04"
+  },
+  {
+   "id": "tl-06",
+   "time_utc": "2023-01-11T14:07:00Z",
+   "original_time_text": "9:07 a.m. EST",
+   "original_tz": "EST",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "claim_id": "C02"
+  },
+  {
+   "id": "tl-07",
+   "time_utc": "2023-01-20T00:15:00Z",
+   "original_time_text": "7:15 p.m. EST on 2023-01-19 (statement)",
+   "original_tz": "EST",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "claim_id": "C06"
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "url": "/incidents/faa-notam-2023-01-11",
+ "status": 200,
+ "body": {
+  "id": "faa-notam-2023-01-11",
+  "title": "FAA NOTAM outage and nationwide ground stop, January 11, 2023",
+  "date": "2023-01-11",
+  "domain": "aviation",
+  "config_state": "frozen",
+  "summary_window_utc": {
+   "start": "2023-01-11T12:00:00Z",
+   "end": "2023-01-12T04:00:00Z"
+  },
+  "ground_stop": {
+   "selected": {
+    "start_utc": "2023-01-11T12:15:00Z",
+    "end_utc": "2023-01-11T14:07:00Z",
+    "classification": "assumed",
+    "rationale": "Only source giving both order and lift times; S2 gives statement publication times, which are upper bounds."
+   },
+   "candidates": [
+    {
+     "label": "S1 Nolen testimony",
+     "source_id": "faa-nolen-testimony-2023-02-15",
+     "start": {
+      "wording": "at approximately 7:15 a.m. EST",
+      "precision": "approximate",
+      "model_reading_utc": "2023-01-11T12:15:00Z",
+      "note": "'approximately': the stated minute is the reading; the order may have been given a few minutes earlier or later"
+     },
+     "end": {
+      "wording": "at 9:07 a.m. EST",
+      "precision": "exact_minute",
+      "model_reading_utc": "2023-01-11T14:07:00Z",
+      "note": "stated to the minute"
+     }
+    },
+    {
+     "label": "S2 FAA statements",
+     "source_id": "faa-notam-statements-2023-01-11",
+     "start": {
+      "wording": "FAA STATEMENT 7:15 a.m. EST: \"The FAA has ordered airlines to pause all domestic departures\"",
+      "precision": "approximate",
+      "model_reading_utc": "2023-01-11T12:15:00Z",
+      "note": "upper bound: the order was in place by the time of this statement and may have been given earlier"
+     },
+     "end": {
+      "wording": "FAA STATEMENT 8:50 a.m. EST: \"The ground stop has been lifted.\"",
+      "precision": "approximate",
+      "model_reading_utc": "2023-01-11T13:50:00Z",
+      "note": "upper bound: the ground stop was lifted by the time of this statement; the statement does not say when"
+     }
+    }
+   ],
+   "claim_ids": [
+    "C01",
+    "C02",
+    "C04",
+    "C08",
+    "C09"
+   ]
+  },
+  "links": {
+   "claims": "/incidents/faa-notam-2023-01-11/claims",
+   "timeline": "/incidents/faa-notam-2023-01-11/timeline",
+   "network": "/incidents/faa-notam-2023-01-11/network?level=airport",
+   "validation": "/validation"
+  }
+ }
+}

@@ -1,8 +1,7 @@
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json ./
-# No lockfile is committed yet (the scaffold was written without registry access).
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 COPY . .
 RUN npm run build
 EXPOSE 3000

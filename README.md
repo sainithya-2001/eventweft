@@ -51,9 +51,13 @@ HYPOTHESIS_PROFILE=full pytest      # `full` profile, used at checkpoints and re
 
 ```
 cd frontend
-npm install
-npm run dev
+npm ci
+npm run dev        # http://localhost:3000; start the API on port 8000 first
+npm test           # Vitest: the label component and the Overview from recorded API responses
+npm run lint
+npm run typecheck
 ```
+Pages fetch from the API on the server, using `EVENTWEFT_API_URL`, else `NEXT_PUBLIC_API_URL`, else `http://localhost:8000`. When the API reports a missing regenerable artifact (`artifacts_missing`), the page shows the regenerate command in place of that section. The test fixtures in `frontend/test/fixtures/api/` are recorded by `scripts/record_frontend_fixtures.py`.
 
 ## Docker
 

@@ -1,0 +1,1274 @@
+{
+ "url": "/validation",
+ "status": 200,
+ "body": {
+  "ordering": "fixed: baseline first, then by variant name; not ranked by agreement",
+  "metric_names": [
+   "total excess departure delay minutes",
+   "excess departure delay minutes per scheduled departure"
+  ],
+  "records": [
+   {
+    "record_id": "b99cd7d7e5a748e9a65927278e6bb430",
+    "variant": "baseline",
+    "description": "selected ground stop and selected departure rates",
+    "origin": "committed_bundle",
+    "detail": "bundle",
+    "outage_run_id": "95721ac845614f69ad200afcaffca127",
+    "no_outage_run_id": "691e939514674de28b00e8642674352c",
+    "results_sha256": "d3ad7dee13b804b7aaab4f386f2a81a82a8cfffd85ca5d1d9f5514733988f7c1",
+    "ground_stop": {
+     "windows": [
+      {
+       "start_utc": "2023-01-11T12:15:00Z",
+       "end_utc": "2023-01-11T14:07:00Z",
+       "airports": {
+        "value": 326,
+        "label": "modelled",
+        "unit": "airports"
+       },
+       "airport_codes": null
+      }
+     ]
+    },
+    "rate_table": "p95",
+    "positions": {
+     "included": {
+      "headline": {
+       "total_excess_departure_delay_minutes": {
+        "observed": {
+         "value": 943826.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "control_mean": {
+         "value": 172138.25,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "D": {
+         "value": 771687.75,
+         "label": "attributed_data",
+         "unit": "minutes"
+        },
+        "M": {
+         "value": 620697.2,
+         "label": "attributed_model",
+         "unit": "minutes"
+        },
+        "E": {
+         "value": -150990.55,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "R": {
+         "value": 150990.55,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "percentage_error": {
+         "value": -0.19566275349064438,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       },
+       "excess_departure_delay_minutes_per_scheduled_departure": {
+        "observed": {
+         "value": 60.304517283240685,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "control_mean": {
+         "value": 10.887402313261466,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "D": {
+         "value": 49.417114969979224,
+         "label": "attributed_data",
+         "unit": "minutes per scheduled departure"
+        },
+        "M": {
+         "value": 39.658628841607566,
+         "label": "attributed_model",
+         "unit": "minutes per scheduled departure"
+        },
+        "E": {
+         "value": -9.758486128371658,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "R": {
+         "value": 9.758486128371658,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "percentage_error": {
+         "value": -0.19747178956723624,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       }
+      },
+      "peak_hour_utc": {
+       "D_per_departure": "2023-01-11T12:00:00Z",
+       "D_raw": "2023-01-11T12:00:00Z",
+       "M_per_departure": "2023-01-11T12:00:00Z",
+       "M_raw": "2023-01-11T13:00:00Z"
+      },
+      "recovery_hour_utc": {
+       "D_per_departure": "not recovered within summary window",
+       "D_raw": "not recovered within summary window",
+       "M_per_departure": "not recovered within summary window",
+       "M_raw": "not recovered within summary window"
+      }
+     },
+     "excluded": {
+      "headline": {
+       "total_excess_departure_delay_minutes": {
+        "observed": {
+         "value": 867132.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "control_mean": {
+         "value": 150108.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "D": {
+         "value": 717024.0,
+         "label": "attributed_data",
+         "unit": "minutes"
+        },
+        "M": {
+         "value": 613539.0333333333,
+         "label": "attributed_model",
+         "unit": "minutes"
+        },
+        "E": {
+         "value": -103484.96666666666,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "R": {
+         "value": 103484.96666666666,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "percentage_error": {
+         "value": -0.14432566645839842,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       },
+       "excess_departure_delay_minutes_per_scheduled_departure": {
+        "observed": {
+         "value": 55.40425531914894,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "control_mean": {
+         "value": 9.49558284486023,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "D": {
+         "value": 45.90867247428871,
+         "label": "attributed_data",
+         "unit": "minutes per scheduled departure"
+        },
+        "M": {
+         "value": 39.20126722467148,
+         "label": "attributed_model",
+         "unit": "minutes per scheduled departure"
+        },
+        "E": {
+         "value": -6.707405249617227,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "R": {
+         "value": 6.707405249617227,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "percentage_error": {
+         "value": -0.14610322817271026,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       }
+      },
+      "peak_hour_utc": {
+       "D_per_departure": "2023-01-11T12:00:00Z",
+       "D_raw": "2023-01-11T12:00:00Z",
+       "M_per_departure": "2023-01-11T12:00:00Z",
+       "M_raw": "2023-01-11T13:00:00Z"
+      },
+      "recovery_hour_utc": {
+       "D_per_departure": "not recovered within summary window",
+       "D_raw": "not recovered within summary window",
+       "M_per_departure": "not recovered within summary window",
+       "M_raw": "not recovered within summary window"
+      }
+     }
+    },
+    "url": "/validation/b99cd7d7e5a748e9a65927278e6bb430"
+   },
+   {
+    "record_id": "b65c71864ca345478244c6537bf14d7b",
+    "variant": "ground_stop_S2",
+    "description": "ground stop of candidate S2 FAA statements: 2023-01-11T12:15:00Z to 2023-01-11T13:50:00Z",
+    "origin": "committed_bundle",
+    "detail": "bundle",
+    "outage_run_id": "373d6462443440ad84cb86be151f84ef",
+    "no_outage_run_id": "691e939514674de28b00e8642674352c",
+    "results_sha256": "3b670ea091a184917d391331370be1f62da2e771cfc7823039c837df197a4c1e",
+    "ground_stop": {
+     "windows": [
+      {
+       "start_utc": "2023-01-11T12:15:00Z",
+       "end_utc": "2023-01-11T13:50:00Z",
+       "airports": {
+        "value": 326,
+        "label": "modelled",
+        "unit": "airports"
+       },
+       "airport_codes": null
+      }
+     ]
+    },
+    "rate_table": "p95",
+    "positions": {
+     "included": {
+      "headline": {
+       "total_excess_departure_delay_minutes": {
+        "observed": {
+         "value": 943826.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "control_mean": {
+         "value": 172138.25,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "D": {
+         "value": 771687.75,
+         "label": "attributed_data",
+         "unit": "minutes"
+        },
+        "M": {
+         "value": 485118.4166666667,
+         "label": "attributed_model",
+         "unit": "minutes"
+        },
+        "E": {
+         "value": -286569.3333333333,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "R": {
+         "value": 286569.3333333333,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "percentage_error": {
+         "value": -0.3713540008032178,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       },
+       "excess_departure_delay_minutes_per_scheduled_departure": {
+        "observed": {
+         "value": 60.304517283240685,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "control_mean": {
+         "value": 10.887402313261466,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "D": {
+         "value": 49.417114969979224,
+         "label": "attributed_data",
+         "unit": "minutes per scheduled departure"
+        },
+        "M": {
+         "value": 30.996001320469407,
+         "label": "attributed_model",
+         "unit": "minutes per scheduled departure"
+        },
+        "E": {
+         "value": -18.421113649509817,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "R": {
+         "value": 18.421113649509817,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "percentage_error": {
+         "value": -0.37276788943872174,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       }
+      },
+      "peak_hour_utc": {
+       "D_per_departure": "2023-01-11T12:00:00Z",
+       "D_raw": "2023-01-11T12:00:00Z",
+       "M_per_departure": "2023-01-11T12:00:00Z",
+       "M_raw": "2023-01-11T13:00:00Z"
+      },
+      "recovery_hour_utc": {
+       "D_per_departure": "not recovered within summary window",
+       "D_raw": "not recovered within summary window",
+       "M_per_departure": "not recovered within summary window",
+       "M_raw": "not recovered within summary window"
+      }
+     },
+     "excluded": {
+      "headline": {
+       "total_excess_departure_delay_minutes": {
+        "observed": {
+         "value": 867132.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "control_mean": {
+         "value": 150108.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "D": {
+         "value": 717024.0,
+         "label": "attributed_data",
+         "unit": "minutes"
+        },
+        "M": {
+         "value": 480053.95,
+         "label": "attributed_model",
+         "unit": "minutes"
+        },
+        "E": {
+         "value": -236970.05,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "R": {
+         "value": 236970.05,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "percentage_error": {
+         "value": -0.33049109932164056,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       },
+       "excess_departure_delay_minutes_per_scheduled_departure": {
+        "observed": {
+         "value": 55.40425531914894,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "control_mean": {
+         "value": 9.49558284486023,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "D": {
+         "value": 45.90867247428871,
+         "label": "attributed_data",
+         "unit": "minutes per scheduled departure"
+        },
+        "M": {
+         "value": 30.672413903264967,
+         "label": "attributed_model",
+         "unit": "minutes per scheduled departure"
+        },
+        "E": {
+         "value": -15.23625857102374,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "R": {
+         "value": 15.23625857102374,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "percentage_error": {
+         "value": -0.3318819244785798,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       }
+      },
+      "peak_hour_utc": {
+       "D_per_departure": "2023-01-11T12:00:00Z",
+       "D_raw": "2023-01-11T12:00:00Z",
+       "M_per_departure": "2023-01-11T12:00:00Z",
+       "M_raw": "2023-01-11T13:00:00Z"
+      },
+      "recovery_hour_utc": {
+       "D_per_departure": "not recovered within summary window",
+       "D_raw": "not recovered within summary window",
+       "M_per_departure": "not recovered within summary window",
+       "M_raw": "not recovered within summary window"
+      }
+     }
+    },
+    "url": "/validation/b65c71864ca345478244c6537bf14d7b"
+   },
+   {
+    "record_id": "6b85afe8f05049d3aeb45f3fa0194050",
+    "variant": "rate_p90",
+    "description": "departure rates at p90",
+    "origin": "committed_bundle",
+    "detail": "bundle",
+    "outage_run_id": "6e61f2cb053d47cfb25af456d3352337",
+    "no_outage_run_id": "c1a34559e7f54b0a9011f5fe98d0e5fc",
+    "results_sha256": "2c753ae34f20aba4092765168098cacb6872f7eca508bc8c35af75cc0531336c",
+    "ground_stop": {
+     "windows": [
+      {
+       "start_utc": "2023-01-11T12:15:00Z",
+       "end_utc": "2023-01-11T14:07:00Z",
+       "airports": {
+        "value": 326,
+        "label": "modelled",
+        "unit": "airports"
+       },
+       "airport_codes": null
+      }
+     ]
+    },
+    "rate_table": "p90",
+    "positions": {
+     "included": {
+      "headline": {
+       "total_excess_departure_delay_minutes": {
+        "observed": {
+         "value": 943826.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "control_mean": {
+         "value": 172138.25,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "D": {
+         "value": 771687.75,
+         "label": "attributed_data",
+         "unit": "minutes"
+        },
+        "M": {
+         "value": 689622.8333333334,
+         "label": "attributed_model",
+         "unit": "minutes"
+        },
+        "E": {
+         "value": -82064.91666666667,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "R": {
+         "value": 82064.91666666667,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "percentage_error": {
+         "value": -0.1063447186594146,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       },
+       "excess_departure_delay_minutes_per_scheduled_departure": {
+        "observed": {
+         "value": 60.304517283240685,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "control_mean": {
+         "value": 10.887402313261466,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "D": {
+         "value": 49.417114969979224,
+         "label": "attributed_data",
+         "unit": "minutes per scheduled departure"
+        },
+        "M": {
+         "value": 44.06254126466892,
+         "label": "attributed_model",
+         "unit": "minutes per scheduled departure"
+        },
+        "E": {
+         "value": -5.3545737053102975,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "R": {
+         "value": 5.3545737053102975,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "percentage_error": {
+         "value": -0.10835464005867579,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       }
+      },
+      "peak_hour_utc": {
+       "D_per_departure": "2023-01-11T12:00:00Z",
+       "D_raw": "2023-01-11T12:00:00Z",
+       "M_per_departure": "2023-01-11T13:00:00Z",
+       "M_raw": "2023-01-11T13:00:00Z"
+      },
+      "recovery_hour_utc": {
+       "D_per_departure": "not recovered within summary window",
+       "D_raw": "not recovered within summary window",
+       "M_per_departure": "not recovered within summary window",
+       "M_raw": "not recovered within summary window"
+      }
+     },
+     "excluded": {
+      "headline": {
+       "total_excess_departure_delay_minutes": {
+        "observed": {
+         "value": 867132.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "control_mean": {
+         "value": 150108.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "D": {
+         "value": 717024.0,
+         "label": "attributed_data",
+         "unit": "minutes"
+        },
+        "M": {
+         "value": 679796.6166666667,
+         "label": "attributed_model",
+         "unit": "minutes"
+        },
+        "E": {
+         "value": -37227.38333333333,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "R": {
+         "value": 37227.38333333333,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "percentage_error": {
+         "value": -0.051919298842623585,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       },
+       "excess_departure_delay_minutes_per_scheduled_departure": {
+        "observed": {
+         "value": 55.40425531914894,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "control_mean": {
+         "value": 9.49558284486023,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "D": {
+         "value": 45.90867247428871,
+         "label": "attributed_data",
+         "unit": "minutes per scheduled departure"
+        },
+        "M": {
+         "value": 43.43470811236769,
+         "label": "attributed_model",
+         "unit": "minutes per scheduled departure"
+        },
+        "E": {
+         "value": -2.47396436192102,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "R": {
+         "value": 2.47396436192102,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "percentage_error": {
+         "value": -0.05388882380135412,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       }
+      },
+      "peak_hour_utc": {
+       "D_per_departure": "2023-01-11T12:00:00Z",
+       "D_raw": "2023-01-11T12:00:00Z",
+       "M_per_departure": "2023-01-11T13:00:00Z",
+       "M_raw": "2023-01-11T13:00:00Z"
+      },
+      "recovery_hour_utc": {
+       "D_per_departure": "not recovered within summary window",
+       "D_raw": "not recovered within summary window",
+       "M_per_departure": "not recovered within summary window",
+       "M_raw": "not recovered within summary window"
+      }
+     }
+    },
+    "url": "/validation/6b85afe8f05049d3aeb45f3fa0194050"
+   },
+   {
+    "record_id": "d442f1f3b6e448c780f59c6bc38fee25",
+    "variant": "rate_p99",
+    "description": "departure rates at p99",
+    "origin": "committed_bundle",
+    "detail": "bundle",
+    "outage_run_id": "8e85f84570954930ae20295c2fecf977",
+    "no_outage_run_id": "e847d33bea634146816d720f1c222bb1",
+    "results_sha256": "5c9c1d24f9c37ead5bcfac31372a91a19347d5ff1ed6befb3f22b8860a2c5b91",
+    "ground_stop": {
+     "windows": [
+      {
+       "start_utc": "2023-01-11T12:15:00Z",
+       "end_utc": "2023-01-11T14:07:00Z",
+       "airports": {
+        "value": 326,
+        "label": "modelled",
+        "unit": "airports"
+       },
+       "airport_codes": null
+      }
+     ]
+    },
+    "rate_table": "p99",
+    "positions": {
+     "included": {
+      "headline": {
+       "total_excess_departure_delay_minutes": {
+        "observed": {
+         "value": 943826.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "control_mean": {
+         "value": 172138.25,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "D": {
+         "value": 771687.75,
+         "label": "attributed_data",
+         "unit": "minutes"
+        },
+        "M": {
+         "value": 565787.2333333333,
+         "label": "attributed_model",
+         "unit": "minutes"
+        },
+        "E": {
+         "value": -205900.51666666666,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "R": {
+         "value": 205900.51666666666,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "percentage_error": {
+         "value": -0.26681843357843466,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       },
+       "excess_departure_delay_minutes_per_scheduled_departure": {
+        "observed": {
+         "value": 60.304517283240685,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "control_mean": {
+         "value": 10.887402313261466,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "D": {
+         "value": 49.417114969979224,
+         "label": "attributed_data",
+         "unit": "minutes per scheduled departure"
+        },
+        "M": {
+         "value": 36.15022895235661,
+         "label": "attributed_model",
+         "unit": "minutes per scheduled departure"
+        },
+        "E": {
+         "value": -13.26688601762261,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "R": {
+         "value": 13.26688601762261,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "percentage_error": {
+         "value": -0.26846743331095335,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       }
+      },
+      "peak_hour_utc": {
+       "D_per_departure": "2023-01-11T12:00:00Z",
+       "D_raw": "2023-01-11T12:00:00Z",
+       "M_per_departure": "2023-01-11T12:00:00Z",
+       "M_raw": "2023-01-11T13:00:00Z"
+      },
+      "recovery_hour_utc": {
+       "D_per_departure": "not recovered within summary window",
+       "D_raw": "not recovered within summary window",
+       "M_per_departure": "not recovered within summary window",
+       "M_raw": "not recovered within summary window"
+      }
+     },
+     "excluded": {
+      "headline": {
+       "total_excess_departure_delay_minutes": {
+        "observed": {
+         "value": 867132.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "control_mean": {
+         "value": 150108.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "D": {
+         "value": 717024.0,
+         "label": "attributed_data",
+         "unit": "minutes"
+        },
+        "M": {
+         "value": 560426.5,
+         "label": "attributed_model",
+         "unit": "minutes"
+        },
+        "E": {
+         "value": -156597.5,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "R": {
+         "value": 156597.5,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "percentage_error": {
+         "value": -0.21839924465568797,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       },
+       "excess_departure_delay_minutes_per_scheduled_departure": {
+        "observed": {
+         "value": 55.40425531914894,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "control_mean": {
+         "value": 9.49558284486023,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "D": {
+         "value": 45.90867247428871,
+         "label": "attributed_data",
+         "unit": "minutes per scheduled departure"
+        },
+        "M": {
+         "value": 35.80771196728644,
+         "label": "attributed_model",
+         "unit": "minutes per scheduled departure"
+        },
+        "E": {
+         "value": -10.100960507002272,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "R": {
+         "value": 10.100960507002272,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "percentage_error": {
+         "value": -0.22002292731638767,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       }
+      },
+      "peak_hour_utc": {
+       "D_per_departure": "2023-01-11T12:00:00Z",
+       "D_raw": "2023-01-11T12:00:00Z",
+       "M_per_departure": "2023-01-11T12:00:00Z",
+       "M_raw": "2023-01-11T13:00:00Z"
+      },
+      "recovery_hour_utc": {
+       "D_per_departure": "not recovered within summary window",
+       "D_raw": "not recovered within summary window",
+       "M_per_departure": "not recovered within summary window",
+       "M_raw": "not recovered within summary window"
+      }
+     }
+    },
+    "url": "/validation/d442f1f3b6e448c780f59c6bc38fee25"
+   },
+   {
+    "record_id": "589420b237be4d0e9e627b87cd564837",
+    "variant": "rate_peak",
+    "description": "departure rates at peak",
+    "origin": "committed_bundle",
+    "detail": "bundle",
+    "outage_run_id": "485fa81f67cb446396f7468dd0180b39",
+    "no_outage_run_id": "27ab9f25c5294b2097196cca9c8b6db6",
+    "results_sha256": "a1685069e580269c640bcec2890d89cc57a054242a85366e1266186044e2e203",
+    "ground_stop": {
+     "windows": [
+      {
+       "start_utc": "2023-01-11T12:15:00Z",
+       "end_utc": "2023-01-11T14:07:00Z",
+       "airports": {
+        "value": 326,
+        "label": "modelled",
+        "unit": "airports"
+       },
+       "airport_codes": null
+      }
+     ]
+    },
+    "rate_table": "peak",
+    "positions": {
+     "included": {
+      "headline": {
+       "total_excess_departure_delay_minutes": {
+        "observed": {
+         "value": 943826.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "control_mean": {
+         "value": 172138.25,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "D": {
+         "value": 771687.75,
+         "label": "attributed_data",
+         "unit": "minutes"
+        },
+        "M": {
+         "value": 543864.9,
+         "label": "attributed_model",
+         "unit": "minutes"
+        },
+        "E": {
+         "value": -227822.85,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "R": {
+         "value": 227822.85,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "percentage_error": {
+         "value": -0.29522672868657046,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       },
+       "excess_departure_delay_minutes_per_scheduled_departure": {
+        "observed": {
+         "value": 60.304517283240685,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "control_mean": {
+         "value": 10.887402313261466,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "D": {
+         "value": 49.417114969979224,
+         "label": "attributed_data",
+         "unit": "minutes per scheduled departure"
+        },
+        "M": {
+         "value": 34.749530381445275,
+         "label": "attributed_model",
+         "unit": "minutes per scheduled departure"
+        },
+        "E": {
+         "value": -14.667584588533947,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "R": {
+         "value": 14.667584588533947,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "percentage_error": {
+         "value": -0.2968118352810452,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       }
+      },
+      "peak_hour_utc": {
+       "D_per_departure": "2023-01-11T12:00:00Z",
+       "D_raw": "2023-01-11T12:00:00Z",
+       "M_per_departure": "2023-01-11T12:00:00Z",
+       "M_raw": "2023-01-11T13:00:00Z"
+      },
+      "recovery_hour_utc": {
+       "D_per_departure": "not recovered within summary window",
+       "D_raw": "not recovered within summary window",
+       "M_per_departure": "not recovered within summary window",
+       "M_raw": "not recovered within summary window"
+      }
+     },
+     "excluded": {
+      "headline": {
+       "total_excess_departure_delay_minutes": {
+        "observed": {
+         "value": 867132.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "control_mean": {
+         "value": 150108.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "D": {
+         "value": 717024.0,
+         "label": "attributed_data",
+         "unit": "minutes"
+        },
+        "M": {
+         "value": 539080.1833333333,
+         "label": "attributed_model",
+         "unit": "minutes"
+        },
+        "E": {
+         "value": -177943.81666666668,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "R": {
+         "value": 177943.81666666668,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "percentage_error": {
+         "value": -0.248169958978593,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       },
+       "excess_departure_delay_minutes_per_scheduled_departure": {
+        "observed": {
+         "value": 55.40425531914894,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "control_mean": {
+         "value": 9.49558284486023,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "D": {
+         "value": 45.90867247428871,
+         "label": "attributed_data",
+         "unit": "minutes per scheduled departure"
+        },
+        "M": {
+         "value": 34.4438172214768,
+         "label": "attributed_model",
+         "unit": "minutes per scheduled departure"
+        },
+        "E": {
+         "value": -11.46485525281191,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "R": {
+         "value": 11.46485525281191,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "percentage_error": {
+         "value": -0.24973179651911823,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       }
+      },
+      "peak_hour_utc": {
+       "D_per_departure": "2023-01-11T12:00:00Z",
+       "D_raw": "2023-01-11T12:00:00Z",
+       "M_per_departure": "2023-01-11T12:00:00Z",
+       "M_raw": "2023-01-11T13:00:00Z"
+      },
+      "recovery_hour_utc": {
+       "D_per_departure": "not recovered within summary window",
+       "D_raw": "not recovered within summary window",
+       "M_per_departure": "not recovered within summary window",
+       "M_raw": "not recovered within summary window"
+      }
+     }
+    },
+    "url": "/validation/589420b237be4d0e9e627b87cd564837"
+   },
+   {
+    "record_id": "6331aa99552749ffaee47f0589b508b0",
+    "variant": "staggered_ewr_atl",
+    "description": "S2 EWR and ATL released at 8:15 a.m. EST: EWR, ATL released at 2023-01-11T13:15:00Z, every other airport at 2023-01-11T14:07:00Z",
+    "origin": "committed_bundle",
+    "detail": "bundle",
+    "outage_run_id": "ec4d9cd9cf1543b196f87d358ae483f5",
+    "no_outage_run_id": "691e939514674de28b00e8642674352c",
+    "results_sha256": "a8b3ec3cf62c6d3e46627488258c4d1613fcd37b730182abcd9e597b98e2334c",
+    "ground_stop": {
+     "windows": [
+      {
+       "start_utc": "2023-01-11T12:15:00Z",
+       "end_utc": "2023-01-11T13:15:00Z",
+       "airports": {
+        "value": 2,
+        "label": "modelled",
+        "unit": "airports"
+       },
+       "airport_codes": [
+        "ATL",
+        "EWR"
+       ]
+      },
+      {
+       "start_utc": "2023-01-11T12:15:00Z",
+       "end_utc": "2023-01-11T14:07:00Z",
+       "airports": {
+        "value": 324,
+        "label": "modelled",
+        "unit": "airports"
+       },
+       "airport_codes": null
+      }
+     ]
+    },
+    "rate_table": "p95",
+    "positions": {
+     "included": {
+      "headline": {
+       "total_excess_departure_delay_minutes": {
+        "observed": {
+         "value": 943826.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "control_mean": {
+         "value": 172138.25,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "D": {
+         "value": 771687.75,
+         "label": "attributed_data",
+         "unit": "minutes"
+        },
+        "M": {
+         "value": 579328.3166666667,
+         "label": "attributed_model",
+         "unit": "minutes"
+        },
+        "E": {
+         "value": -192359.43333333332,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "R": {
+         "value": 192359.43333333332,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "percentage_error": {
+         "value": -0.24927107283137945,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       },
+       "excess_departure_delay_minutes_per_scheduled_departure": {
+        "observed": {
+         "value": 60.304517283240685,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "control_mean": {
+         "value": 10.887402313261466,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "D": {
+         "value": 49.417114969979224,
+         "label": "attributed_data",
+         "unit": "minutes per scheduled departure"
+        },
+        "M": {
+         "value": 37.01541861009946,
+         "label": "attributed_model",
+         "unit": "minutes per scheduled departure"
+        },
+        "E": {
+         "value": -12.401696359879761,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "R": {
+         "value": 12.401696359879761,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "percentage_error": {
+         "value": -0.25095953835859824,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       }
+      },
+      "peak_hour_utc": {
+       "D_per_departure": "2023-01-11T12:00:00Z",
+       "D_raw": "2023-01-11T12:00:00Z",
+       "M_per_departure": "2023-01-11T12:00:00Z",
+       "M_raw": "2023-01-11T13:00:00Z"
+      },
+      "recovery_hour_utc": {
+       "D_per_departure": "not recovered within summary window",
+       "D_raw": "not recovered within summary window",
+       "M_per_departure": "not recovered within summary window",
+       "M_raw": "not recovered within summary window"
+      }
+     },
+     "excluded": {
+      "headline": {
+       "total_excess_departure_delay_minutes": {
+        "observed": {
+         "value": 867132.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "control_mean": {
+         "value": 150108.0,
+         "label": "observed",
+         "unit": "minutes"
+        },
+        "D": {
+         "value": 717024.0,
+         "label": "attributed_data",
+         "unit": "minutes"
+        },
+        "M": {
+         "value": 573489.3666666667,
+         "label": "attributed_model",
+         "unit": "minutes"
+        },
+        "E": {
+         "value": -143534.63333333333,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "R": {
+         "value": 143534.63333333333,
+         "label": "residual",
+         "unit": "minutes"
+        },
+        "percentage_error": {
+         "value": -0.20018107250710343,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       },
+       "excess_departure_delay_minutes_per_scheduled_departure": {
+        "observed": {
+         "value": 55.40425531914894,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "control_mean": {
+         "value": 9.49558284486023,
+         "label": "observed",
+         "unit": "minutes per scheduled departure"
+        },
+        "D": {
+         "value": 45.90867247428871,
+         "label": "attributed_data",
+         "unit": "minutes per scheduled departure"
+        },
+        "M": {
+         "value": 36.64234660192107,
+         "label": "attributed_model",
+         "unit": "minutes per scheduled departure"
+        },
+        "E": {
+         "value": -9.266325872367636,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "R": {
+         "value": 9.266325872367636,
+         "label": "residual",
+         "unit": "minutes per scheduled departure"
+        },
+        "percentage_error": {
+         "value": -0.20184260125485595,
+         "label": "residual",
+         "unit": "fraction (E / D)"
+        }
+       }
+      },
+      "peak_hour_utc": {
+       "D_per_departure": "2023-01-11T12:00:00Z",
+       "D_raw": "2023-01-11T12:00:00Z",
+       "M_per_departure": "2023-01-11T12:00:00Z",
+       "M_raw": "2023-01-11T13:00:00Z"
+      },
+      "recovery_hour_utc": {
+       "D_per_departure": "not recovered within summary window",
+       "D_raw": "not recovered within summary window",
+       "M_per_departure": "not recovered within summary window",
+       "M_raw": "not recovered within summary window"
+      }
+     }
+    },
+    "url": "/validation/6331aa99552749ffaee47f0589b508b0"
+   }
+  ]
+ }
+}

@@ -35,6 +35,7 @@ services:
     build: ./frontend
     environment:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      EVENTWEFT_API_URL: http://api:8000   # pages fetch on the server, inside the compose network
     depends_on:
       - api
     ports:
