@@ -223,6 +223,7 @@ def add_timeline_event(
     original_tz: str,
     claim_id: str,
     entity_ids: Sequence[str] = (),
+    title: str | None = None,
 ) -> TimelineEvent:
     """A timeline event keeps the UTC time, the time as the source stated it, and its zone as stated."""
     if time_utc.tzinfo is None:
@@ -235,6 +236,7 @@ def add_timeline_event(
     row = TimelineEvent(
         id=id, incident_id=incident_id, time_utc=time_utc.astimezone(UTC), original_time_text=original_time_text,
         original_tz=original_tz, entity_ids=list(entity_ids), claim_id=claim_id,
+        title=None if _blank(title) else title,
     )  # fmt: skip
     session.add(row)
     session.flush()

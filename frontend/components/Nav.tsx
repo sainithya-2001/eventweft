@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export const VIEWS = [
+const VIEWS = [
   { href: "/", text: "Overview" },
   { href: "/evidence", text: "Evidence & Timeline" },
   { href: "/network", text: "Dependency Network" },

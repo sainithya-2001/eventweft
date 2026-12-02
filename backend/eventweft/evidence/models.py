@@ -99,6 +99,7 @@ class TimelineEvent(Base):
     original_tz: Mapped[str] = mapped_column(String)
     entity_ids: Mapped[list[str]] = mapped_column(JSON)
     claim_id: Mapped[str] = mapped_column(ForeignKey("evidence_claim.id"))
+    title: Mapped[str | None] = mapped_column(String, nullable=True)  # a short heading; the claim holds the statement
 
 
 # --- the only door to Claim.classification ------------------------------------------

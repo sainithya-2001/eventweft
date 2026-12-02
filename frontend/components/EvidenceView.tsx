@@ -5,6 +5,7 @@
 import { ClaimsBrowser, type Partners } from "@/components/ClaimsBrowser";
 import { Result } from "@/components/Notice";
 import { Timeline } from "@/components/Timeline";
+import { Wording } from "@/components/Wording";
 import {
   BOUNDARIES,
   claimsBehind,
@@ -31,7 +32,7 @@ function BoundaryCell({ b, sourceId, claims }: { b: CandidateBoundary | null; so
   return (
     <dl className="boundary">
       <dt>Wording</dt>
-      <dd><q>{b.wording}</q></dd>
+      <dd><Wording text={b.wording} /></dd>
       <dt>Precision</dt>
       <dd><span className="tag" data-field="precision">{b.precision.replace("_", " ")}</span></dd>
       <dt>Model reading</dt>
@@ -92,7 +93,7 @@ function Conflicts({ conflicts }: { conflicts: Conflict[] }) {
             {conflict.readings.map((r) => (
               <div className="conflict-side" key={r.candidate} data-candidate={r.candidate}>
                 <p className="conflict-time"><Time iso={r.boundary.model_reading_utc} /></p>
-                <p className="small">{r.candidate}, {r.boundary.precision.replace("_", " ")}: <q>{r.boundary.wording}</q></p>
+                <p className="small">{r.candidate}, {r.boundary.precision.replace("_", " ")}: <Wording text={r.boundary.wording} /></p>
                 <p className="muted small">{r.boundary.note}</p>
                 {r.claims.map((c) => (
                   <div key={c.id} className="conflict-claim">
@@ -140,7 +141,7 @@ export function EvidenceView({ data }: { data: EvidenceData }) {
         <section className="panel" aria-labelledby="timeline-title">
           <h2 id="timeline-title">Timeline (UTC)</h2>
           <p className="muted small">Hover a time for the source&apos;s original wording and the Eastern time.</p>
-          <Result result={data.timeline} ok={(events) => <Timeline events={events} claims={claims} conflicted={conflicted} />} />
+          <Result result={data.timeline} ok={(events) => <Timeline events={events} claims={claims} incident={data.incident.kind === "ok" ? data.incident.data : null} conflicted={conflicted} claimHref={(id) => `#claim-${id}`} />} />
           <p className="muted small">A time marked &quot;statement&quot; is when a statement was published, not necessarily when the event happened.</p>
         </section>
       </div>

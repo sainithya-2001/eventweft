@@ -127,6 +127,22 @@ def test_evidence_views_are_served_from_the_seed(client: TestClient) -> None:
     assert timeline[0]["original_tz"] and timeline[0]["original_time_text"]
 
 
+def test_airports_carry_their_airportsdata_location(client: TestClient) -> None:
+    nodes = {n["iata"]: n for n in ok(client, f"/incidents/{INCIDENT}/network?level=airport")["nodes"]}
+    jfk = nodes["JFK"]["location"]
+    assert jfk["source"] == "airportsdata"
+    assert jfk["lat"]["label"] == jfk["lon"]["label"] == "observed"
+    assert round(jfk["lat"]["value"], 2) == 40.64 and round(jfk["lon"]["value"], 2) == -73.78
+    assert nodes["LAX"]["location"]["lon"]["value"] < nodes["ORD"]["location"]["lon"]["value"] < jfk["lon"]["value"]
+
+
+def test_without_runs_the_airport_drill_down_says_how_to_get_simulated_values(client: TestClient) -> None:
+    jfk = ok(client, f"/incidents/{INCIDENT}/network/airport/JFK")
+    assert jfk["runs"] is None and jfk["simulated_note"] == REGENERATE_RUNS
+    assert all("simulated" not in f for f in jfk["departures"])
+    assert jfk["counts"]["position_unknown_departures"] == {"value": sum(f["position_unknown"] for f in jfk["departures"]), "label": "modelled", "unit": "flights"}
+
+
 # --- no run results yet ----------------------------------------------------------------------------------------------
 
 def test_without_run_results_the_tail_and_state_endpoints_say_how_to_regenerate(client: TestClient) -> None:
@@ -200,6 +216,18 @@ def test_a_diverted_flight_has_no_simulated_entry(client: TestClient, runs: dict
     chain = ok(client, f"/incidents/{INCIDENT}/network/tail/N106DL")["chain"]  # DL701 is diverted, DL702 follows it
     assert chain[0]["fate"] == "diverted" and chain[0]["simulated"] == {"no_outage": None, "outage": None}
     assert chain[1]["simulated"]["outage"] is not None
+
+
+def test_with_runs_the_airport_drill_down_carries_simulated_departures(client: TestClient, runs: dict[str, str]) -> None:
+    ord_ = ok(client, f"/incidents/{INCIDENT}/network/airport/ORD")
+    assert ord_["runs"] == {"outage": runs["outage"], "no_outage": runs["base"]} and ord_["simulated_note"] is None
+    aa102 = next(f for f in ord_["departures"] if f["flight_id"] == "20230111-AA0102-ORDLAX")
+    assert aa102["simulated"]["no_outage"]["sim_start_utc"] == at("15:00")
+    assert aa102["simulated"]["outage"]["sim_start_utc"] == at("15:05")
+    assert aa102["simulated"]["outage"]["departure_delay"] == {"value": 5.0, "label": "modelled", "unit": "minutes"}
+    assert {p["label"] for p in aa102["simulated"]["outage"]["components"].values()} == {"attributed_model"}
+    dl501 = next(f for f in ord_["departures"] if f["flight_id"] == "20230111-DL0501-ORDJFK")  # cancelled: not in the runs
+    assert dl501["simulated"] == {"no_outage": None, "outage": None}
 
 
 def test_resource_states_with_queue_lengths(client: TestClient, runs: dict[str, str]) -> None:

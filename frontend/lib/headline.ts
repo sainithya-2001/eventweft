@@ -15,7 +15,7 @@ export function reproducedShare(position: PositionSummary): LabelledValue {
   const m = h.M.value;
   const d = h.D.value;
   const value = m === null || d === null || d === 0 ? null : m / d;
-  return { value, label: "attributed_model", unit: SHARE_UNIT };
+  return { value, label: "m_over_d", unit: SHARE_UNIT };
 }
 
 export function neverRecovered(position: PositionSummary): boolean {

@@ -97,6 +97,16 @@ describe("the ground-stop candidates", () => {
     expect(start2.querySelector('[data-field="precision"]')).toHaveTextContent("approximate");
     expect(start2).toHaveTextContent("upper bound: the order was in place by the time of this statement");
     expect(within(end1).getByRole("link", { name: "C02" })).toHaveAttribute("href", "#claim-C02");
+    expect(start2.querySelector(".wording")!.tagName).toBe("SPAN"); // it carries its own quotes, so none are added
+    expect(end1.querySelector(".wording")!.tagName).toBe("Q"); // "at 9:07 a.m. EST" has none, so it is quoted
+  });
+
+  it("never doubles the quotation marks of a wording that has its own", async () => {
+    await renderEvidence();
+    const text = document.body.textContent!;
+    expect(text).not.toContain("departures\"\"");
+    expect(text).not.toContain("lifted.\"\"");
+    for (const q of document.querySelectorAll("q.wording")) expect(q.textContent).not.toMatch(/["\u201c\u201d]/);
   });
 
   it("marks which candidate is selected and why", async () => {

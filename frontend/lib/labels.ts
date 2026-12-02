@@ -57,6 +57,26 @@ export const LABELS: Record<LabelKey, LabelSpec> = {
   },
 };
 
+/**
+ * Derived quantities: not one of the six labels, but a ratio of labelled values, with its own chip. M ÷ D sits in the
+ * residual colour family because it is read against the residual: 1 − M ÷ D is the share not reproduced.
+ */
+export const DERIVED_LABELS = {
+  m_over_d: {
+    text: "M \u00f7 D",
+    description: "share of observed excess reproduced by the model",
+    colour: "#ffc4e1",
+  },
+} as const satisfies Record<string, LabelSpec>;
+
+export type DerivedKey = keyof typeof DERIVED_LABELS;
+
+/** The chip of a label or a derived quantity, or undefined for an unknown key. */
+export function chipSpec(key: string): LabelSpec | undefined {
+  if (isLabelKey(key)) return LABELS[key];
+  return (DERIVED_LABELS as Record<string, LabelSpec>)[key];
+}
+
 /** Backgrounds the chips sit on. The contrast test checks every label colour against each. */
 export const CHIP_BACKGROUND = "#0b1324";
 export const SURFACES = {

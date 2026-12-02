@@ -58,8 +58,13 @@ describe("Incident Overview from the recorded API", () => {
       "The frozen model reproduces 80% of the observed excess delay after the ground stop (M 620,697 min vs D 771,688 min, E \u221219.6%). Not recovered by 04:00Z.",
     );
     const labelled = [...banner.querySelectorAll<HTMLElement>(".labelled")];
-    expect(labelled.map((el) => el.getAttribute("data-label"))).toEqual(["attributed_model", "attributed_model", "attributed_data", "residual"]);
-    expect(within(banner).getAllByText("attributed (model)")).toHaveLength(2);
+    expect(labelled.map((el) => el.getAttribute("data-label"))).toEqual(["m_over_d", "attributed_model", "attributed_data", "residual"]);
+    const share = within(banner).getByText("M \u00f7 D");
+    expect(share).toHaveAttribute("title", "share of observed excess reproduced by the model");
+    expect(share.closest(".labelled")).toHaveTextContent("80%");
+    expect(within(banner).getAllByText("attributed (model)")).toHaveLength(1);
+    const keep = banner.querySelector(".nowrap")!;
+    expect(keep).toHaveTextContent(/^\(M 620,697 min attributed \(model\)$/); // "(M 620,697 min" stays on one line
     expect(within(banner).getByText("attributed (data)")).toBeInTheDocument();
     expect(within(banner).getByText("residual")).toBeInTheDocument();
     // no digit in the banner sits outside a labelled value, except the window end time
@@ -87,9 +92,20 @@ describe("Incident Overview from the recorded API", () => {
     expect(times).toEqual([...times].sort());
     expect(events[0]!.querySelector("time")).toHaveTextContent("2023-01-10 18:05Z");
     expect(events[0]!.querySelector("time")).toHaveAttribute("title", expect.stringContaining("EST"));
+    const titles = events.map((e) => e.querySelector(".event-title")!.textContent);
+    expect(titles).toEqual([
+      "NOTAMs posted after 1:05 p.m. ET removed",
+      "Ground stop ordered (S2)",
+      "Ground stop ordered (S1)",
+      "EWR/ATL resuming (S2)",
+      "Ground stop lifted (S2)",
+      "Ground stop lifted (S1)",
+      "Preliminary review: files deleted",
+    ]);
     const c01 = events.find((e) => e.getAttribute("data-event") === "tl-03")!;
-    expect(c01).toHaveTextContent("ordered the ground stop at approximately 7:15 a.m. EST");
+    expect(c01).not.toHaveTextContent("ordered the ground stop at approximately 7:15 a.m. EST"); // a short title, not the claim sentence
     expect(c01).toHaveTextContent("reported");
+    expect(within(c01).getByRole("link", { name: "C01" })).toHaveAttribute("href", "/evidence#claim-C01");
   });
 
   it("shows one headline table, all flights by default, with D, M, E, R and the percentage error and their labels", async () => {

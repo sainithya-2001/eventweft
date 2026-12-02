@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { Labelled, LabelChip, LabelLegend, LabelledText } from "@/components/Labelled";
 import { formatValue, UNDEFINED_TEXT } from "@/lib/format";
-import { AA_TEXT, contrastRatio, LABEL_KEYS, LABELS, relativeLuminance, SURFACES } from "@/lib/labels";
+import { AA_TEXT, contrastRatio, DERIVED_LABELS, LABEL_KEYS, LABELS, relativeLuminance, SURFACES } from "@/lib/labels";
 
 const CHIP_TEXT = {
   observed: "observed",
@@ -44,6 +44,24 @@ describe("label chips", () => {
     expect(contrastRatio("#777777", "#ffffff")).toBeCloseTo(4.48, 2);
     expect(relativeLuminance("#000000")).toBe(0);
     expect(() => relativeLuminance("cyan")).toThrow();
+  });
+
+  it("has an M \u00f7 D chip in the residual colour family, with its meaning, readable on every surface", () => {
+    render(<LabelChip label="m_over_d" />);
+    const chip = screen.getByText("M \u00f7 D");
+    expect(chip).toHaveAttribute("title", "share of observed excess reproduced by the model");
+    expect(chip).toHaveStyle({ color: DERIVED_LABELS.m_over_d.colour });
+    const hue = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const d = max - min;
+      const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return (h * 60 + 360) % 360;
+    };
+    expect(Math.abs(hue(DERIVED_LABELS.m_over_d.colour) - hue(LABELS.residual.colour))).toBeLessThan(15);
+    expect(DERIVED_LABELS.m_over_d.colour).not.toBe(LABELS.residual.colour);
+    for (const surface of Object.values(SURFACES)) expect(contrastRatio(DERIVED_LABELS.m_over_d.colour, surface)).toBeGreaterThanOrEqual(AA_TEXT);
   });
 
   it("shows an unknown label as a visible warning instead of hiding it", () => {

@@ -93,6 +93,18 @@ def airport_timezone(iata: str) -> str | None:
     return override.zone if override else None
 
 
+def airport_location(iata: str) -> tuple[float, float] | None:
+    """(latitude, longitude) in degrees from airportsdata, or None when it has no entry. The zone override table holds
+    zones only, so an overridden airport has no location."""
+    entry = _entry(iata)
+    if entry is None:
+        return None
+    try:
+        return float(entry["lat"]), float(entry["lon"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def zone_override_applied(iata: str) -> bool:
     """True when `airport_timezone` answers from the override table: airportsdata has no entry for the code."""
     return _entry(iata) is None and iata.strip().upper() in ZONE_OVERRIDES

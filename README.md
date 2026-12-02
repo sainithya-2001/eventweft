@@ -57,7 +57,7 @@ npm test           # Vitest: the label component and the Overview from recorded 
 npm run lint
 npm run typecheck
 ```
-Pages fetch from the API on the server, using `EVENTWEFT_API_URL`, else `NEXT_PUBLIC_API_URL`, else `http://localhost:8000`. When the API reports a missing regenerable artifact (`artifacts_missing`), the page shows the regenerate command in place of that section. The test fixtures in `frontend/test/fixtures/api/` are recorded by `scripts/record_frontend_fixtures.py`.
+Pages fetch from the API on the server, using `EVENTWEFT_API_URL`, else `NEXT_PUBLIC_API_URL`, else `http://localhost:8000`. When the API reports a missing regenerable artifact (`artifacts_missing`), the page shows the regenerate command in place of that section. The test fixtures in `frontend/test/fixtures/api/` are recorded by `scripts/record_frontend_fixtures.py` (run from `backend/`), from an API serving committed files only and, for the simulated views, one with `data/frozen/runs/` present. Large responses are stored gzip-compressed.
 
 ## Docker
 

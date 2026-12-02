@@ -37,11 +37,11 @@ const HOURS: { key: HourKey; text: string; label: string }[] = [
   { key: "M_per_departure", text: "M per departure", label: "attributed_model" },
 ];
 
-export const TREATMENTS = [
+const TREATMENTS = [
   { key: "included", text: "All flights" },
   { key: "excluded", text: "Excluding position-unknown" },
 ] as const;
-export type TreatmentKey = (typeof TREATMENTS)[number]["key"];
+type TreatmentKey = (typeof TREATMENTS)[number]["key"];
 
 function HourValue({ value }: { value: string }) {
   if (!/^\d{4}-\d{2}-\d{2}T/.test(value)) return <>{value}</>;

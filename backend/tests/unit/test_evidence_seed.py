@@ -137,6 +137,15 @@ def test_timeline(session: Session) -> None:
     assert events[6].time_utc == datetime(2023, 1, 20, 0, 15, tzinfo=UTC)  # 7:15 p.m. EST on 2023-01-19
 
 
+def test_timeline_events_have_short_titles(session: Session) -> None:
+    titles = {e.id: e.title for e in service.list_timeline(session, INCIDENT)}
+    assert titles == {
+        "tl-01": "NOTAMs posted after 1:05 p.m. ET removed", "tl-02": "Ground stop ordered", "tl-03": "Ground stop ordered",
+        "tl-04": "EWR/ATL resuming", "tl-05": "Ground stop lifted", "tl-06": "Ground stop lifted",
+        "tl-07": "Preliminary review: files deleted",
+    }  # fmt: skip
+
+
 def test_hour_level_claims_are_not_on_the_timeline(session: Session) -> None:
     on_timeline = {e.claim_id for e in session.scalars(select(TimelineEvent))}
     assert not {"C08", "C09"} & on_timeline

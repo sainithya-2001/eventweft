@@ -1,12 +1,11 @@
-import { Placeholder } from "@/components/Placeholder";
+import { NetworkView } from "@/components/network/NetworkView";
+import { loadNetworkPage, parseParams } from "@/lib/network";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Dependency Network | EVENTWEFT" };
 
-export default function Page() {
-  return (
-    <Placeholder
-      title="Dependency Network"
-      purpose="Airports sized by scheduled departures with aircraft-flow edges, drill-down from an airport to its flights and to one aircraft's rotation chain, the dependency inspector, and position-unknown flags."
-    />
-  );
+export default async function NetworkPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = parseParams(await searchParams);
+  const data = await loadNetworkPage(params);
+  return <NetworkView data={data} params={params} />;
 }

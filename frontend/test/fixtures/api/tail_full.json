@@ -1,0 +1,480 @@
+{
+ "url": "/incidents/faa-notam-2023-01-11/network/tail/N216NN",
+ "status": 200,
+ "body": {
+  "incident_id": "faa-notam-2023-01-11",
+  "tail": "N216NN",
+  "runs": {
+   "outage": "95721ac845614f69ad200afcaffca127",
+   "no_outage": "691e939514674de28b00e8642674352c"
+  },
+  "chain": [
+   {
+    "flight_id": "20230111-MQ4219-MSYAUS",
+    "airline": "MQ",
+    "flight_number": "4219",
+    "tail": "N216NN",
+    "origin": "MSY",
+    "dest": "AUS",
+    "sched_dep_utc": "2023-01-11T13:09:00Z",
+    "sched_arr_utc": "2023-01-11T14:45:00Z",
+    "actual_dep_utc": "2023-01-11T14:28:00Z",
+    "actual_arr_utc": "2023-01-11T16:05:00Z",
+    "observed_departure_delay": {
+     "value": 79.0,
+     "label": "observed",
+     "unit": "minutes"
+    },
+    "fate": "simulated",
+    "position_status": "schedule_only",
+    "position_airport": null,
+    "availability_basis": "assumed_at_scheduled_start",
+    "position_unknown": false,
+    "break_reasons": [],
+    "simulated": {
+     "no_outage": {
+      "sim_start_utc": "2023-01-11T13:58:52Z",
+      "sim_end_utc": "2023-01-11T15:34:52Z",
+      "fixed_at_observed": false,
+      "departure_delay": {
+       "value": 49.86666666666667,
+       "label": "modelled",
+       "unit": "minutes"
+      },
+      "components": {
+       "pre_t0_backlog": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "rotation_wait": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "outage_hold": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "capacity_queue": {
+        "value": 49.86666666666667,
+        "label": "attributed_model",
+        "unit": "minutes"
+       }
+      },
+      "chain_status": "chain_start",
+      "availability_basis": "assumed_at_scheduled_start",
+      "chain_break_reasons": []
+     },
+     "outage": {
+      "sim_start_utc": "2023-01-11T15:50:52Z",
+      "sim_end_utc": "2023-01-11T17:26:52Z",
+      "fixed_at_observed": false,
+      "departure_delay": {
+       "value": 161.86666666666667,
+       "label": "modelled",
+       "unit": "minutes"
+      },
+      "components": {
+       "pre_t0_backlog": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "rotation_wait": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "outage_hold": {
+        "value": 58.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "capacity_queue": {
+        "value": 103.86666666666666,
+        "label": "attributed_model",
+        "unit": "minutes"
+       }
+      },
+      "chain_status": "chain_start",
+      "availability_basis": "assumed_at_scheduled_start",
+      "chain_break_reasons": []
+     }
+    }
+   },
+   {
+    "flight_id": "20230111-MQ4028-AUSBNA",
+    "airline": "MQ",
+    "flight_number": "4028",
+    "tail": "N216NN",
+    "origin": "AUS",
+    "dest": "BNA",
+    "sched_dep_utc": "2023-01-11T15:16:00Z",
+    "sched_arr_utc": "2023-01-11T17:16:00Z",
+    "actual_dep_utc": null,
+    "actual_arr_utc": null,
+    "observed_departure_delay": {
+     "value": null,
+     "label": "observed",
+     "unit": "minutes"
+    },
+    "fate": "cancelled",
+    "position_status": null,
+    "position_airport": null,
+    "availability_basis": null,
+    "position_unknown": false,
+    "break_reasons": [],
+    "simulated": {
+     "no_outage": null,
+     "outage": null
+    }
+   },
+   {
+    "flight_id": "20230111-MQ4227-AUSRNO",
+    "airline": "MQ",
+    "flight_number": "4227",
+    "tail": "N216NN",
+    "origin": "AUS",
+    "dest": "RNO",
+    "sched_dep_utc": "2023-01-11T17:11:00Z",
+    "sched_arr_utc": "2023-01-11T20:55:00Z",
+    "actual_dep_utc": "2023-01-11T17:01:00Z",
+    "actual_arr_utc": "2023-01-11T21:12:00Z",
+    "observed_departure_delay": {
+     "value": 0.0,
+     "label": "observed",
+     "unit": "minutes"
+    },
+    "fate": "simulated",
+    "position_status": "unknown",
+    "position_airport": null,
+    "availability_basis": "assumed_at_scheduled_start",
+    "position_unknown": true,
+    "break_reasons": [
+     "removed_flight"
+    ],
+    "simulated": {
+     "no_outage": {
+      "sim_start_utc": "2023-01-11T17:13:00Z",
+      "sim_end_utc": "2023-01-11T20:57:00Z",
+      "fixed_at_observed": false,
+      "departure_delay": {
+       "value": 2.0,
+       "label": "modelled",
+       "unit": "minutes"
+      },
+      "components": {
+       "pre_t0_backlog": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "rotation_wait": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "outage_hold": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "capacity_queue": {
+        "value": 2.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       }
+      },
+      "chain_status": "after_removed",
+      "availability_basis": "assumed_at_scheduled_start",
+      "chain_break_reasons": []
+     },
+     "outage": {
+      "sim_start_utc": "2023-01-11T17:25:00Z",
+      "sim_end_utc": "2023-01-11T21:09:00Z",
+      "fixed_at_observed": false,
+      "departure_delay": {
+       "value": 14.0,
+       "label": "modelled",
+       "unit": "minutes"
+      },
+      "components": {
+       "pre_t0_backlog": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "rotation_wait": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "outage_hold": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "capacity_queue": {
+        "value": 14.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       }
+      },
+      "chain_status": "after_removed",
+      "availability_basis": "assumed_at_scheduled_start",
+      "chain_break_reasons": []
+     }
+    }
+   },
+   {
+    "flight_id": "20230111-MQ4028-BNAAUS",
+    "airline": "MQ",
+    "flight_number": "4028",
+    "tail": "N216NN",
+    "origin": "BNA",
+    "dest": "AUS",
+    "sched_dep_utc": "2023-01-11T17:46:00Z",
+    "sched_arr_utc": "2023-01-11T20:10:00Z",
+    "actual_dep_utc": null,
+    "actual_arr_utc": null,
+    "observed_departure_delay": {
+     "value": null,
+     "label": "observed",
+     "unit": "minutes"
+    },
+    "fate": "cancelled",
+    "position_status": null,
+    "position_airport": null,
+    "availability_basis": null,
+    "position_unknown": false,
+    "break_reasons": [],
+    "simulated": {
+     "no_outage": null,
+     "outage": null
+    }
+   },
+   {
+    "flight_id": "20230111-MQ3573-RNOAUS",
+    "airline": "MQ",
+    "flight_number": "3573",
+    "tail": "N216NN",
+    "origin": "RNO",
+    "dest": "AUS",
+    "sched_dep_utc": "2023-01-11T21:25:00Z",
+    "sched_arr_utc": "2023-01-12T00:57:00Z",
+    "actual_dep_utc": "2023-01-11T21:49:00Z",
+    "actual_arr_utc": "2023-01-12T01:06:00Z",
+    "observed_departure_delay": {
+     "value": 24.0,
+     "label": "observed",
+     "unit": "minutes"
+    },
+    "fate": "simulated",
+    "position_status": "unknown",
+    "position_airport": null,
+    "availability_basis": "assumed_at_scheduled_start",
+    "position_unknown": true,
+    "break_reasons": [
+     "removed_flight"
+    ],
+    "simulated": {
+     "no_outage": {
+      "sim_start_utc": "2023-01-11T21:25:00Z",
+      "sim_end_utc": "2023-01-12T00:57:00Z",
+      "fixed_at_observed": false,
+      "departure_delay": {
+       "value": 0.0,
+       "label": "modelled",
+       "unit": "minutes"
+      },
+      "components": {
+       "pre_t0_backlog": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "rotation_wait": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "outage_hold": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "capacity_queue": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       }
+      },
+      "chain_status": "after_removed",
+      "availability_basis": "assumed_at_scheduled_start",
+      "chain_break_reasons": []
+     },
+     "outage": {
+      "sim_start_utc": "2023-01-11T21:30:28Z",
+      "sim_end_utc": "2023-01-12T01:02:28Z",
+      "fixed_at_observed": false,
+      "departure_delay": {
+       "value": 5.466666666666667,
+       "label": "modelled",
+       "unit": "minutes"
+      },
+      "components": {
+       "pre_t0_backlog": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "rotation_wait": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "outage_hold": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "capacity_queue": {
+        "value": 5.466666666666667,
+        "label": "attributed_model",
+        "unit": "minutes"
+       }
+      },
+      "chain_status": "after_removed",
+      "availability_basis": "assumed_at_scheduled_start",
+      "chain_break_reasons": []
+     }
+    }
+   },
+   {
+    "flight_id": "20230111-MQ4229-AUSMSY",
+    "airline": "MQ",
+    "flight_number": "4229",
+    "tail": "N216NN",
+    "origin": "AUS",
+    "dest": "MSY",
+    "sched_dep_utc": "2023-01-12T01:40:00Z",
+    "sched_arr_utc": "2023-01-12T03:00:00Z",
+    "actual_dep_utc": "2023-01-12T01:34:00Z",
+    "actual_arr_utc": "2023-01-12T02:56:00Z",
+    "observed_departure_delay": {
+     "value": 0.0,
+     "label": "observed",
+     "unit": "minutes"
+    },
+    "fate": "simulated",
+    "position_status": "chain_simulated",
+    "position_airport": "AUS",
+    "availability_basis": "predecessor_end_plus_gap",
+    "position_unknown": false,
+    "break_reasons": [],
+    "simulated": {
+     "no_outage": {
+      "sim_start_utc": "2023-01-12T01:40:39Z",
+      "sim_end_utc": "2023-01-12T03:00:39Z",
+      "fixed_at_observed": false,
+      "departure_delay": {
+       "value": 0.65,
+       "label": "modelled",
+       "unit": "minutes"
+      },
+      "components": {
+       "pre_t0_backlog": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "rotation_wait": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "outage_hold": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "capacity_queue": {
+        "value": 0.65,
+        "label": "attributed_model",
+        "unit": "minutes"
+       }
+      },
+      "chain_status": "from_simulated",
+      "availability_basis": "predecessor_end_plus_gap",
+      "chain_break_reasons": []
+     },
+     "outage": {
+      "sim_start_utc": "2023-01-12T01:42:35Z",
+      "sim_end_utc": "2023-01-12T03:02:35Z",
+      "fixed_at_observed": false,
+      "departure_delay": {
+       "value": 2.5833333333333335,
+       "label": "modelled",
+       "unit": "minutes"
+      },
+      "components": {
+       "pre_t0_backlog": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "rotation_wait": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "outage_hold": {
+        "value": 0.0,
+        "label": "attributed_model",
+        "unit": "minutes"
+       },
+       "capacity_queue": {
+        "value": 2.5833333333333335,
+        "label": "attributed_model",
+        "unit": "minutes"
+       }
+      },
+      "chain_status": "from_simulated",
+      "availability_basis": "predecessor_end_plus_gap",
+      "chain_break_reasons": []
+     }
+    }
+   }
+  ],
+  "links": [
+   {
+    "id": "aircraft_rotation:20230111-MQ3573-RNOAUS>20230111-MQ4229-AUSMSY",
+    "type": "aircraft_rotation",
+    "source": "flight:20230111-MQ3573-RNOAUS",
+    "target": "flight:20230111-MQ4229-AUSMSY",
+    "parameters": {
+     "tail": "N216NN",
+     "min_turnaround_s": {
+      "value": 1740,
+      "label": "modelled",
+      "unit": "seconds"
+     },
+     "predecessor_destination": "AUS",
+     "successor_origin": "AUS"
+    },
+    "classification": "inferred",
+    "evidence": []
+   }
+  ],
+  "dataset_evidence": [
+   {
+    "kind": "dataset",
+    "description": "BTS Reporting Carrier On-Time Performance, normalized, 2023-01-11",
+    "sha256": "37bed7579f42133362827eaadb0ee5dff961aa59c235c38f2f19a7d571f58d8f"
+   }
+  ],
+  "note": "observed times are BTS; simulated times are modelled. A flight not in a run (cancelled or diverted) has no simulated entry."
+ }
+}

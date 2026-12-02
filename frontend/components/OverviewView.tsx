@@ -24,8 +24,11 @@ function ResultBanner({ incident, validation }: { incident: Incident; validation
   const model = incident.config_state === "frozen" ? "The frozen model" : "The model";
   return (
     <p className="result-banner" data-testid="result-banner">
-      {model} reproduces <Labelled v={reproducedShare(position)} hideUnit /> of the observed excess delay after the ground stop (M{" "}
-      <Labelled v={h.M} /> vs D <Labelled v={h.D} />, E <Labelled v={h.percentage_error} hideUnit />).{" "}
+      {model} reproduces <Labelled v={reproducedShare(position)} hideUnit /> of the observed excess delay after the ground stop{" "}
+      <span className="nowrap">
+        (M <Labelled v={h.M} />
+      </span>{" "}
+      vs D <Labelled v={h.D} />, E <Labelled v={h.percentage_error} hideUnit />).{" "}
       {neverRecovered(position) ? (
         <>Not recovered by {end ? formatUtcTime(end) : "the end of the summary window"}.</>
       ) : (
@@ -182,7 +185,13 @@ export function OverviewView({ data }: { data: OverviewData }) {
           <h2 id="timeline-title">Key events (UTC)</h2>
           <Result
             result={data.timeline}
-            ok={(events) => <Timeline events={events} claims={data.claims.kind === "ok" ? data.claims.data : []} />}
+            ok={(events) => (
+              <Timeline
+                events={events}
+                claims={data.claims.kind === "ok" ? data.claims.data : []}
+                incident={data.incident.kind === "ok" ? data.incident.data : null}
+              />
+            )}
           />
           <p className="muted small">A time marked &quot;statement&quot; is when a statement was published, not necessarily when the event happened.</p>
         </section>

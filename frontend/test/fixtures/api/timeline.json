@@ -10,7 +10,8 @@
    "entity_ids": [
     "incident:faa-notam-2023-01-11"
    ],
-   "claim_id": "C07"
+   "claim_id": "C07",
+   "title": "NOTAMs posted after 1:05 p.m. ET removed"
   },
   {
    "id": "tl-02",
@@ -20,7 +21,8 @@
    "entity_ids": [
     "incident:faa-notam-2023-01-11"
    ],
-   "claim_id": "C05"
+   "claim_id": "C05",
+   "title": "Ground stop ordered"
   },
   {
    "id": "tl-03",
@@ -30,7 +32,8 @@
    "entity_ids": [
     "incident:faa-notam-2023-01-11"
    ],
-   "claim_id": "C01"
+   "claim_id": "C01",
+   "title": "Ground stop ordered"
   },
   {
    "id": "tl-04",
@@ -42,7 +45,8 @@
     "airport:EWR",
     "airport:ATL"
    ],
-   "claim_id": "C03"
+   "claim_id": "C03",
+   "title": "EWR/ATL resuming"
   },
   {
    "id": "tl-05",
@@ -52,7 +56,8 @@
    "entity_ids": [
     "incident:faa-notam-2023-01-11"
    ],
-   "claim_id": "C04"
+   "claim_id": "C04",
+   "title": "Ground stop lifted"
   },
   {
    "id": "tl-06",
@@ -62,7 +67,8 @@
    "entity_ids": [
     "incident:faa-notam-2023-01-11"
    ],
-   "claim_id": "C02"
+   "claim_id": "C02",
+   "title": "Ground stop lifted"
   },
   {
    "id": "tl-07",
@@ -72,7 +78,8 @@
    "entity_ids": [
     "incident:faa-notam-2023-01-11"
    ],
-   "claim_id": "C06"
+   "claim_id": "C06",
+   "title": "Preliminary review: files deleted"
   }
  ]
 }

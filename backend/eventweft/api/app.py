@@ -176,7 +176,7 @@ def create_app(context: ApiContext | None = None) -> FastAPI:
         with ctx.evidence_session() as session:
             return [
                 {"id": e.id, "time_utc": e.time_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "original_time_text": e.original_time_text,
-                 "original_tz": e.original_tz, "entity_ids": e.entity_ids, "claim_id": e.claim_id}  # fmt: skip
+                 "original_tz": e.original_tz, "entity_ids": e.entity_ids, "claim_id": e.claim_id, "title": e.title}  # fmt: skip
                 for e in ctx.evidence.list_timeline(session, incident_id)
             ]
 
@@ -192,8 +192,12 @@ def create_app(context: ApiContext | None = None) -> FastAPI:
     def network_airport(request: Request, incident_id: str, iata: str) -> Response:
         known_incident(incident_id)
         code = iata.upper()
-        key = ("network_airport", incident_id, code, *ctx.network_key())
-        return send(request, ctx.cached_response(key, lambda: network_service.airport_json(ctx, code)))
+        try:
+            runs: tuple[str, str] | None = runs_service.default_pair(ctx)
+        except ArtifactsMissing:
+            runs = None  # served without simulated values, with the regeneration note
+        key = ("network_airport", incident_id, code, runs, *ctx.network_key())
+        return send(request, ctx.cached_response(key, lambda: network_service.airport_json(ctx, code, runs)))
 
     @app.get("/incidents/{incident_id}/network/tail/{tail}")
     def network_tail(incident_id: str, tail: str, outage_run_id: str | None = None, no_outage_run_id: str | None = None) -> dict[str, Any]:

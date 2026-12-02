@@ -5,18 +5,18 @@
 import type { ReactNode } from "react";
 
 import { formatValue, unitText } from "@/lib/format";
-import { CHIP_BACKGROUND, isLabelKey, LABEL_KEYS, LABELS, type LabelKey } from "@/lib/labels";
+import { CHIP_BACKGROUND, chipSpec, LABEL_KEYS, LABELS, type LabelKey } from "@/lib/labels";
 import type { LabelledValue } from "@/lib/types";
 
 export function LabelChip({ label }: { label: string }) {
-  if (!isLabelKey(label)) {
+  const spec = chipSpec(label);
+  if (!spec) {
     return (
       <span className="chip chip-unknown" data-label="unknown" title="This value came without a known label." style={{ backgroundColor: CHIP_BACKGROUND }}>
         unlabelled: {label}
       </span>
     );
   }
-  const spec = LABELS[label];
   return (
     <span className="chip" data-label={label} title={spec.description} style={{ color: spec.colour, borderColor: spec.colour, backgroundColor: CHIP_BACKGROUND }}>
       <span className="chip-mark" aria-hidden="true" style={{ backgroundColor: spec.colour }} />
@@ -45,6 +45,27 @@ export function Labelled({ v, hideUnit = false }: LabelledProps) {
         </>
       ) : null}{" "}
       <LabelChip label={v.label} />
+    </span>
+  );
+}
+
+/** A range of one labelled quantity, such as a legend bin: both bounds, the unit, and one chip. An open end is written out. */
+export function LabelledRange({ lo, hi, label, unit }: { lo: number | null; hi: number | null; label: string; unit?: string }) {
+  const u = unitText(unit);
+  let text: string;
+  if (lo === null && hi !== null) text = `below ${formatValue(hi, unit)}`;
+  else if (lo !== null && hi === null) text = `${formatValue(lo, unit)} or more`;
+  else text = `${formatValue(lo, unit)} to under ${formatValue(hi, unit)}`;
+  return (
+    <span className="labelled" data-label={label}>
+      <span className="labelled-value">{text}</span>
+      {u ? (
+        <>
+          {" "}
+          <span className="labelled-unit">{u}</span>
+        </>
+      ) : null}{" "}
+      <LabelChip label={label} />
     </span>
   );
 }

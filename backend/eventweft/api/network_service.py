@@ -12,11 +12,12 @@ from typing import Any
 
 import pandas as pd
 
-from eventweft.api.context import ApiContext, ArtifactsMissing
+from eventweft.api.context import REGENERATE_RUNS, ApiContext, ArtifactsMissing
 from eventweft.api.labels import MODELLED_COMPONENTS, num
 from eventweft.api.runs_service import default_pair
 from eventweft.domains.aviation import Dependency, Entity
 from eventweft.domains.aviation.adapter import AIRCRAFT_ROTATION, AIRPORT_DEPARTURE_CAPACITY, flight_id
+from eventweft.ingest.timezones import airport_location
 from eventweft.validation.flights import delay_seconds, modelled_delay
 
 DATASET_NOTE = "BTS Reporting Carrier On-Time Performance, normalized"
@@ -73,6 +74,15 @@ def _entities(ctx: ApiContext) -> dict[str, list[Entity]]:
     return result
 
 
+def _location(iata: str) -> dict[str, Any]:
+    """Where the airport is, for drawing the network. airportsdata only; an airport it does not list has no location."""
+    found = airport_location(iata)
+    if found is None:
+        return {"lat": None, "lon": None, "source": "airportsdata", "note": "not listed in airportsdata; not placed"}
+    lat, lon = found
+    return {"lat": num(lat, "observed", "degrees latitude"), "lon": num(lon, "observed", "degrees longitude"), "source": "airportsdata"}
+
+
 def network_json(ctx: ApiContext) -> dict[str, Any]:
     def make() -> dict[str, Any]:
         out = ctx.network
@@ -104,7 +114,7 @@ def network_json(ctx: ApiContext) -> dict[str, Any]:
         evidence = _dataset_evidence(ctx)
         nodes = [
             {
-                "id": f"airport:{a}", "iata": a, "type": "airport",
+                "id": f"airport:{a}", "iata": a, "type": "airport", "location": _location(a),
                 "scheduled_departures": num(departures[a], "observed", "flights"),
                 "scheduled_arrivals": num(arrivals[a], "observed", "flights"),
                 "cancelled_departures": num(cancelled[a], "observed", "flights"),
@@ -174,7 +184,9 @@ def _dependency_json(d: Dependency) -> dict[str, Any]:
             "classification": d.classification, "evidence": evidence}  # fmt: skip
 
 
-def airport_json(ctx: ApiContext, iata: str) -> dict[str, Any]:
+def airport_json(ctx: ApiContext, iata: str, runs: tuple[str, str] | None = None) -> dict[str, Any]:
+    """An airport's flights and dependencies. With a run pair (outage, no outage) every flight also carries its simulated
+    departure and delay components; without one, the response says how to regenerate the run artifacts."""
     iata = iata.upper()
     flights = [e.attrs for e in _entities(ctx)["flight"]]
     deps = [f for f in flights if f["origin"] == iata]
@@ -187,11 +199,32 @@ def airport_json(ctx: ApiContext, iata: str) -> dict[str, Any]:
         if (d.type == AIRPORT_DEPARTURE_CAPACITY and d.target_id == f"airport:{iata}")
         or (d.type == AIRCRAFT_ROTATION and (d.source_id in ids or d.target_id in ids))
     ]  # fmt: skip
+    outage = base = None
+    if runs is not None:
+        outage = {a["activity_id"]: a for a in ctx.run_result(runs[0])["activities"]}
+        base = {a["activity_id"]: a for a in ctx.run_result(runs[1])["activities"]}
+
+    def flight(a: dict[str, Any]) -> dict[str, Any]:
+        entry = _flight_json(ctx, a)
+        if outage is not None and base is not None:
+            fid, delay = a["flight_id"], observed_index(ctx)[a["flight_id"]]["delay_s"]
+            entry["simulated"] = {
+                "no_outage": _simulated(base[fid], delay) if fid in base else None,
+                "outage": _simulated(outage[fid], delay) if fid in outage else None,
+            }
+        return entry
+
+    unknown = sum(1 for f in deps if f["position_unknown"])
     return {
         "incident_id": ctx.incident.incident_id, "airport": iata,
-        "counts": {"departures": num(len(deps), "observed", "flights"), "arrivals": num(len(arrs), "observed", "flights")},
-        "departures": [_flight_json(ctx, f) for f in deps],
-        "arrivals": [_flight_json(ctx, f) for f in arrs],
+        "counts": {
+            "departures": num(len(deps), "observed", "flights"), "arrivals": num(len(arrs), "observed", "flights"),
+            "position_unknown_departures": num(unknown, "modelled", "flights"),
+        },
+        "runs": None if runs is None else {"outage": runs[0], "no_outage": runs[1]},
+        "simulated_note": None if runs is not None else REGENERATE_RUNS,
+        "departures": [flight(f) for f in deps],
+        "arrivals": [flight(f) for f in arrs],
         "dependencies": [_dependency_json(d) for d in dependencies],
         "dataset_evidence": _dataset_evidence(ctx),
     }  # fmt: skip

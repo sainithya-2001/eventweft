@@ -790,3 +790,253 @@ tbody th {
 .timeline li[data-conflict="true"] time {
   color: var(--amber);
 }
+
+/* --- network ------------------------------------------------------------------------------------------------ */
+
+.network-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+a.toggle-button {
+  text-decoration: none;
+  display: inline-block;
+}
+
+a.toggle-button[aria-current="true"] {
+  color: var(--text);
+  background: #13203a;
+  box-shadow: inset 0 -2px 0 var(--orange);
+}
+
+.threshold input[type="number"] {
+  width: 5rem;
+  font: inherit;
+  background: var(--bg-raised);
+  color: var(--text);
+  border: 1px solid var(--panel-edge);
+  border-radius: 3px;
+  padding: 0.2rem 0.4rem;
+}
+
+.threshold button,
+.pager button,
+.sort-button {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-raised);
+  border: 1px solid var(--panel-edge);
+  border-radius: 3px;
+  padding: 0.25rem 0.7rem;
+  cursor: pointer;
+}
+
+.pager button:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.network-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .network-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.network-figure {
+  margin: 0;
+}
+
+.network-canvas {
+  width: 100%;
+  height: auto;
+  background: #060a14;
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+}
+
+.region rect {
+  fill: none;
+  stroke: #17213a;
+}
+
+.region-name {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-family: var(--font-sans);
+}
+
+.edge {
+  fill: none;
+  stroke: rgba(255, 138, 61, 0.38);
+  stroke-linecap: round;
+}
+
+.edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 8;
+}
+
+a:hover > .edge {
+  stroke: rgba(255, 138, 61, 0.9);
+}
+
+.edge-selected {
+  stroke: var(--orange);
+}
+
+.node {
+  stroke: #c3ccda;
+  stroke-width: 0.8;
+}
+
+.node-undefined {
+  stroke-dasharray: 2 2;
+}
+
+.node-selected {
+  stroke: var(--orange);
+  stroke-width: 3;
+}
+
+.node-link:focus-visible {
+  outline: none;
+}
+
+.node-link:focus-visible .node,
+.node-link:hover .node {
+  stroke: var(--cyan);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px rgba(47, 224, 245, 0.6));
+}
+
+.node-label {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: #060a14;
+  stroke-width: 3px;
+}
+
+.network-legend ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.network-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0;
+  font-size: 0.9rem;
+}
+
+.network-legend h3 {
+  margin-top: 0;
+  font-size: 0.9rem;
+}
+
+.swatch {
+  flex: 0 0 auto;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  border: 1px solid #c3ccda;
+}
+
+.swatch-undefined {
+  border-style: dashed;
+}
+
+.text-alternative {
+  margin-top: 1rem;
+}
+
+.text-alternative summary {
+  cursor: pointer;
+  color: var(--cyan);
+  padding: 0.4rem 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.flights-table td,
+.flights-table th,
+.chain-table td,
+.chain-table th {
+  white-space: nowrap;
+}
+
+.sort-button {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
+
+.pager {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.row-unknown th:first-child {
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+
+.badge-unknown {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--amber);
+  border: 1px dashed var(--amber);
+  border-radius: 3px;
+  padding: 0 0.4rem;
+  margin-top: 0.2rem;
+}
+
+.components {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.evidence-list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+}
+
+.dependency {
+  border-top: 1px solid var(--rule);
+  margin-top: 1rem;
+}
+
+.links-list {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.inspector {
+  border-color: var(--orange);
+}

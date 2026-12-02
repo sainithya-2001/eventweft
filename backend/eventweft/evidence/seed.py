@@ -57,6 +57,7 @@ class SeedEvent(_Strict):
     original_tz: str
     entity_ids: list[str] = Field(default_factory=list)
     claim_id: str
+    title: str | None = Field(default=None, max_length=60)  # a short heading for the event
 
 
 class Seed(_Strict):
@@ -88,7 +89,7 @@ def load_seed(session: Session, path: Path = SEED_PATH) -> Seed:
         service.add_timeline_event(
             session, id=e.id, incident_id=seed.incident_id, time_utc=e.time_utc,
             original_time_text=e.original_time_text, original_tz=e.original_tz,
-            entity_ids=e.entity_ids, claim_id=e.claim_id,
+            entity_ids=e.entity_ids, claim_id=e.claim_id, title=e.title,
         )  # fmt: skip
     session.flush()
     return seed

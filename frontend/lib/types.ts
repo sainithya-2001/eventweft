@@ -68,6 +68,7 @@ export interface TimelineEvent {
   original_tz: string;
   entity_ids: string[];
   claim_id: string;
+  title?: string | null;
 }
 
 export const METRICS = [
