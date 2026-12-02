@@ -38,11 +38,11 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - Determinism; shuffled input order gives byte-identical results; no negative delays or components; delay parts are integers that satisfy both exact identities and tile the delay interval, including `pre_t0_backlog`; event order and `event_trace` are independent of input order; an empty shock list gives zero outage hold and M = 0; a removed activity never appears in a chain; no rate resource exceeds its rate in any 60-minute window.
   - _Requirements: 6.7, 6.9, 6.12, 13.1, 13.2_
 
-- [ ] 6. Aviation adapter on a hand-built fixture
-  - [ ] 6.1 Write a 1-day, 3-airport schedule in BTS column format by hand (a few tails, one cancellation, one missing tail number).
-  - [ ] 6.2 `adapter.build_model`: flights → activities, tails → unit resources, airports → rate resources. Rotation links are valid only when predecessor destination equals successor origin (design §6); invalid links break the chain with a structured `ChainBreak` (reasons `removed_flight`, `schedule_overlap`, `origin_mismatch`, in that order) and no inferred movement. Position status and availability basis per design §5.2b (`position_airport` null unless a chain status allows it), and `position_unknown` flags counted by reason. Test that no `unknown` status ever carries a location or the word confirmed.
-  - [ ] 6.4 Rotation continuity tests (design §11): valid and mismatched links, multi-reason ordering, mismatch after a removed flight, missing tail, counts by reason, and the property that every rotation dependency has matching destination and origin. The hand-built fixture (6.1) must include a valid and a mismatched link.
-  - [ ] 6.3 Emit Entity and Dependency rows; property test that every dependency references existing entities.
+- [x] 6. Aviation adapter on a hand-built fixture
+  - [x] 6.1 Write a 1-day, 3-airport schedule in BTS column format by hand (a few tails, one cancellation, one missing tail number).
+  - [x] 6.2 `adapter.build_model`: flights → activities, tails → unit resources, airports → rate resources. Rotation links are valid only when predecessor destination equals successor origin (design §6); invalid links break the chain with a structured `ChainBreak` (reasons `removed_flight`, `schedule_overlap`, `origin_mismatch`, in that order) and no inferred movement. Position status and availability basis per design §5.2b (`position_airport` null unless a chain status allows it), and `position_unknown` flags counted by reason. Test that no `unknown` status ever carries a location or the word confirmed.
+  - [x] 6.4 Rotation continuity tests (design §11): valid and mismatched links, multi-reason ordering, mismatch after a removed flight, missing tail, counts by reason, and the property that every rotation dependency has matching destination and origin. The hand-built fixture (6.1) must include a valid and a mismatched link.
+  - [x] 6.3 Emit Entity and Dependency rows; property test that every dependency references existing entities.
   - _Requirements: 4.1–4.6, 6.2–6.4, 6.13, 6.14, 13.7_
 
 - [ ] 7. Runs and reproducibility on the fixture
