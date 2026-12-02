@@ -259,7 +259,8 @@ def test_multi_reason_breaks_use_the_fixed_order(out: AdapterOutput) -> None:
 
 def test_data_quality_counts(out: AdapterOutput) -> None:
     q = out.quality
-    assert q.chain_breaks_by_reason == {"removed_flight": 3, "schedule_overlap": 1, "origin_mismatch": 2}
+    assert q.chain_breaks_by_reason == {"removed_flight": 3, "schedule_overlap": 1, "origin_mismatch": 2, "excluded_row": 0}
+    assert (q.excluded_row_markers, q.unplaced_excluded_rows) == (0, 0)
     assert q.position_unknown_flights == 5
     assert q.position_status_counts == {
         "chain_observed_departure": 1, "chain_simulated": 1, "no_aircraft_identity": 2,
@@ -422,3 +423,173 @@ def test_a_flight_departing_one_second_before_t0_is_fixed() -> None:
     fixed = {f.activity_id: f for f in out.model.fixed_outcomes}
     assert fixed[ID["F12"]] == FixedOutcome(ID["F12"], FixedKind.DEPARTED, T0 - 1)
     assert next(n for n in out.flights if n.flight_id == ID["F12"]).fate is Fate.DEPARTED
+
+# --- excluded rows that carry a tail break that tail's chain ------------------------------------------------------
+
+def excluded(*rows: dict[str, object], **one: object) -> pd.DataFrame:
+    """Excluded rows as ingestion writes them: dicts, or one row as keyword arguments. Needs Tail_Number and sched_dep_utc."""
+    rows = (*rows, one) if one else rows
+    base: dict[str, object] = {
+        "Tail_Number": None, "sched_dep_utc": pd.NaT, "FlightDate": "2023-01-11", "Reporting_Airline": "AA",
+        "Flight_Number_Reporting_Airline": "150", "Origin": "ORD", "Dest": "LAX",
+        "exclusion_reasons": "missing_crs_elapsed_time",
+    }  # fmt: skip
+    return pd.DataFrame([{**base, **r} for r in rows])
+
+
+def zt(clock: str) -> pd.Timestamp:
+    return pd.Timestamp(f"2023-01-11T{clock}:00Z")
+
+
+def note(out: AdapterOutput, short: str) -> Any:
+    return next(n for n in out.flights if n.flight_id == ID[short])
+
+
+def same_apart_from_markers(a: AdapterOutput, b: AdapterOutput) -> bool:
+    return (a.model, a.flights, a.chain_breaks, a.entities, a.dependencies) == (
+        b.model, b.flights, b.chain_breaks, b.entities, b.dependencies
+    )  # fmt: skip
+
+
+def test_an_excluded_row_with_a_tail_breaks_the_chain_so_the_next_flight_is_position_unknown() -> None:
+    base = build(load(), PARAMS)
+    # N101AA flies F1 (06:00 local, 11:00Z), F2 (15:00Z), F3 (20:00Z). An excluded row sits between F2 and F3.
+    out = build(load(), PARAMS, excluded(Tail_Number="N101AA", sched_dep_utc=zt("17:00")))
+    f3, before = note(out, "F3"), note(base, "F3")
+    assert (before.position_status, before.position_airport) == (SIM, "LAX")  # linked to F2 without the marker
+    assert (f3.position_status, f3.position_airport, f3.position_unknown) == (U, None, True)
+    assert f3.break_reasons == ("excluded_row",) and f3.availability_basis is ASSUMED
+    brk = next(b for b in out.chain_breaks if b.flight_id == ID["F3"])
+    assert brk == type(brk)(ID["F3"], "20230111-AA0150-ORDLAX", "N101AA", ("excluded_row",), None, None)
+    assert not any(d.target_id == f"flight:{ID['F3']}" and d.type == "aircraft_rotation" for d in out.dependencies)
+    assert any(d.target_id == f"flight:{ID['F2']}" and d.type == "aircraft_rotation" for d in out.dependencies)  # F1 to F2 stays
+
+
+def test_the_marker_is_not_an_activity_an_entity_or_a_resource_user() -> None:
+    base = build(load(), PARAMS)
+    out = build(load(), PARAMS, excluded(Tail_Number="N101AA", sched_dep_utc=zt("17:00")))
+    assert len(out.model.activities) == len(base.model.activities) == 15
+    assert out.model.unit_resources == base.model.unit_resources and out.model.rate_resources == base.model.rate_resources
+    assert out.model.fixed_outcomes == base.model.fixed_outcomes
+    assert [e.id for e in out.entities] == [e.id for e in base.entities]
+    assert "AA0150" not in json.dumps([e.attrs for e in out.entities] + [d.params for d in out.dependencies])
+    changed = [(a.id, a.chain_break_reasons) for a, b in zip(out.model.activities, base.model.activities, strict=True) if a != b]
+    assert changed == [(ID["F3"], ("excluded_row",))]  # only the flight after the marker differs
+    assert len(out.dependencies) == len(base.dependencies) - 1  # the one rotation link that was cut
+
+
+def test_the_engine_sees_a_declared_break_and_agrees_with_the_adapter() -> None:
+    out = build(load(), PARAMS, excluded(Tail_Number="N101AA", sched_dep_utc=zt("17:00")))
+    result = simulate(out.model, [], engine_version="test")
+    f3 = next(a for a in result.activities if a.activity_id == ID["F3"])
+    assert f3.chain_status is ChainStatus.BROKEN and f3.chain_break_reasons == ("excluded_row",)
+    assert POSITION_FOR_CHAIN_STATUS[f3.chain_status] is U and f3.unit_ready == f3.scheduled_start  # assumed at its schedule
+
+
+def test_excluded_rows_without_a_tail_change_nothing() -> None:
+    base = build(load(), PARAMS)
+    for tail in (None, "", float("nan"), "  "):
+        out = build(load(), PARAMS, excluded(Tail_Number=tail, sched_dep_utc=zt("17:00")))
+        assert out == base
+    assert build(load(), PARAMS, excluded(Tail_Number=None)) == base
+    assert build(load(), PARAMS, None) == build(load(), PARAMS, pd.DataFrame())
+
+
+def test_a_marker_after_the_last_flight_of_a_tail_changes_no_flight() -> None:
+    base = build(load(), PARAMS)
+    out = build(load(), PARAMS, excluded(Tail_Number="N101AA", sched_dep_utc=zt("23:00")))
+    assert same_apart_from_markers(out, base)
+    assert out.quality.excluded_row_markers == 1
+
+
+def test_a_marker_before_the_first_flight_breaks_the_first_flight() -> None:
+    out = build(load(), PARAMS, excluded(Tail_Number="N101AA", sched_dep_utc=zt("10:00")))
+    assert (note(out, "F1").position_status, note(out, "F1").break_reasons) == (U, ("excluded_row",))
+    assert note(out, "F2").position_status is OBS  # F1 to F2 is still a valid link
+
+
+def test_a_marker_after_a_removed_flight_gives_excluded_row_not_removed_flight() -> None:
+    # N103AA: F6 (cancelled, 13:00Z), then F7 (20:00Z).
+    after = build(load(), PARAMS, excluded(Tail_Number="N103AA", sched_dep_utc=zt("14:00")))
+    assert note(after, "F7").break_reasons == ("excluded_row",)  # the marker is F7's immediate predecessor
+    before = build(load(), PARAMS, excluded(Tail_Number="N103AA", sched_dep_utc=zt("12:00")))
+    assert note(before, "F7").break_reasons == ("removed_flight",)  # F6 is still its immediate predecessor
+
+
+def test_a_marker_is_not_checked_for_overlap_or_mismatch() -> None:
+    # F5 (N102AA) breaks with origin_mismatch against F4. A marker between them leaves only excluded_row.
+    out = build(load(), PARAMS, excluded(Tail_Number="N102AA", sched_dep_utc=zt("15:30")))
+    assert note(out, "F5").break_reasons == ("excluded_row",)
+    earlier = build(load(), PARAMS, excluded(Tail_Number="N102AA", sched_dep_utc=zt("12:00")))  # before F4 instead
+    assert note(earlier, "F4").break_reasons == ("excluded_row",)
+    assert note(earlier, "F5").break_reasons == ("origin_mismatch",)  # F5 still follows F4 directly
+
+
+def test_a_marker_with_no_scheduled_departure_breaks_every_flight_on_its_tail() -> None:
+    out = build(load(), PARAMS, excluded(Tail_Number="N102AA"))
+    assert [note(out, s).break_reasons for s in ("F4", "F5")] == [("excluded_row",), ("excluded_row",)]
+    assert [note(out, s).position_status for s in ("F4", "F5")] == [U, U]
+    assert out.quality.unplaced_excluded_rows == 1 and out.quality.excluded_row_markers == 0
+    assert note(out, "F1").position_status is S  # other tails are untouched
+    assert all(b.predecessor_id == "20230111-AA0150-ORDLAX" for b in out.chain_breaks if b.tail == "N102AA")
+
+
+def test_a_marker_on_a_tail_with_no_flights_that_day_is_ignored() -> None:
+    base = build(load(), PARAMS)
+    out = build(load(), PARAMS, excluded(Tail_Number="N999ZZ", sched_dep_utc=zt("12:00")))
+    assert same_apart_from_markers(out, base) and out.quality.excluded_row_markers == 0
+
+
+def test_equal_times_are_ordered_by_id_so_the_result_is_deterministic() -> None:
+    # F4 (id 20230111-AA0201-ORDJFK) departs 13:00Z. A marker at the same instant goes before or after it by id.
+    before = build(load(), PARAMS, excluded(Tail_Number="N102AA", sched_dep_utc=zt("13:00"), Flight_Number_Reporting_Airline="100"))
+    assert note(before, "F4").break_reasons == ("excluded_row",) and note(before, "F5").break_reasons == ("origin_mismatch",)
+    after = build(load(), PARAMS, excluded(Tail_Number="N102AA", sched_dep_utc=zt("13:00"), Flight_Number_Reporting_Airline="900"))
+    assert note(after, "F4").break_reasons == () and note(after, "F5").break_reasons == ("excluded_row",)
+
+
+def test_excluded_row_counts_in_the_data_quality_report() -> None:
+    out = build(
+        load(), PARAMS,
+        excluded(
+            {"Tail_Number": "N101AA", "sched_dep_utc": zt("17:00")},
+            {"Tail_Number": "N102AA", "sched_dep_utc": zt("15:30"), "Flight_Number_Reporting_Airline": "151"},
+            {"Tail_Number": "N104DL"},  # no time: breaks every flight on N104DL
+            {"Tail_Number": None, "sched_dep_utc": zt("16:00")},  # no tail: nothing
+        ),
+    )  # fmt: skip
+    q = out.quality
+    assert q.chain_breaks_by_reason == {"removed_flight": 3, "schedule_overlap": 0, "origin_mismatch": 0, "excluded_row": 4}
+    assert (q.excluded_row_markers, q.unplaced_excluded_rows) == (2, 1)
+    # F3 and F5 (marker), F8 and F9 (the unplaced marker). F5 and F9 had other reasons that the marker replaced.
+    assert sorted(NAME[b.flight_id] for b in out.chain_breaks if b.reasons == ("excluded_row",)) == ["F3", "F5", "F8", "F9"]
+    # Unknown: F7, F11, F15 (after removed flights) and F3, F5, F8, F9 (after excluded rows). F5 and F9 were unknown already.
+    assert q.position_unknown_flights == 7
+
+
+def test_excluded_row_ids_use_placeholders_for_missing_parts() -> None:
+    cases = [
+        ({"FlightDate": None}, "????????-AA0150-ORDLAX"),
+        ({"Reporting_Airline": None}, "20230111-??0150-ORDLAX"),
+        ({"Flight_Number_Reporting_Airline": None}, "20230111-AA????-ORDLAX"),
+        ({"Origin": None, "Dest": None}, "20230111-AA0150-??????"),
+    ]
+    for change, expected in cases:
+        out = build(load(), PARAMS, excluded(Tail_Number="N101AA", sched_dep_utc=zt("17:00"), **change))
+        assert next(b for b in out.chain_breaks if b.flight_id == ID["F3"]).predecessor_id == expected
+
+
+def test_the_order_of_excluded_rows_does_not_change_the_output() -> None:
+    rows = [
+        {"Tail_Number": "N101AA", "sched_dep_utc": zt("17:00")},
+        {"Tail_Number": "N102AA", "sched_dep_utc": zt("15:30"), "Flight_Number_Reporting_Airline": "151"},
+        {"Tail_Number": "N104DL"},
+    ]
+    assert build(load(), PARAMS, excluded(*rows)) == build(load(), PARAMS, excluded(*reversed(rows)))
+
+
+def test_excluded_rows_must_have_the_columns_the_adapter_reads() -> None:
+    with pytest.raises(AdapterError, match="Tail_Number"):
+        build(load(), PARAMS, pd.DataFrame({"sched_dep_utc": [zt("17:00")]}))
+    with pytest.raises(AdapterError, match="sched_dep_utc"):
+        build(load(), PARAMS, pd.DataFrame({"Tail_Number": ["N101AA"]}))

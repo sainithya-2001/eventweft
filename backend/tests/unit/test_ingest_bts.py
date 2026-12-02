@@ -27,6 +27,7 @@ from eventweft.ingest.bts import (
     normalize_frame,
     normalize_row,
     read_bts,
+    read_day,
     replay_days,
 )
 from eventweft.ingest.quality import REASONS, QualityReport
@@ -469,6 +470,109 @@ def test_flight_ids_match_the_adapters() -> None:
     assert bts.flight_id("2023-01-11", "AA", 101, "JFK", "ORD") == adapter_id("2023-01-11", "AA", 101, "JFK", "ORD")
     assert bts.flight_id("2023-01-11", "9E", 4628, "BDL", "LGA") == "20230111-9E4628-BDLLGA"
 
+
+# --- excluded rows that carry a tail number break that tail's chain -----------------------------------------------------
+
+def adapter_params(origins: list[str], airlines: list[str]) -> AdapterParams:
+    return AdapterParams(
+        t0_utc=pd.Timestamp("2023-01-11T12:30:00Z").to_pydatetime(),
+        departure_rate_per_hour=dict.fromkeys(origins, 20),
+        min_turnaround_s=dict.fromkeys(airlines, 2700),
+        rate_classification="assumed",
+    )
+
+
+def test_excluded_rows_with_a_tail_are_counted_in_the_report() -> None:
+    rows = [
+        row("101", CRSElapsedTime=None),  # excluded, tail N101AA
+        row("102", CRSElapsedTime=None, Tail_Number=None),  # excluded, no tail
+        row("601", CRSElapsedTime=None),  # excluded, no tail (F12 has none)
+        row("103"),
+    ]
+    report = QualityReport()
+    normalize_frame(frame(*rows), report=report)
+    summary = report.to_dict()
+    assert summary["excluded_rows_with_tail"]["total"] == 1
+    assert summary["excluded_rows_with_tail"]["by_day"] == {DAY: 1}
+    assert summary["days"][0]["excluded_with_tail"] == 1
+    assert summary["totals"]["rows_excluded"] == 3
+
+
+def test_read_day_returns_the_included_and_excluded_rows(tmp_path: Path) -> None:
+    raw = tmp_path / "raw.csv"
+    lines = RAW_FIXTURE.read_text(encoding="utf-8").splitlines()
+    lines[2] = lines[2].replace(",270,0,,0,", ",,0,,0,")
+    raw.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    ingest([raw], [DAY], tmp_path / "out")
+    included, excluded = read_day(tmp_path / "out", DAY)
+    assert (len(included), len(excluded)) == (14, 1)
+    assert excluded["Tail_Number"].iloc[0] == "N101AA" and not pd.isna(excluded["sched_dep_utc"].iloc[0])
+    ingest([RAW_FIXTURE], [DAY], tmp_path / "clean")
+    included, excluded = read_day(tmp_path / "clean", DAY)
+    assert len(included) == 15 and excluded.empty and list(excluded.columns) == list(EXCLUDED_COLUMNS)
+
+
+def test_an_excluded_row_breaks_its_tails_chain_from_ingestion_to_the_adapter(tmp_path: Path) -> None:
+    """F2 (ORD to LAX, tail N101AA) loses its elapsed time. Without a marker F3 would be judged against F1 alone."""
+    raw = tmp_path / "raw.csv"
+    lines = RAW_FIXTURE.read_text(encoding="utf-8").splitlines()
+    lines[2] = lines[2].replace(",270,0,,0,", ",,0,,0,")
+    raw.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    ingest([raw], [DAY], tmp_path / "out")
+    included, excluded = read_day(tmp_path / "out", DAY)
+    params = adapter_params(["JFK", "ORD", "LAX"], ["AA", "DL"])
+    f3 = "20230111-AA0103-LAXJFK"
+    without = next(n for n in build(included, params).flights if n.flight_id == f3)
+    assert without.break_reasons == ("origin_mismatch",)  # F1 arrived at ORD, F3 leaves LAX: a break, for the wrong reason
+    out = build(included, params, excluded)
+    with_marker = next(n for n in out.flights if n.flight_id == f3)
+    assert (with_marker.position_status.value, with_marker.break_reasons) == ("unknown", ("excluded_row",))
+    assert next(b for b in out.chain_breaks if b.flight_id == f3).predecessor_id == "20230111-AA0102-ORDLAX"
+    assert out.quality.chain_breaks_by_reason["excluded_row"] == 1 and out.quality.excluded_row_markers == 1
+
+
+NORMALIZED_EXISTS = (REPO / "data" / "normalized" / "manifest.json").exists()
+
+
+@pytest.mark.skipif(not NORMALIZED_EXISTS, reason="no normalized data written yet")
+def test_flight_3410_on_n408sy_is_position_unknown_because_of_the_excluded_row() -> None:
+    """2023-01-05: cancelled OO 3402 SFO to PSP (tail N408SY) has no elapsed time and is excluded.
+
+    Without it in the chain, 3410 (PSP to SFO) linked to 3402 OAK to PSP as a valid rotation and looked located at PSP.
+    """
+    included, excluded = read_day(REPO / "data" / "normalized", "2023-01-05")
+    assert len(excluded) == 1 and excluded["Tail_Number"].iloc[0] == "N408SY"
+    params = adapter_params(sorted(included["Origin"].unique()), sorted(included["Reporting_Airline"].unique()))
+    params = AdapterParams(
+        pd.Timestamp("2023-01-05T12:30:00Z").to_pydatetime(), params.departure_rate_per_hour, params.min_turnaround_s, "assumed"
+    )
+    f3410 = "20230105-OO3410-PSPSFO"
+    before = next(n for n in build(included, params).flights if n.flight_id == f3410)
+    assert (before.position_status.value, before.position_airport, before.break_reasons) == ("chain_simulated", "PSP", ())
+    out = build(included, params, excluded)
+    after = next(n for n in out.flights if n.flight_id == f3410)
+    assert (after.position_status.value, after.position_airport) == ("unknown", None)
+    assert after.position_unknown and after.break_reasons == ("excluded_row",)
+    brk = next(b for b in out.chain_breaks if b.flight_id == f3410)
+    assert (brk.predecessor_id, brk.tail, brk.reasons) == ("20230105-OO3402-SFOPSP", "N408SY", ("excluded_row",))
+    assert out.quality.chain_breaks_by_reason["excluded_row"] == 1 and out.quality.excluded_row_markers == 1
+    # Nothing else changed: the marker is not an activity and no other flight's break reasons moved.
+    base = build(included, params)
+    assert len(out.model.activities) == len(base.model.activities)
+    differing = [a.id for a, b in zip(out.model.activities, base.model.activities, strict=True) if a != b]
+    assert differing == [f3410]
+
+
+@pytest.mark.skipif(not NORMALIZED_EXISTS, reason="no normalized data written yet")
+def test_every_committed_excluded_row_with_a_tail_is_counted_by_the_report() -> None:
+    manifest = json.loads((REPO / "data" / "normalized" / "manifest.json").read_text(encoding="utf-8"))
+    report = json.loads((REPO / "data" / "normalized" / "data_quality.json").read_text(encoding="utf-8"))
+    total = 0
+    for entry in manifest["files"]:
+        if entry["kind"] == "excluded":
+            frame_ = pq.read_table(REPO / "data" / "normalized" / entry["path"]).to_pandas()
+            total += int(frame_["Tail_Number"].notna().sum())
+    assert report["excluded_rows_with_tail"]["total"] == total == 1
 
 # --- the committed normalized files and the downloaded raw files ------------------------------------------------------
 

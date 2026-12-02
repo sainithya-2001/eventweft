@@ -245,3 +245,137 @@ def test_the_engine_agrees_with_the_adapters_chain_analysis(specs: list[Spec]) -
         assert a.availability_basis is n.availability_basis
         if a.chain_status is ChainStatus.BROKEN:
             assert a.chain_break_reasons == n.break_reasons
+
+# --- excluded rows that carry a tail number break that tail's chain ------------------------------------------------
+
+@dataclass(frozen=True)
+class MarkerSpec:
+    tail: str | None
+    sched_min: int | None  # None: the row has no scheduled departure
+    airline: str
+    number: int
+    origin: str
+    dest: str
+
+    @property
+    def marker_id(self) -> str:
+        return f"20230111-{self.airline}{self.number:04d}-{self.origin}{self.dest}"
+
+    @property
+    def sched_dep(self) -> datetime | None:
+        return None if self.sched_min is None else DAY + timedelta(minutes=self.sched_min)
+
+
+marker_specs = st.lists(
+    st.builds(
+        MarkerSpec,
+        tail=st.sampled_from(["T1", "T2", "T3", "T1", "TX", None]),  # TX flies no flight that day
+        sched_min=st.one_of(st.integers(0, 120).map(lambda n: n * 5), st.integers(0, 120).map(lambda n: n * 5), st.none()),
+        airline=st.sampled_from(["XA", "XB"]),
+        number=st.integers(50, 59),
+        origin=st.sampled_from(AIRPORTS),
+        dest=st.sampled_from(AIRPORTS),
+    ),
+    max_size=5,
+    unique_by=lambda m: m.marker_id,
+)
+
+
+def excluded_frame(markers: list[MarkerSpec]) -> pd.DataFrame:
+    return pd.DataFrame(
+        [
+            {
+                "Tail_Number": m.tail,
+                "sched_dep_utc": pd.NaT if m.sched_dep is None else pd.Timestamp(m.sched_dep),
+                "FlightDate": "2023-01-11",
+                "Reporting_Airline": m.airline,
+                "Flight_Number_Reporting_Airline": str(m.number),
+                "Origin": m.origin,
+                "Dest": m.dest,
+                "exclusion_reasons": "missing_crs_elapsed_time",
+            }
+            for m in markers
+        ],
+        columns=["Tail_Number", "sched_dep_utc", "FlightDate", "Reporting_Airline", "Flight_Number_Reporting_Airline", "Origin", "Dest", "exclusion_reasons"],
+    )
+
+
+def expected_breaks_with_markers(specs: list[Spec], markers: list[MarkerSpec]) -> dict[str, tuple[str, ...]]:
+    """The rules restated: markers sit in their tail's chain, ordered by (time, id) with a marker before a flight on a tie."""
+    expected: dict[str, tuple[str, ...]] = {}
+    for tail, flights in chains(specs).items():
+        mine = [m for m in markers if m.tail == tail]
+        unplaced = [m for m in mine if m.sched_min is None]
+        items: list[tuple[datetime, str, int, Any]] = [(f.sched_dep, f.flight_id, 1, f) for f in flights]
+        items += [(m.sched_dep, m.marker_id, 0, m) for m in mine if m.sched_dep is not None]  # type: ignore[misc]
+        items.sort(key=lambda x: x[:3])
+        previous: Any = None
+        for _, _, _, item in items:
+            if isinstance(item, Spec) and item.fate == "ok":
+                if unplaced:
+                    expected[item.flight_id] = ("excluded_row",)
+                elif isinstance(previous, MarkerSpec):
+                    expected[item.flight_id] = ("excluded_row",)
+                elif previous is not None and (reasons := expected_reasons(previous, item)):
+                    expected[item.flight_id] = reasons
+            previous = item
+    return expected
+
+
+@given(schedules(), marker_specs)
+def test_excluded_rows_with_a_tail_break_exactly_the_flights_after_them(specs: list[Spec], markers: list[MarkerSpec]) -> None:
+    note(repr((specs, markers)))
+    if any(m.tail for m in markers):
+        event("markers_with_a_tail")
+    if any(m.tail and m.sched_min is None for m in markers):
+        event("unplaced_marker")
+    base = build(frame(specs), PARAMS)
+    out = build(frame(specs), PARAMS, excluded_frame(markers))
+    expected = expected_breaks_with_markers(specs, markers)
+    assert {b.flight_id: b.reasons for b in out.chain_breaks} == expected
+    if any("excluded_row" in r for r in expected.values()):
+        event("an_excluded_row_broke_a_chain")
+    notes = {n.flight_id: n for n in out.flights}
+    base_notes = {n.flight_id: n for n in base.flights}
+    for fid, n in notes.items():
+        if expected.get(fid) == ("excluded_row",):
+            assert n.position_status is PositionStatus.UNKNOWN and n.position_unknown and n.position_airport is None
+            assert n.break_reasons == ("excluded_row",)
+        else:
+            assert n == base_notes[fid], fid  # a flight no marker touches is exactly as before
+    counts = out.quality.chain_breaks_by_reason
+    assert counts["excluded_row"] == sum(r == ("excluded_row",) for r in expected.values())
+    assert out.quality.position_unknown_flights == sum(n.position_unknown for n in out.flights)
+
+
+@given(schedules(), marker_specs)
+def test_a_marker_is_never_an_activity_an_entity_or_a_dependency(specs: list[Spec], markers: list[MarkerSpec]) -> None:
+    note(repr((specs, markers)))
+    base = build(frame(specs), PARAMS)
+    out = build(frame(specs), PARAMS, excluded_frame(markers))
+    assert [a.id for a in out.model.activities] == [a.id for a in base.model.activities]
+    assert out.model.unit_resources == base.model.unit_resources and out.model.rate_resources == base.model.rate_resources
+    assert out.model.fixed_outcomes == base.model.fixed_outcomes
+    assert [e.id for e in out.entities] == [e.id for e in base.entities]
+    marker_ids = {m.marker_id for m in markers} - {s.flight_id for s in specs}
+    blob = json.dumps([e.attrs for e in out.entities] + [d.params for d in out.dependencies]) + "".join(d.id for d in out.dependencies)
+    assert not any(i in blob for i in marker_ids)
+    assert {d.id for d in out.dependencies} <= {d.id for d in base.dependencies}  # markers only remove rotation links
+    assert all(d.type != "aircraft_rotation" or d.target_id.removeprefix("flight:") not in {b.flight_id for b in out.chain_breaks}
+               for d in out.dependencies)  # fmt: skip
+
+
+@given(schedules(), marker_specs, st.randoms(use_true_random=False))
+def test_the_engine_agrees_and_the_order_of_excluded_rows_does_not_matter(specs: list[Spec], markers: list[MarkerSpec], rng: Any) -> None:
+    note(repr((specs, markers)))
+    out = build(frame(specs), PARAMS, excluded_frame(markers))
+    shuffled = list(markers)
+    rng.shuffle(shuffled)
+    assert build(frame(specs), PARAMS, excluded_frame(shuffled)) == out
+    result = simulate(out.model, [], engine_version="prop")
+    notes = {n.flight_id: n for n in out.flights}
+    for a in result.activities:
+        n = notes[a.activity_id]
+        assert POSITION_FOR_CHAIN_STATUS[a.chain_status] is n.position_status
+        if a.chain_status is ChainStatus.BROKEN:
+            assert a.chain_break_reasons == n.break_reasons

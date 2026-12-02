@@ -287,6 +287,28 @@ def test_chain_status_and_availability_basis() -> None:
     assert r["x2"].chain_break_reasons == ()
 
 
+def test_a_declared_break_gives_broken_even_for_the_first_activity_of_a_unit() -> None:
+    def first(reasons: tuple[str, ...]) -> RunResult:
+        m = Model(
+            t0=0,
+            activities=(Activity("a", 100, 50, "R", "U", reasons), Activity("b", 400, 50, "R", "U")),
+            unit_resources=(UnitResource("U", 10),),
+            rate_resources=(RateResource("R", 3600),),
+        )
+        return run(m)
+
+    plain, declared = by_id(first(())), by_id(first(("excluded_row",)))
+    assert plain["a"].chain_status is ChainStatus.CHAIN_START
+    assert declared["a"].chain_status is ChainStatus.BROKEN and declared["a"].chain_break_reasons == ("excluded_row",)
+    assert declared["a"].availability_basis is AvailabilityBasis.ASSUMED_AT_SCHEDULED_START
+    # Only the label changes: start times and delay components are the same.
+    for key in ("a", "b"):
+        assert (plain[key].sim_start, plain[key].rotation_wait, plain[key].capacity_queue) == (
+            declared[key].sim_start, declared[key].rotation_wait, declared[key].capacity_queue,
+        )  # fmt: skip
+    assert declared["b"].chain_status is ChainStatus.FROM_SIMULATED
+
+
 def test_removed_activity_is_absent_and_never_moves_the_unit() -> None:
     result = run(chain_model())
     assert result.removed_activity_ids == ("x1",)

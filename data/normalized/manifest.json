@@ -2,7 +2,7 @@
   "adapter_ready": true,
   "data_quality": {
     "path": "data_quality.json",
-    "sha256": "eaa19dbbc1431dbf42997b9a220ccb3dc3d8fb0978cde418ab9e1aedb329b919"
+    "sha256": "45212728ea5fcb934c9bbf1ba9cdede4cccc89f5d986d42f57549c367f3c3fcd"
   },
   "days": [
     "2023-01-03",

@@ -16,6 +16,10 @@ Rules that never bend:
   than the predecessor's scheduled arrival.
 - A removed predecessor (cancelled or diverted) gives the reason `removed_flight`
   alone. It is never a source of location and is not checked for overlap or mismatch.
+- A row that ingestion excluded but that carries a tail number stays in that tail's chain as a marker: no activity,
+  no resource use. The next flight on the tail gets the reason `excluded_row` alone and position `unknown`, because the
+  aircraft may have flown the excluded row. A marker with no scheduled departure cannot be placed, so every flight on
+  its tail gets `excluded_row`. Excluded rows without a tail change nothing.
 - The adapter never infers how an aircraft moved between airports.
 """
 from __future__ import annotations
@@ -43,7 +47,9 @@ from eventweft.engine import (
 REMOVED_FLIGHT = "removed_flight"
 SCHEDULE_OVERLAP = "schedule_overlap"
 ORIGIN_MISMATCH = "origin_mismatch"
-BREAK_REASONS = (REMOVED_FLIGHT, SCHEDULE_OVERLAP, ORIGIN_MISMATCH)  # the fixed order of design section 6
+EXCLUDED_ROW = "excluded_row"
+# The fixed order of design section 6. `removed_flight` and `excluded_row` are only ever recorded alone.
+BREAK_REASONS = (REMOVED_FLIGHT, SCHEDULE_OVERLAP, ORIGIN_MISMATCH, EXCLUDED_ROW)
 
 AIRCRAFT_ROTATION = "aircraft_rotation"
 AIRPORT_DEPARTURE_CAPACITY = "airport_departure_capacity"  # type name fixed by requirement 4.3
@@ -154,6 +160,8 @@ class DataQuality:
     position_unknown_flights: int
     position_status_counts: dict[str, int]
     removed_flights: dict[str, int]
+    excluded_row_markers: int = 0  # excluded rows with a tail number that were placed in a chain
+    unplaced_excluded_rows: int = 0  # excluded rows with a tail but no scheduled departure: they break the whole tail
 
 
 @dataclass(frozen=True)
@@ -186,6 +194,15 @@ class _Flight:
     @property
     def removed(self) -> bool:
         return self.fate in (Fate.CANCELLED, Fate.DIVERTED)
+
+
+@dataclass(frozen=True)
+class _Marker:
+    """An excluded row that carries a tail number. It breaks the tail's chain and does nothing else."""
+
+    id: str
+    tail: str
+    sched_dep: int | None
 
 
 def link_reasons(pred: _Flight, succ: _Flight) -> tuple[str, ...]:
@@ -258,9 +275,40 @@ def _parse(day_df: pd.DataFrame) -> list[_Flight]:
     return sorted(flights, key=lambda f: f.id)
 
 
+def _marker_id(record: Mapping[str, object]) -> str:
+    """A readable id for an excluded row, with `?` where the row lacks a part of the usual flight id."""
+    try:
+        day = f"{pd.Timestamp(str(record.get('FlightDate'))):%Y%m%d}"
+    except (ValueError, TypeError):
+        day = "????????"
+    airline = "" if _blank(record.get("Reporting_Airline")) else str(record["Reporting_Airline"]).strip()
+    try:
+        number = f"{int(float(str(record.get('Flight_Number_Reporting_Airline')))):04d}"
+    except (ValueError, TypeError):
+        number = "????"
+    origin = "" if _blank(record.get("Origin")) else str(record["Origin"]).strip()
+    dest = "" if _blank(record.get("Dest")) else str(record["Dest"]).strip()
+    return f"{day}-{airline or '??'}{number}-{origin or '???'}{dest or '???'}"
+
+
+def _parse_markers(excluded_df: pd.DataFrame | None) -> list[_Marker]:
+    if excluded_df is None or len(excluded_df) == 0:
+        return []
+    for column in ("Tail_Number", "sched_dep_utc"):
+        if column not in excluded_df.columns:
+            raise AdapterError(f"excluded rows lack column {column!r}")
+    markers = []
+    for record in excluded_df.to_dict("records"):
+        if _blank(record["Tail_Number"]):
+            continue  # an excluded row without a tail changes nothing
+        sched = None if _blank(record["sched_dep_utc"]) else _epoch(record["sched_dep_utc"], "excluded row sched_dep_utc")
+        markers.append(_Marker(_marker_id(record), str(record["Tail_Number"]).strip(), sched))
+    return sorted(markers, key=lambda m: (m.sched_dep is None, m.sched_dep or 0, m.id))
+
+
 # --- the build ------------------------------------------------------------------
 
-def build(day_df: pd.DataFrame, params: AdapterParams) -> AdapterOutput:
+def build(day_df: pd.DataFrame, params: AdapterParams, excluded_df: pd.DataFrame | None = None) -> AdapterOutput:
     if params.t0_utc.tzinfo is None:
         raise AdapterError("t0_utc must be timezone-aware")
     t0 = int(params.t0_utc.timestamp())
@@ -281,25 +329,42 @@ def build(day_df: pd.DataFrame, params: AdapterParams) -> AdapterOutput:
     for f in flights:
         if f.tail is not None:
             by_tail.setdefault(f.tail, []).append(f)
+    markers = _parse_markers(excluded_df)
+    markers_by_tail: dict[str, list[_Marker]] = {}
+    for m in markers:
+        markers_by_tail.setdefault(m.tail, []).append(m)
     breaks: dict[str, ChainBreak] = {}
     valid_pred: dict[str, _Flight] = {}
     for tail in sorted(by_tail):
-        chain = sorted(by_tail[tail], key=lambda f: (f.sched_dep, f.id))
-        airlines = {f.airline for f in chain}
+        tail_flights = by_tail[tail]
+        airlines = {f.airline for f in tail_flights}
         if len(airlines) != 1:
             raise AdapterError(f"tail {tail!r} is used by more than one airline: {sorted(airlines)}")
-        for pred, succ in zip(chain, chain[1:], strict=False):
-            if succ.removed:
-                continue
-            reasons = link_reasons(pred, succ)
-            if reasons:
-                mismatch = ORIGIN_MISMATCH in reasons
-                breaks[succ.id] = ChainBreak(
-                    succ.id, pred.id, tail, reasons,
-                    pred.dest if mismatch else None, succ.origin if mismatch else None,
-                )
-            else:
-                valid_pred[succ.id] = pred
+        tail_markers = markers_by_tail.get(tail, [])
+        unplaced = [m for m in tail_markers if m.sched_dep is None]
+        items: list[tuple[int, str, int, _Flight | _Marker]] = [(f.sched_dep, f.id, 1, f) for f in tail_flights]
+        items += [(m.sched_dep, m.id, 0, m) for m in tail_markers if m.sched_dep is not None]
+        items.sort(key=lambda x: x[:3])
+        previous: _Flight | _Marker | None = None
+        for _, _, _, item in items:
+            if isinstance(item, _Flight) and not item.removed:
+                if unplaced:
+                    breaks[item.id] = ChainBreak(item.id, unplaced[0].id, tail, (EXCLUDED_ROW,), None, None)
+                elif isinstance(previous, _Marker):
+                    breaks[item.id] = ChainBreak(item.id, previous.id, tail, (EXCLUDED_ROW,), None, None)
+                elif previous is not None:
+                    reasons = link_reasons(previous, item)
+                    if reasons:
+                        mismatch = ORIGIN_MISMATCH in reasons
+                        breaks[item.id] = ChainBreak(
+                            item.id, previous.id, tail, reasons,
+                            previous.dest if mismatch else None, item.origin if mismatch else None,
+                        )
+                    else:
+                        valid_pred[item.id] = previous
+            previous = item
+    placed_markers = [m for m in markers if m.sched_dep is not None and m.tail in by_tail]
+    unplaced_markers = [m for m in markers if m.sched_dep is None and m.tail in by_tail]
 
     # Annotations: position status, position airport, availability basis, flag.
     notes: list[FlightAnnotation] = []
@@ -361,12 +426,15 @@ def build(day_df: pd.DataFrame, params: AdapterParams) -> AdapterOutput:
     entities, dependencies = _network(flights, notes, valid_pred, tail_airline, params)
     check_dependency_endpoints(entities, dependencies)
     chain_breaks = tuple(breaks[k] for k in sorted(breaks))
-    return AdapterOutput(model, tuple(notes), chain_breaks, entities, dependencies, _quality(notes, chain_breaks))
+    return AdapterOutput(
+        model, tuple(notes), chain_breaks, entities, dependencies,
+        _quality(notes, chain_breaks, len(placed_markers), len(unplaced_markers)),
+    )
 
 
-def build_model(day_df: pd.DataFrame, params: AdapterParams) -> Model:
+def build_model(day_df: pd.DataFrame, params: AdapterParams, excluded_df: pd.DataFrame | None = None) -> Model:
     """The engine model alone (design section 6)."""
-    return build(day_df, params).model
+    return build(day_df, params, excluded_df).model
 
 
 # --- network rows and data quality ---------------------------------------------------
@@ -455,7 +523,9 @@ def check_dependency_endpoints(entities: tuple[Entity, ...], dependencies: tuple
         raise AdapterError(f"dependencies reference missing entities: {bad}")
 
 
-def _quality(notes: list[FlightAnnotation], breaks: tuple[ChainBreak, ...]) -> DataQuality:
+def _quality(
+    notes: list[FlightAnnotation], breaks: tuple[ChainBreak, ...], placed_markers: int = 0, unplaced_markers: int = 0
+) -> DataQuality:
     by_reason = {reason: 0 for reason in BREAK_REASONS}
     for b in breaks:
         for reason in b.reasons:
@@ -467,4 +537,6 @@ def _quality(notes: list[FlightAnnotation], breaks: tuple[ChainBreak, ...]) -> D
         position_unknown_flights=sum(1 for n in notes if n.position_unknown),
         position_status_counts={k: status_counts[k] for k in sorted(status_counts)},
         removed_flights={k: removed[k] for k in ("cancelled", "diverted")},
+        excluded_row_markers=placed_markers,
+        unplaced_excluded_rows=unplaced_markers,
     )

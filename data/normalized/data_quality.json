@@ -12,6 +12,7 @@
       "cancelled": 687,
       "day": "2023-01-03",
       "diverted": 134,
+      "excluded_with_tail": 0,
       "notes": {
         "actual_arrival_null_diverted": 124,
         "actual_arrival_unresolved": 0,
@@ -33,6 +34,7 @@
       "cancelled": 851,
       "day": "2023-01-04",
       "diverted": 50,
+      "excluded_with_tail": 0,
       "notes": {
         "actual_arrival_null_diverted": 40,
         "actual_arrival_unresolved": 0,
@@ -54,6 +56,7 @@
       "cancelled": 211,
       "day": "2023-01-05",
       "diverted": 37,
+      "excluded_with_tail": 1,
       "notes": {
         "actual_arrival_null_diverted": 26,
         "actual_arrival_unresolved": 0,
@@ -75,6 +78,7 @@
       "cancelled": 99,
       "day": "2023-01-06",
       "diverted": 24,
+      "excluded_with_tail": 0,
       "notes": {
         "actual_arrival_null_diverted": 18,
         "actual_arrival_unresolved": 0,
@@ -96,6 +100,7 @@
       "cancelled": 125,
       "day": "2023-01-09",
       "diverted": 36,
+      "excluded_with_tail": 0,
       "notes": {
         "actual_arrival_null_diverted": 27,
         "actual_arrival_unresolved": 0,
@@ -117,6 +122,7 @@
       "cancelled": 1202,
       "day": "2023-01-11",
       "diverted": 66,
+      "excluded_with_tail": 0,
       "notes": {
         "actual_arrival_null_diverted": 58,
         "actual_arrival_unresolved": 0,
@@ -138,6 +144,7 @@
       "cancelled": 439,
       "day": "2023-01-18",
       "diverted": 32,
+      "excluded_with_tail": 0,
       "notes": {
         "actual_arrival_null_diverted": 18,
         "actual_arrival_unresolved": 0,
@@ -159,6 +166,7 @@
       "cancelled": 497,
       "day": "2023-01-25",
       "diverted": 20,
+      "excluded_with_tail": 0,
       "notes": {
         "actual_arrival_null_diverted": 18,
         "actual_arrival_unresolved": 0,
@@ -180,6 +188,7 @@
       "cancelled": 2133,
       "day": "2023-02-01",
       "diverted": 14,
+      "excluded_with_tail": 0,
       "notes": {
         "actual_arrival_null_diverted": 12,
         "actual_arrival_unresolved": 0,
@@ -217,6 +226,13 @@
     "missing_reporting_airline": 0,
     "operated_without_actual_departure": 0,
     "unknown_origin_airport": 0
+  },
+  "excluded_rows_with_tail": {
+    "by_day": {
+      "2023-01-05": 1
+    },
+    "note": "Pass these rows to the adapter (excluded_df). They break their tail's chain with the reason excluded_row.",
+    "total": 1
   },
   "raw_files": [
     {

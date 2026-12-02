@@ -152,6 +152,14 @@ an unreadable) actual departure time. A row with two reasons is counted once as 
 A destination with no known time zone does not exclude the row, because the model does not need the destination
 zone: the row keeps its scheduled times and has no `dest_tz` or `actual_arr_utc`.
 
+**Excluded rows that carry a tail number still break that tail's chain.** Dropping such a row would let the flight
+after it link to the flight before it, as if the aircraft had not flown in between. So the adapter takes the excluded
+rows too: `build(included, params, excluded)`, with both frames from `read_day(data/normalized, day)`. An excluded row
+with a tail is a marker in the tail's chain (no activity, no entity, no resource use). The next flight on the tail gets
+position `unknown` and the break reason `excluded_row`. A marker with no scheduled departure cannot be placed, so every
+flight on its tail gets `excluded_row`. Excluded rows without a tail change nothing. The report counts them under
+`excluded_rows_with_tail`, and the adapter counts breaks by reason, including `excluded_row`.
+
 **Time-zone overrides.** Airport zones come from `airportsdata`. A small override table in
 `ingest/timezones.py` covers airports BTS reports that `airportsdata` does not list. An override is used **only for a
 code with no `airportsdata` entry**; an entry always wins, even one with an empty zone.
@@ -184,3 +192,4 @@ anything.
 - **Airports with no time zone:** none.
 - **Whole-day blockers:** none (no repeated flight id in a day, no tail used by two airlines).
 - **Excluded file:** only `2023-01-05.excluded.parquet`, holding the one row above.
+- **Excluded rows with a tail number:** 1 (the same row, tail N408SY). Through the adapter it breaks that tail's chain.

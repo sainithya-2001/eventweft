@@ -375,7 +375,9 @@ def test_a_removed_activity_never_appears_in_results_or_chains(case: Case) -> No
                 continue
             r = res[a.id]
             if prev is None:
-                assert (r.chain_status, r.availability_basis) == (ChainStatus.CHAIN_START, AvailabilityBasis.ASSUMED_AT_SCHEDULED_START)
+                # A declared break counts even for the first activity of a unit (engine 0.1.1).
+                expected_status = ChainStatus.BROKEN if a.chain_break_reasons else ChainStatus.CHAIN_START
+                assert (r.chain_status, r.availability_basis) == (expected_status, AvailabilityBasis.ASSUMED_AT_SCHEDULED_START)
             elif fate.get(prev.id) is FixedKind.REMOVED:
                 # The unit is never moved across a removed activity: no wait on it and no inherited position.
                 assert (r.chain_status, r.availability_basis) == (ChainStatus.AFTER_REMOVED, AvailabilityBasis.ASSUMED_AT_SCHEDULED_START)

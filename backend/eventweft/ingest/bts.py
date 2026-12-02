@@ -303,6 +303,8 @@ def normalize_frame(
         target = days.setdefault(day, DayRows())
         if row.reasons:
             quality.rows_excluded += 1
+            if row.values["Tail_Number"]:
+                quality.excluded_with_tail += 1
             for reason in row.reasons:
                 report.excluded_by_reason[reason] += 1
             target.excluded.append({**row.values, "exclusion_reasons": ";".join(sorted(row.reasons))})
@@ -377,6 +379,17 @@ def write_rows(path: Path, rows: Sequence[Mapping[str, Any]], columns: Sequence[
 
 def read_normalized(path: Path) -> pd.DataFrame:
     return pq.read_table(path).to_pandas()
+
+
+def read_day(normalized_dir: Path, day: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The model-input rows and the excluded rows of one day. Pass both to the adapter: `build(included, params, excluded)`.
+
+    The excluded frame is empty (with the right columns) when the day has no excluded rows.
+    """
+    included = read_normalized(Path(normalized_dir) / f"{day}.parquet")
+    path = Path(normalized_dir) / f"{day}.excluded.parquet"
+    excluded = read_normalized(path) if path.exists() else pd.DataFrame(columns=list(EXCLUDED_COLUMNS))
+    return included, excluded
 
 
 def ingest(

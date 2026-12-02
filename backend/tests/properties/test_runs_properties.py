@@ -195,7 +195,7 @@ def test_rerunning_from_a_stored_run_record_reproduces_identical_results(case: R
                 assert first.to_json() == second.to_json() == other_store.read(record.results_path).decode()
 
 
-@given(run_cases(), st.sampled_from(["0.1.0", ENGINE_VERSION]))
+@given(run_cases(), st.sampled_from(["0.1.0", "0.1.1", ENGINE_VERSION]))
 def test_every_run_record_holds_the_engine_version_and_the_full_parameter_set(case: RunCase, version: str) -> None:
     observe(case)
     with environment() as (session, store):

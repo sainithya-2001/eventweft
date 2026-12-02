@@ -56,6 +56,7 @@ class DayQuality:
     rows_excluded: int = 0
     cancelled: int = 0
     diverted: int = 0
+    excluded_with_tail: int = 0  # excluded rows that carry a tail number: the adapter takes them as chain breaks
     notes: Counter[str] = field(default_factory=Counter)
 
     def to_dict(self) -> dict[str, Any]:
@@ -66,6 +67,7 @@ class DayQuality:
             "rows_excluded": self.rows_excluded,
             "cancelled": self.cancelled,
             "diverted": self.diverted,
+            "excluded_with_tail": self.excluded_with_tail,
             "notes": {k: self.notes.get(k, 0) for k in NOTE_KEYS},
         }
 
@@ -115,6 +117,11 @@ class QualityReport:
                 "rows_excluded": sum(d.rows_excluded for d in self.days.values()),
             },
             "excluded_by_reason": {r: self.excluded_by_reason.get(r, 0) for r in REASONS},
+            "excluded_rows_with_tail": {
+                "total": sum(d.excluded_with_tail for d in self.days.values()),
+                "note": "Pass these rows to the adapter (excluded_df). They break their tail's chain with the reason excluded_row.",
+                "by_day": {k: self.days[k].excluded_with_tail for k in sorted(self.days) if self.days[k].excluded_with_tail},
+            },
             "airports_missing_from_airportsdata": airports,
             "zone_override_applied": {
                 code: {

@@ -100,7 +100,7 @@ Time handling (`ingest/timezones.py`):
 - Every stored timestamp is timezone-aware UTC. The original `hhmm` value and the airport's IANA zone are kept in `*_local_raw` and `tz` columns.
 - Evidence timestamps (e.g. FAA times in ET) keep the original text and zone in TimelineEvent; `America/New_York` handles EST vs EDT.
 
-Output: one Parquet file per day plus `manifest.json` with each file's SHA-256 and row count.
+Output: one Parquet file per day plus `manifest.json` with each file's SHA-256 and row count. Rows the adapter would reject go to a separate `<day>.excluded.parquet` with their reasons, and the data-quality report counts them by reason and counts those that carry a tail number (`excluded_rows_with_tail`), which the adapter treats as chain breaks (§6).
 
 ## 5. Generic engine (`engine/`)
 
@@ -197,9 +197,9 @@ Generic engine fields per activity, and the aviation adapter's names for them:
 |---|---|---|---|
 | `from_fixed` | Predecessor is `FixedOutcome(departed)` | `chain_observed_departure` (predecessor's departure is observed; its arrival is modelled by the arrival rule, not observed) | no |
 | `from_simulated` | Predecessor was simulated in this run | `chain_simulated` | no |
-| `chain_start` | First activity of the unit in the run; the schedule is the only evidence | `schedule_only` | no |
+| `chain_start` | First activity of the unit in the run, with no break declared; the schedule is the only evidence | `schedule_only` | no |
 | `after_removed` | Previous activity on the unit was removed | `unknown` (reason `removed_flight`) | yes |
-| `broken` | The adapter declared a break and supplied a structured reason (§6) | `unknown` (reasons `schedule_overlap`, `origin_mismatch`; may list several) | yes |
+| `broken` | The adapter declared a break and supplied a structured reason (§6), whether or not an earlier activity exists on the unit | `unknown` (reasons `schedule_overlap`, `origin_mismatch`; may list both; or `excluded_row` alone) | yes |
 | `no_unit` | Activity has no unit (missing tail number) | `no_aircraft_identity` | no |
 
 | Engine `availability_basis` | Rule | Used with |
@@ -271,8 +271,11 @@ Rotation chains: flights on the same tail, sorted by (scheduled departure, fligh
   1. `removed_flight`: `p` is cancelled or diverted (removed from the run).
   2. `schedule_overlap`: `f` is scheduled to depart before `p`'s scheduled arrival.
   3. `origin_mismatch`: the destination airport of `p` differs from the origin airport of `f`.
+  4. `excluded_row`: the row just before `f` on the tail was excluded by ingestion (§4), so the aircraft may have flown it. Like `removed_flight`, it is recorded alone: nothing is checked against an excluded row.
 - `origin_mismatch` is evaluated only against a flight that operates in the run. A removed predecessor is never used as a source of location.
 - A valid link requires none of the above, and in particular `p.destination == f.origin`. Only a valid link creates an aircraft-rotation dependency and a `chain_*` status.
+
+Excluded rows that carry a tail number stay in that tail's chain as markers. A marker is not an activity: it has no entity, no dependency, and uses no rate resource. It is placed by its scheduled departure (ties go by id, a marker before a flight), and the next flight on the tail gets the reason `excluded_row` and position `unknown`, so it never links to the flight before the excluded row. A marker before the first flight of a tail breaks that flight too. An excluded row with a tail but no scheduled departure cannot be placed, so every flight on that tail gets `excluded_row`. Excluded rows without a tail change nothing. The adapter takes them as `build(day_df, params, excluded_df)`, and the data-quality report counts markers placed and unplaced next to the breaks by reason.
 
 Every break produces a structured `ChainBreak` record: `flight_id`, `predecessor_id`, `tail`, `reasons` (all that apply, in the fixed order above), and for `origin_mismatch` the two airport codes (`predecessor_destination`, `successor_origin`). Breaks are counted by reason in the data-quality report and returned by the network API. A broken flight gets position status `unknown` with those reasons and `position_airport` null (§5.2b).
 

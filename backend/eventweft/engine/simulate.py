@@ -123,7 +123,10 @@ def _classify(model: Model) -> tuple[dict[str, _ActState], list[str]]:
                 prev = a
                 continue
             if prev is None:
-                make(a, ChainStatus.CHAIN_START, AvailabilityBasis.ASSUMED_AT_SCHEDULED_START, None)
+                # A declared break counts even with no earlier activity on the unit: the adapter knows of an earlier
+                # row that is not part of the run (design 5.2b). Timing is the same either way.
+                status = ChainStatus.BROKEN if a.chain_break_reasons else ChainStatus.CHAIN_START
+                make(a, status, AvailabilityBasis.ASSUMED_AT_SCHEDULED_START, None)
             else:
                 pf = fixed.get(prev.id)
                 if pf is not None and pf.kind is FixedKind.REMOVED:
