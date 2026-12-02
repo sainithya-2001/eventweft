@@ -377,6 +377,8 @@ Identities, tested on every airport-hour: `N_sched = N_cancelled + N_operated`; 
 
 **Position-unknown variant.** The "excluded" variant removes flights with position status `unknown` (§5.2b) from `Op` for all numerators. Denominators are unchanged.
 
+Implementation (`validation/`, task 12): the variant applies to the incident day and to every control day, so D compares like with like. A control day has no run, so its position statuses come from the adapter chain rules run on that day (the statuses do not depend on the departure rates). The incident-day statuses are checked against the stored runs' chain statuses. Cohort counts do not change; the number of eligible flights removed is reported with each value. Percentage error uses the configured minimum on whatever |D| it divides, airport-hour or aggregate. The airport-hour `(a, k)` of an hour before the summary window is kept in the hourly series (`in_window` false); only totals, peak and recovery use `W`. Each ValidationRecord holds both position variants, the observed and modelled panels as separate sections, and is stored in `data/validation/` (SQLite and write-once results files) apart from the read-only `data/frozen/` runs.
+
 ### 8.2 Summary metrics
 
 Over the summary window `W` (contiguous UTC hours, set in the config before freezing):

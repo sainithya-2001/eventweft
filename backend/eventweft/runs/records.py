@@ -1,4 +1,4 @@
-"""Immutable Scenario, RunRecord, and ModelParameter tables (design section 3, requirements 7.5 to 7.8).
+"""Immutable Scenario, RunRecord, ModelParameter, and ValidationRecord tables (design section 3, requirements 7.5 to 7.8, 8.9).
 
 Rows are written once. An UPDATE or DELETE on any of these tables, through an ORM object or an
 ORM-enabled statement, raises ImmutableRecordError. Raw SQL is outside this guard; production
@@ -72,7 +72,25 @@ class ModelParameter(Base):
     config_sha256: Mapped[str | None] = mapped_column(String, nullable=True)
 
 
-IMMUTABLE_TABLES = (Scenario, RunRecord, ModelParameter)
+class ValidationRecord(Base):
+    """One validation output (design 8.1, requirement 8.9): the two runs it compares, the control days used, the metric
+    definitions, and the results file. The run ids point into the frozen run database; they are not foreign keys
+    because that database is a separate, read-only file."""
+
+    __tablename__ = "validation_record"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    variant: Mapped[str] = mapped_column(String)
+    outage_run_id: Mapped[str] = mapped_column(String)
+    no_outage_run_id: Mapped[str] = mapped_column(String)
+    control_day_decisions: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
+    metric_definitions: Mapped[dict[str, Any]] = mapped_column(JSON)
+    results_path: Mapped[str] = mapped_column(String)
+    results_sha256: Mapped[str] = mapped_column(String)
+    config_sha256: Mapped[str] = mapped_column(String)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+IMMUTABLE_TABLES = (Scenario, RunRecord, ModelParameter, ValidationRecord)
 
 
 def _guard_update(_mapper: object, _connection: object, target: object) -> None:

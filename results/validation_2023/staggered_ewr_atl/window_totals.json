@@ -1,0 +1,585 @@
+{
+  "cohort_count_names": [
+    "scheduled",
+    "cancelled",
+    "operated",
+    "diverted",
+    "missing",
+    "eligible"
+  ],
+  "control_days": {
+    "decisions": [
+      {
+        "day": "2023-01-04",
+        "decision": "excluded",
+        "reason": "Bay Area storm (70+ SFO cancellations by noon) during post-holiday recovery; BTS mean departure delay 28.6 min vs 9.0 and 14.6 on Jan 18/25",
+        "source_id": "aviationpros-sfo-storm-2023-01-05"
+      },
+      {
+        "day": "2023-01-18",
+        "decision": "retained",
+        "reason": "No major disruption found; BTS cancellations 2.5%, mean departure delay 9.0 min",
+        "source_id": null
+      },
+      {
+        "day": "2023-01-25",
+        "decision": "flagged",
+        "reason": "Cross-country snow system (St. Louis to Boston) per AFP caption; BTS cancellations 2.9%, mean departure delay 14.6 min",
+        "source_id": "afp-inquirer-snow-2023-01-25"
+      },
+      {
+        "day": "2023-02-01",
+        "decision": "excluded",
+        "reason": "Ice storm from Texas to West Virginia: Reuters reports over 1,800 US flights canceled that day (BTS: 12.3% of scheduled flights canceled)",
+        "source_id": "reuters-ice-storm-2023-02-01"
+      },
+      {
+        "day": "2023-02-08",
+        "decision": "retained",
+        "reason": "No major disruption found; BTS cancellations 0.1%, mean departure delay 6.6 min",
+        "source_id": null
+      },
+      {
+        "day": "2023-02-15",
+        "decision": "retained",
+        "reason": "No major disruption found; BTS cancellations 1.7%, mean departure delay 12.9 min",
+        "source_id": null
+      }
+    ],
+    "used": [
+      "2023-01-18",
+      "2023-01-25",
+      "2023-02-08",
+      "2023-02-15"
+    ]
+  },
+  "description": "S2 EWR and ATL released at 8:15 a.m. EST: EWR, ATL released at 2023-01-11T13:15:00Z, every other airport at 2023-01-11T14:07:00Z",
+  "ground_stop": {
+    "windows": [
+      {
+        "airport_codes": [
+          "ATL",
+          "EWR"
+        ],
+        "airports": 2,
+        "end_utc": "2023-01-11T13:15:00Z",
+        "start_utc": "2023-01-11T12:15:00Z"
+      },
+      {
+        "airport_codes": null,
+        "airports": 324,
+        "end_utc": "2023-01-11T14:07:00Z",
+        "start_utc": "2023-01-11T12:15:00Z"
+      }
+    ]
+  },
+  "not_recovered_text": "not recovered within summary window",
+  "position_unknown_excluded": {
+    "network_window_totals": {
+      "counts": {
+        "controls": {
+          "2023-01-18": [
+            15683,
+            407,
+            15276,
+            30,
+            0,
+            15246
+          ],
+          "2023-01-25": [
+            15719,
+            464,
+            15255,
+            20,
+            0,
+            15235
+          ],
+          "2023-02-08": [
+            15733,
+            14,
+            15719,
+            26,
+            0,
+            15693
+          ],
+          "2023-02-15": [
+            16045,
+            283,
+            15762,
+            32,
+            0,
+            15730
+          ]
+        },
+        "incident": [
+          15651,
+          1152,
+          14499,
+          41,
+          0,
+          14458
+        ],
+        "names": [
+          "scheduled",
+          "cancelled",
+          "operated",
+          "diverted",
+          "missing",
+          "eligible"
+        ],
+        "removed_by_position_variant": {
+          "controls": {
+            "2023-01-18": 383,
+            "2023-01-25": 463,
+            "2023-02-08": 156,
+            "2023-02-15": 372
+          },
+          "incident": 903
+        }
+      },
+      "excess_departure_delay_minutes_per_scheduled_departure": {
+        "D": 45.90867247428871,
+        "E": -9.266325872367636,
+        "M": 36.64234660192107,
+        "R": 9.266325872367636,
+        "control_max": 13.398180545836249,
+        "control_mean": 9.49558284486023,
+        "control_min": 5.654611326511155,
+        "control_values": {
+          "2023-01-18": 7.907351909711152,
+          "2023-01-25": 13.398180545836249,
+          "2023-02-08": 5.654611326511155,
+          "2023-02-15": 11.022187597382363
+        },
+        "observed": 55.40425531914894,
+        "percentage_error": -0.20184260125485595
+      },
+      "total_excess_departure_delay_minutes": {
+        "D": 717024.0,
+        "E": -143534.63333333333,
+        "M": 573489.3666666667,
+        "R": 143534.63333333333,
+        "control_max": 210606.0,
+        "control_mean": 150108.0,
+        "control_min": 88964.0,
+        "control_values": {
+          "2023-01-18": 124011.0,
+          "2023-01-25": 210606.0,
+          "2023-02-08": 88964.0,
+          "2023-02-15": 176851.0
+        },
+        "modelled_baseline": 175733.48333333334,
+        "modelled_outage": 749222.85,
+        "observed": 867132.0,
+        "percentage_error": -0.20018107250710343
+      }
+    },
+    "peak_hour_utc": {
+      "D_per_departure": "2023-01-11T12:00:00Z",
+      "D_raw": "2023-01-11T12:00:00Z",
+      "M_per_departure": "2023-01-11T12:00:00Z",
+      "M_raw": "2023-01-11T13:00:00Z"
+    },
+    "recovery_hour_utc": {
+      "D_per_departure": "not recovered within summary window",
+      "D_raw": "not recovered within summary window",
+      "M_per_departure": "not recovered within summary window",
+      "M_raw": "not recovered within summary window"
+    },
+    "reporting_airports": {
+      "airports": [
+        "ATL",
+        "AUS",
+        "BNA",
+        "BOS",
+        "BWI",
+        "CLT",
+        "DAL",
+        "DCA",
+        "DEN",
+        "DFW",
+        "DTW",
+        "EWR",
+        "FLL",
+        "IAH",
+        "JFK",
+        "LAS",
+        "LAX",
+        "LGA",
+        "MCO",
+        "MDW",
+        "MIA",
+        "MSP",
+        "ORD",
+        "PHL",
+        "PHX",
+        "SAN",
+        "SEA",
+        "SFO",
+        "SLC",
+        "TPA"
+      ],
+      "rule": "top_30_by_incident_day_scheduled_departures",
+      "window_total": {
+        "counts": {
+          "controls": {
+            "2023-01-18": [
+              10561,
+              252,
+              10309,
+              29,
+              0,
+              10280
+            ],
+            "2023-01-25": [
+              10583,
+              298,
+              10285,
+              11,
+              0,
+              10274
+            ],
+            "2023-02-08": [
+              10575,
+              9,
+              10566,
+              19,
+              0,
+              10547
+            ],
+            "2023-02-15": [
+              10723,
+              184,
+              10539,
+              23,
+              0,
+              10516
+            ]
+          },
+          "incident": [
+            10535,
+            756,
+            9779,
+            27,
+            0,
+            9752
+          ],
+          "names": [
+            "scheduled",
+            "cancelled",
+            "operated",
+            "diverted",
+            "missing",
+            "eligible"
+          ],
+          "removed_by_position_variant": {
+            "controls": {
+              "2023-01-18": 269,
+              "2023-01-25": 344,
+              "2023-02-08": 126,
+              "2023-02-15": 296
+            },
+            "incident": 663
+          }
+        },
+        "excess_departure_delay_minutes_per_scheduled_departure": {
+          "D": 46.55788608984905,
+          "E": -10.393959495955677,
+          "M": 36.16392659389337,
+          "R": 10.393959495955677,
+          "control_max": 13.540205990739866,
+          "control_mean": 9.299541532362628,
+          "control_min": 5.443215130023641,
+          "control_values": {
+            "2023-01-18": 7.6710538774737245,
+            "2023-01-25": 13.540205990739866,
+            "2023-02-08": 5.443215130023641,
+            "2023-02-15": 10.54369113121328
+          },
+          "observed": 55.857427622211674,
+          "percentage_error": -0.2232480975596067
+        },
+        "total_excess_departure_delay_minutes": {
+          "D": 489725.0,
+          "E": -108738.03333333334,
+          "M": 380986.9666666667,
+          "R": 108738.03333333334,
+          "control_max": 143296.0,
+          "control_mean": 98733.0,
+          "control_min": 57562.0,
+          "control_values": {
+            "2023-01-18": 81014.0,
+            "2023-01-25": 143296.0,
+            "2023-02-08": 57562.0,
+            "2023-02-15": 113060.0
+          },
+          "modelled_baseline": 113794.15,
+          "modelled_outage": 494781.11666666664,
+          "observed": 588458.0,
+          "percentage_error": -0.22203896744771726
+        }
+      }
+    }
+  },
+  "position_unknown_included": {
+    "network_window_totals": {
+      "counts": {
+        "controls": {
+          "2023-01-18": [
+            15683,
+            407,
+            15276,
+            30,
+            0,
+            15246
+          ],
+          "2023-01-25": [
+            15719,
+            464,
+            15255,
+            20,
+            0,
+            15235
+          ],
+          "2023-02-08": [
+            15733,
+            14,
+            15719,
+            26,
+            0,
+            15693
+          ],
+          "2023-02-15": [
+            16045,
+            283,
+            15762,
+            32,
+            0,
+            15730
+          ]
+        },
+        "incident": [
+          15651,
+          1152,
+          14499,
+          41,
+          0,
+          14458
+        ],
+        "names": [
+          "scheduled",
+          "cancelled",
+          "operated",
+          "diverted",
+          "missing",
+          "eligible"
+        ],
+        "removed_by_position_variant": {
+          "controls": {
+            "2023-01-18": 0,
+            "2023-01-25": 0,
+            "2023-02-08": 0,
+            "2023-02-15": 0
+          },
+          "incident": 0
+        }
+      },
+      "excess_departure_delay_minutes_per_scheduled_departure": {
+        "D": 49.417114969979224,
+        "E": -12.401696359879761,
+        "M": 37.01541861009946,
+        "R": 12.401696359879761,
+        "control_max": 14.933519944016796,
+        "control_mean": 10.887402313261466,
+        "control_min": 6.6385304773406215,
+        "control_values": {
+          "2023-01-18": 9.008097940445069,
+          "2023-01-25": 14.933519944016796,
+          "2023-02-08": 6.6385304773406215,
+          "2023-02-15": 12.969460891243378
+        },
+        "observed": 60.304517283240685,
+        "percentage_error": -0.25095953835859824
+      },
+      "total_excess_departure_delay_minutes": {
+        "D": 771687.75,
+        "E": -192359.43333333332,
+        "M": 579328.3166666667,
+        "R": 192359.43333333332,
+        "control_max": 234740.0,
+        "control_mean": 172138.25,
+        "control_min": 104444.0,
+        "control_values": {
+          "2023-01-18": 141274.0,
+          "2023-01-25": 234740.0,
+          "2023-02-08": 104444.0,
+          "2023-02-15": 208095.0
+        },
+        "modelled_baseline": 179622.76666666666,
+        "modelled_outage": 758951.0833333334,
+        "observed": 943826.0,
+        "percentage_error": -0.24927107283137945
+      }
+    },
+    "peak_hour_utc": {
+      "D_per_departure": "2023-01-11T12:00:00Z",
+      "D_raw": "2023-01-11T12:00:00Z",
+      "M_per_departure": "2023-01-11T12:00:00Z",
+      "M_raw": "2023-01-11T13:00:00Z"
+    },
+    "recovery_hour_utc": {
+      "D_per_departure": "not recovered within summary window",
+      "D_raw": "not recovered within summary window",
+      "M_per_departure": "not recovered within summary window",
+      "M_raw": "not recovered within summary window"
+    },
+    "reporting_airports": {
+      "airports": [
+        "ATL",
+        "AUS",
+        "BNA",
+        "BOS",
+        "BWI",
+        "CLT",
+        "DAL",
+        "DCA",
+        "DEN",
+        "DFW",
+        "DTW",
+        "EWR",
+        "FLL",
+        "IAH",
+        "JFK",
+        "LAS",
+        "LAX",
+        "LGA",
+        "MCO",
+        "MDW",
+        "MIA",
+        "MSP",
+        "ORD",
+        "PHL",
+        "PHX",
+        "SAN",
+        "SEA",
+        "SFO",
+        "SLC",
+        "TPA"
+      ],
+      "rule": "top_30_by_incident_day_scheduled_departures",
+      "window_total": {
+        "counts": {
+          "controls": {
+            "2023-01-18": [
+              10561,
+              252,
+              10309,
+              29,
+              0,
+              10280
+            ],
+            "2023-01-25": [
+              10583,
+              298,
+              10285,
+              11,
+              0,
+              10274
+            ],
+            "2023-02-08": [
+              10575,
+              9,
+              10566,
+              19,
+              0,
+              10547
+            ],
+            "2023-02-15": [
+              10723,
+              184,
+              10539,
+              23,
+              0,
+              10516
+            ]
+          },
+          "incident": [
+            10535,
+            756,
+            9779,
+            27,
+            0,
+            9752
+          ],
+          "names": [
+            "scheduled",
+            "cancelled",
+            "operated",
+            "diverted",
+            "missing",
+            "eligible"
+          ],
+          "removed_by_position_variant": {
+            "controls": {
+              "2023-01-18": 0,
+              "2023-01-25": 0,
+              "2023-02-08": 0,
+              "2023-02-15": 0
+            },
+            "incident": 0
+          }
+        },
+        "excess_departure_delay_minutes_per_scheduled_departure": {
+          "D": 50.59720720869539,
+          "E": -13.973067041000403,
+          "M": 36.62414016769498,
+          "R": 13.973067041000403,
+          "control_max": 15.437777567797411,
+          "control_mean": 10.852911443416618,
+          "control_min": 6.52595744680851,
+          "control_values": {
+            "2023-01-18": 8.82066092226115,
+            "2023-01-25": 15.437777567797411,
+            "2023-02-08": 6.52595744680851,
+            "2023-02-15": 12.627249836799404
+          },
+          "observed": 61.45011865211201,
+          "percentage_error": -0.2761628123735466
+        },
+        "total_excess_departure_delay_minutes": {
+          "D": 532140.25,
+          "E": -146304.93333333332,
+          "M": 385835.31666666665,
+          "R": 146304.93333333332,
+          "control_max": 163378.0,
+          "control_mean": 115236.75,
+          "control_min": 69012.0,
+          "control_values": {
+            "2023-01-18": 93155.0,
+            "2023-01-25": 163378.0,
+            "2023-02-08": 69012.0,
+            "2023-02-15": 135402.0
+          },
+          "modelled_baseline": 116901.83333333333,
+          "modelled_outage": 502737.15,
+          "observed": 647377.0,
+          "percentage_error": -0.27493679219591705
+        }
+      }
+    }
+  },
+  "rate_table": "p95",
+  "summary_window_utc": {
+    "end": "2023-01-12T04:00:00Z",
+    "start": "2023-01-11T12:00:00Z"
+  },
+  "t0_utc": "2023-01-11T12:15:00Z",
+  "thresholds": {
+    "min_abs_D_norm": 8.0,
+    "min_abs_D_raw": 8000.0,
+    "recovery_norm_min_per_departure": 4.0,
+    "recovery_raw_min_per_hour": 4000.0
+  },
+  "validation_record_id": "6331aa99552749ffaee47f0589b508b0",
+  "variant": "staggered_ewr_atl"
+}

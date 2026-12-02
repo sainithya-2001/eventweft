@@ -1,0 +1,80 @@
+{
+  "bundle": "validation_2023",
+  "config_sha256": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
+  "hash_algorithm": "sha256",
+  "readme_sha256": "c210ab1959144424c7a1f77cc729dcdf917afdbbf73fed85744ebcc719831948",
+  "records": [
+    {
+      "files": {
+        "airports_window.csv": "d1d81f242a762605194e3297a9fb945f1f29d81d2cdc7e8ed981ca7b206cad23",
+        "hourly_network.csv": "c8a8731c898c5773a11c2924d97bb7bac895a25f49e54c7835a5c17a8f31efa8",
+        "window_totals.json": "7b49382d6cff37f128f022132e899c0394c6f3d89b48c88e78f86f02bf988820"
+      },
+      "no_outage_run_id": "691e939514674de28b00e8642674352c",
+      "outage_run_id": "95721ac845614f69ad200afcaffca127",
+      "results_sha256": "d3ad7dee13b804b7aaab4f386f2a81a82a8cfffd85ca5d1d9f5514733988f7c1",
+      "validation_record_id": "b99cd7d7e5a748e9a65927278e6bb430",
+      "variant": "baseline"
+    },
+    {
+      "files": {
+        "airports_window.csv": "e51191f295d3c64865493e833dd03f772322d8aa04a53c848972f062859a8883",
+        "hourly_network.csv": "54e0fc81a34ef942b6f5fc37e1e4f3306a3d19da2e6d38b5463a5617099ce03f",
+        "window_totals.json": "72ea4bc9764cee3592affe85148f0ed1f5ff1590a08bf72b3ba2f168fd5601ae"
+      },
+      "no_outage_run_id": "691e939514674de28b00e8642674352c",
+      "outage_run_id": "373d6462443440ad84cb86be151f84ef",
+      "results_sha256": "3b670ea091a184917d391331370be1f62da2e771cfc7823039c837df197a4c1e",
+      "validation_record_id": "b65c71864ca345478244c6537bf14d7b",
+      "variant": "ground_stop_S2"
+    },
+    {
+      "files": {
+        "airports_window.csv": "ecba1fda28bd21b56cae121a391dcda9cb1b74632d69a74ec118712a04016995",
+        "hourly_network.csv": "28ac8e8472739ef585e1f49d7bd0483c1ce4a5232297d568caa5c5391238de03",
+        "window_totals.json": "e4f5b0110ed5558b34d6a1e7ced4b4cbf42e1d1dce587bc04e4266f6156e69e1"
+      },
+      "no_outage_run_id": "c1a34559e7f54b0a9011f5fe98d0e5fc",
+      "outage_run_id": "6e61f2cb053d47cfb25af456d3352337",
+      "results_sha256": "2c753ae34f20aba4092765168098cacb6872f7eca508bc8c35af75cc0531336c",
+      "validation_record_id": "6b85afe8f05049d3aeb45f3fa0194050",
+      "variant": "rate_p90"
+    },
+    {
+      "files": {
+        "airports_window.csv": "01d188b99ac1a2c25994f750e793b7f5c93d45f25546200fb95e17d79f73c304",
+        "hourly_network.csv": "e9ef7288464a313f86481f1914d9dc3bb332ec10b3a4749cfc2250440cf8392b",
+        "window_totals.json": "0ac89f199f092c402c9457b3666c10535d022abb199b0698fb78ce61443f89eb"
+      },
+      "no_outage_run_id": "e847d33bea634146816d720f1c222bb1",
+      "outage_run_id": "8e85f84570954930ae20295c2fecf977",
+      "results_sha256": "5c9c1d24f9c37ead5bcfac31372a91a19347d5ff1ed6befb3f22b8860a2c5b91",
+      "validation_record_id": "d442f1f3b6e448c780f59c6bc38fee25",
+      "variant": "rate_p99"
+    },
+    {
+      "files": {
+        "airports_window.csv": "330145bf18bfb51eaaad6dcce1c23ba39034b7e19faad3c4767cfbc069566ff6",
+        "hourly_network.csv": "17fabcccef86efcfcc28aa3099e047511f07d72dad090a54e2ae249e8f6786c2",
+        "window_totals.json": "d5c0a75439fb7c5e01e20bbd1e9efe1a59e18e7fee2c37e0dbbf047f9aa3bdbe"
+      },
+      "no_outage_run_id": "27ab9f25c5294b2097196cca9c8b6db6",
+      "outage_run_id": "485fa81f67cb446396f7468dd0180b39",
+      "results_sha256": "a1685069e580269c640bcec2890d89cc57a054242a85366e1266186044e2e203",
+      "validation_record_id": "589420b237be4d0e9e627b87cd564837",
+      "variant": "rate_peak"
+    },
+    {
+      "files": {
+        "airports_window.csv": "89f86f1c436a544b14ce8dd65715f33189465ecc55f3791ae02ec746c036099d",
+        "hourly_network.csv": "807739cf86be15708a80410ebe5626393cb4eebcf253dd6e6116c5bce0494d90",
+        "window_totals.json": "6982a75f0583ce8226a3f8b14679bb619fefa3d23da4efc2a68c6f307473a5dd"
+      },
+      "no_outage_run_id": "691e939514674de28b00e8642674352c",
+      "outage_run_id": "ec4d9cd9cf1543b196f87d358ae483f5",
+      "results_sha256": "a8b3ec3cf62c6d3e46627488258c4d1613fcd37b730182abcd9e597b98e2334c",
+      "validation_record_id": "6331aa99552749ffaee47f0589b508b0",
+      "variant": "staggered_ewr_atl"
+    }
+  ]
+}

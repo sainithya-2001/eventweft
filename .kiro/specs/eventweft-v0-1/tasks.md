@@ -78,12 +78,12 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - Review the calibration days and every candidate control day (weather and disruption check); record a retained / flagged / excluded decision with a reason for each. Select the ground-stop timestamps with rationale. Set the recovery threshold and minimum |D|. Freeze, run the baseline and sensitivity variants, and commit config and frozen record together **before opening any validation output**.
   - _Requirements: 1.3, 1.7, 7.3, 7.4, 7.10, 8.7_
 
-- [ ] 12. Validation
-  - [ ] 12.1 M, D, E, R per airport-hour exactly as in design §8.1: scheduled-hour bucketing, local-hour alignment, the shared `Op` set, per-day normalization before the control mean, pooled aggregates, null for undefined. Tests: a hand-computed fixture where the mean of ratios differs from the ratio of sums; a cancelled flight that changes only the denominator; a control day with `N_sched = 0`; a pooled aggregate that differs from the mean of airport-hour ratios; `M_norm = M_raw / N_sched`.
-  - [ ] 12.1a Cohort counts and numerator eligibility per design §8.1 (scheduled, cancelled, operated, diverted, missing, eligible; identities tested; counts returned with every metric; cancelled flights never imputed; diverted flights excluded from both numerators and kept in the denominator).
-  - [ ] 12.2 Summary metrics per design §8.2, with and without `position_unknown` flights.
-  - [ ] 12.3 Observed delay-cause diagnostic and the separate modelled-components panel data (design §8.3), with not-attributed categories. No numerical comparison between them.
-  - [ ] 12.4 Immutable ValidationRecord storage; sensitivity variants reported next to the baseline.
+- [x] 12. Validation
+  - [x] 12.1 M, D, E, R per airport-hour exactly as in design §8.1: scheduled-hour bucketing, local-hour alignment, the shared `Op` set, per-day normalization before the control mean, pooled aggregates, null for undefined. Tests: a hand-computed fixture where the mean of ratios differs from the ratio of sums; a cancelled flight that changes only the denominator; a control day with `N_sched = 0`; a pooled aggregate that differs from the mean of airport-hour ratios; `M_norm = M_raw / N_sched`.
+  - [x] 12.1a Cohort counts and numerator eligibility per design §8.1 (scheduled, cancelled, operated, diverted, missing, eligible; identities tested; counts returned with every metric; cancelled flights never imputed; diverted flights excluded from both numerators and kept in the denominator).
+  - [x] 12.2 Summary metrics per design §8.2, with and without `position_unknown` flights.
+  - [x] 12.3 Observed delay-cause diagnostic and the separate modelled-components panel data (design §8.3), with not-attributed categories. No numerical comparison between them.
+  - [x] 12.4 Immutable ValidationRecord storage; sensitivity variants reported next to the baseline.
   - _Requirements: 6.14, 8.1–8.9, 8.5a, 8.5b, 9.1–9.5_
 
 ## Phase 3 — Interface and release
