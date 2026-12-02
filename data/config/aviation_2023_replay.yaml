@@ -11,15 +11,14 @@ ground_stop:
   # Each source_id must match a source in data/seed/evidence.yaml.
   candidates:
     # Minute values below are model readings of the source wording, not source facts.
-    - label: FAA chronology
-      source_id: TODO
-      start: {wording: "shortly before 7:30 AM ET", precision: approximate, model_reading_utc: "2023-01-11T12:30:00Z", note: "upper bound of 'shortly before'"}
-      end:   {wording: "around 9 AM ET", precision: approximate, model_reading_utc: "2023-01-11T14:00:00Z", note: "nearest hour"}
-    - label: ICAO account
-      source_id: TODO
-      start: {wording: "ordered around 7:15 AM ET", precision: approximate, model_reading_utc: "2023-01-11T12:15:00Z", note: TODO}
-      end:   {wording: "lifted at 9:07 AM ET", precision: exact_minute, model_reading_utc: "2023-01-11T14:07:00Z", note: TODO}
-    # Fill wording from the source text itself before freezing; the wording above is from our notes.
+    - label: S1 Nolen testimony
+      source_id: faa-nolen-testimony-2023-02-15
+      start: {wording: "at approximately 7:15 a.m. EST", precision: approximate, model_reading_utc: "2023-01-11T12:15:00Z", note: "'approximately': the stated minute is the reading; the order may have been given a few minutes earlier or later"}
+      end:   {wording: "at 9:07 a.m. EST", precision: exact_minute, model_reading_utc: "2023-01-11T14:07:00Z", note: "stated to the minute"}
+    - label: S2 FAA statements
+      source_id: faa-notam-statements-2023-01-11
+      start: {wording: 'FAA STATEMENT 7:15 a.m. EST: "The FAA has ordered airlines to pause all domestic departures"', precision: approximate, model_reading_utc: "2023-01-11T12:15:00Z", note: "upper bound: the order was in place by the time of this statement and may have been given earlier"}
+      end:   {wording: 'FAA STATEMENT 8:50 a.m. EST: "The ground stop has been lifted."', precision: approximate, model_reading_utc: "2023-01-11T13:50:00Z", note: "upper bound: the ground stop was lifted by the time of this statement; the statement does not say when"}
   selected:
     start_utc: null                       # TODO: choose one candidate
     end_utc: null
@@ -48,6 +47,15 @@ calibration_rules:
 sensitivity_variants:                     # declared before freezing; run and reported next to the baseline
   departure_rate_percentiles: [90, 99]
   ground_stop_candidates: all             # every candidate above runs as its own variant
+  staggered_release:                      # some airports are released earlier than the selected end
+    - label: S2 EWR and ATL released at 8:15 a.m. EST
+      source_id: faa-notam-statements-2023-01-11
+      airports: [EWR, ATL]
+      release_utc: "2023-01-11T13:15:00Z"   # 8:15 a.m. EST
+      wording: 'FAA STATEMENT 8:15 a.m. EST: "Departures are resuming at Newark Liberty (EWR) and Atlanta Hartsfield-Jackson (ATL) airports"'
+      precision: approximate
+      note: "time of the statement; the release may have happened earlier"
+      other_airports: selected_end        # every other airport is released at the selected end
   position_unknown: [included, excluded]  # validation with and without position_unknown flights
 
 calibrated:                               # written by calibrate.py; classification: inferred

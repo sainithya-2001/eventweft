@@ -64,7 +64,7 @@ SQLAlchemy models; PostgreSQL in docker-compose, SQLite allowed for tests. Fligh
 | Object | Key fields |
 |---|---|
 | Incident | id, name, description, scope, window_start_utc, window_end_utc |
-| Source | id, title, publisher, url, source_type (primary/secondary), retrieved_on |
+| Source | id, title, publisher, url, source_type (primary/secondary), published_on, retrieved_on |
 | Claim | id, incident_id, text, classification, status, valid_time, entity_ids, confidence (high/medium/low), uncertainty_note, rationale |
 | ClaimSource | claim_id, source_id, excerpt (short) or dataset_ref, locator |
 | TimelineEvent | id, incident_id, time_utc, original_time_text, original_tz, entity_ids, claim_id |
@@ -82,7 +82,10 @@ Claim status values: `proposed`, `accepted`, `rejected`.
 Rules enforced in `evidence/service.py`:
 - A claim with no ClaimSource row is rejected.
 - `set_classification(claim, "confirmed", reason, extra_source_id=None)` requires an extra source or a reviewer rationale, and writes a ClaimAudit row.
-- No other function may write `Claim.classification`.
+- No other function may write `Claim.classification`. Direct assignment, a constructor argument, and bulk `UPDATE` statements on claims raise.
+- A claim never starts as `confirmed`. An `assumed` claim needs a rationale. Duplicate source, claim, and timeline event ids are rejected.
+- An excerpt is at most 300 characters and always comes with a locator (or a dataset reference). `ClaimAudit` rows are append-only.
+- Timeline events are listed in UTC order, ties broken by event id in code point order, and keep the original time text and zone as stated.
 
 ## 4. Ingestion
 
@@ -287,6 +290,7 @@ The adapter never infers how an aircraft moved between mismatched airports. It d
 The same-instant phase order and the queue key (§5.2a) are engine invariants, not tunable parameters. The template keys `model_rules.same_instant_event_order`, `model_rules.event_sort_key`, and `model_rules.queue_priority` only describe them; the schema (task 2.1) must reject any value that differs from §5.2a, The template already lists the five-phase order. The metric keys required by §8 are present in the template as `TODO`, and the schema must require them.
 
 Sensitivity variants are declared in the config before freezing: alternative departure-rate percentiles (default p90 and p99) and every ground-stop candidate. They run alongside the selected baseline and are reported next to it.
+A third kind is a staggered release (`sensitivity_variants.staggered_release`): named airports are released at a stated time and every other airport at the selected end. The template declares the S2 variant (EWR and ATL released at 8:15 a.m. EST). A ground-stop candidate may give only one boundary; the other is null and is never copied from another source. How a one-boundary candidate becomes a runnable variant is decided at the freeze checkpoint (task 11).
 
 Config states: `template` (no frozen record exists) and `frozen` (a frozen record exists). The frozen-config test **skips** in the template state and enforces the hash only once frozen.
 

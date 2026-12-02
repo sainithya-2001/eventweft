@@ -8,37 +8,19 @@ come back timezone-aware.
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, Integer, String, event, inspect
-from sqlalchemy.engine import Dialect
+from sqlalchemy import JSON, CheckConstraint, ForeignKey, Integer, String, event, inspect
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, object_session
 from sqlalchemy.orm.session import ORMExecuteState
-from sqlalchemy.types import TypeDecorator
 
+from eventweft.dbtypes import UTCDateTime
 from eventweft.runs.serialization import canonical_json
 
 
 class ImmutableRecordError(RuntimeError):
     """A stored scenario, run record, or model parameter was changed or deleted."""
-
-
-class UTCDateTime(TypeDecorator[datetime]):
-    """Stores UTC, returns timezone-aware UTC. A naive value is rejected, never guessed."""
-
-    impl = DateTime
-    cache_ok = True
-
-    def process_bind_param(self, value: datetime | None, dialect: Dialect) -> datetime | None:
-        if value is None:
-            return None
-        if value.tzinfo is None:
-            raise ValueError("timestamps must be timezone-aware")
-        return value.astimezone(UTC).replace(tzinfo=None)
-
-    def process_result_value(self, value: datetime | None, dialect: Dialect) -> datetime | None:
-        return None if value is None else value.replace(tzinfo=UTC)
 
 
 class Base(DeclarativeBase):

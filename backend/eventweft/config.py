@@ -1,4 +1,4 @@
-﻿"""Replay configuration schema, canonical hashing, and template/frozen state.
+"""Replay configuration schema, canonical hashing, and template/frozen state.
 
 Design section 7 and requirements 1.2-1.4, 1.7, 7.1, 7.10.
 
@@ -71,13 +71,17 @@ class CandidateTime(_Strict):
 class GroundStopCandidate(_Strict):
     label: str = Field(min_length=1)
     source_id: str | None
-    start: CandidateTime
-    end: CandidateTime
+    # A source may give only one boundary. A missing boundary is null, never copied from another source.
+    start: CandidateTime | None
+    end: CandidateTime | None
 
     @model_validator(mode="after")
     def _ordered(self) -> GroundStopCandidate:
-        if self.end.model_reading_utc <= self.start.model_reading_utc:
-            raise ValueError(f"candidate {self.label!r}: end must be after start")
+        if self.start is None and self.end is None:
+            raise ValueError(f"candidate {self.label!r}: give at least one boundary")
+        if self.start is not None and self.end is not None:
+            if self.end.model_reading_utc <= self.start.model_reading_utc:
+                raise ValueError(f"candidate {self.label!r}: end must be after start")
         return self
 
 
@@ -153,9 +157,35 @@ class CalibrationRules(_Strict):
         return self
 
 
+class StaggeredRelease(_Strict):
+    """A variant in which some airports are released earlier than the selected end (source: a statement)."""
+
+    label: str = Field(min_length=1)
+    source_id: str | None
+    airports: list[Annotated[str, Field(pattern=r"^[A-Z]{3}$")]] = Field(min_length=1)
+    release_utc: AwareDatetime
+    wording: str = Field(min_length=1)
+    precision: Literal["exact_minute", "approximate", "hour_only"]
+    note: str
+    other_airports: Literal["selected_end"]  # every other airport is released at the selected end
+
+    @field_validator("release_utc")
+    @classmethod
+    def _to_utc(cls, v: datetime) -> datetime:
+        return v.astimezone(UTC)
+
+    @field_validator("airports")
+    @classmethod
+    def _unique(cls, v: list[str]) -> list[str]:
+        if len(set(v)) != len(v):
+            raise ValueError("airports must be unique")
+        return v
+
+
 class SensitivityVariants(_Strict):
     departure_rate_percentiles: list[int]
     ground_stop_candidates: Literal["all"] | list[str]
+    staggered_release: list[StaggeredRelease]
     position_unknown: list[Literal["included", "excluded"]]
 
     @field_validator("departure_rate_percentiles")

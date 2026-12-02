@@ -36,7 +36,10 @@ def filled() -> dict[str, Any]:
     for c in d["ground_stop"]["candidates"]:
         c["source_id"] = "src-" + c["label"].split()[0].lower()
         for side in ("start", "end"):
-            c[side]["note"] = "reading note"
+            if c[side] is not None:
+                c[side]["note"] = "reading note"
+    for r in d["sensitivity_variants"]["staggered_release"]:
+        r["note"] = "reading note"
     d["ground_stop"]["selected"].update(
         start_utc="2023-01-11T12:15:00Z", end_utc="2023-01-11T14:07:00Z", rationale="most precise end"
     )
@@ -68,10 +71,18 @@ def test_template_loads_with_todos() -> None:
 def test_candidates_keep_wording_precision_and_note() -> None:
     cfg = load_config(CONFIG_PATH)
     first = cfg.ground_stop.candidates[0]
-    assert first.start.wording == "shortly before 7:30 AM ET"
-    assert first.start.precision == "approximate"
-    assert first.start.note
+    assert first.label == "S1 Nolen testimony" and first.source_id == "faa-nolen-testimony-2023-02-15"
+    assert first.start.wording == "at approximately 7:15 a.m. EST"  # type: ignore[union-attr]
+    assert first.start.precision == "approximate"  # type: ignore[union-attr]
+    assert first.start.note  # type: ignore[union-attr]
     assert first.start.model_reading_utc.utcoffset().total_seconds() == 0  # type: ignore[union-attr]
+    assert first.end.precision == "exact_minute"  # type: ignore[union-attr]
+    second = cfg.ground_stop.candidates[1]
+    assert second.label == "S2 FAA statements" and second.source_id == "faa-notam-statements-2023-01-11"
+    assert second.start.precision == second.end.precision == "approximate"  # type: ignore[union-attr]
+    assert "ordered airlines to pause all domestic departures" in second.start.wording  # type: ignore[union-attr]
+    assert "ground stop has been lifted" in second.end.wording  # type: ignore[union-attr]
+    assert [c.label for c in cfg.ground_stop.candidates] == ["S1 Nolen testimony", "S2 FAA statements"]
 
 
 def test_filled_config_validates() -> None:
@@ -280,8 +291,6 @@ def test_incomplete_override_is_not_valid(tmp_path: Path, text: str) -> None:
 def test_template_cannot_be_frozen() -> None:
     blockers = freeze_blockers(load_config(CONFIG_PATH))
     for expected in (
-        "ground_stop.candidates[FAA chronology].source_id",
-        "ground_stop.candidates[ICAO account].source_id",
         "ground_stop.selected.start_utc",
         "ground_stop.selected.end_utc",
         "ground_stop.selected.rationale",
@@ -294,6 +303,8 @@ def test_template_cannot_be_frozen() -> None:
         "days.control_day_decisions[2023-01-04].reason",
     ):
         assert expected in blockers
+    # The candidates and the staggered-release variant already have sources and notes.
+    assert not [b for b in blockers if "candidates[" in b or "staggered_release" in b]
     with pytest.raises(FreezeRefused) as exc:
         require_freezable(CONFIG_PATH)
     assert exc.value.blockers == blockers
@@ -315,7 +326,7 @@ def test_each_unset_marker_blocks_text_fields(bad: str | None) -> None:
     d["ground_stop"]["selected"]["rationale"] = bad
     d["days"]["control_day_decisions"][0]["reason"] = bad
     assert _blockers(d) == [
-        "ground_stop.candidates[FAA chronology].source_id",
+        "ground_stop.candidates[S1 Nolen testimony].source_id",
         "ground_stop.selected.rationale",
         "days.control_day_decisions[2023-01-04].reason",
     ]
@@ -352,7 +363,52 @@ def test_each_metric_key_blocks_alone(key: str) -> None:
 
 def test_approximate_candidate_needs_a_note_but_exact_minute_does_not() -> None:
     d = filled()
-    d["ground_stop"]["candidates"][1]["end"]["note"] = "TODO"  # exact_minute
+    d["ground_stop"]["candidates"][0]["end"]["note"] = "TODO"  # exact_minute
     assert _blockers(d) == []
-    d["ground_stop"]["candidates"][1]["start"]["note"] = "TODO"  # approximate
-    assert _blockers(d) == ["ground_stop.candidates[ICAO account].start.note"]
+    d["ground_stop"]["candidates"][0]["start"]["note"] = "TODO"  # approximate
+    assert _blockers(d) == ["ground_stop.candidates[S1 Nolen testimony].start.note"]
+
+def test_a_candidate_may_give_one_boundary_but_not_none() -> None:
+    d = template()
+    d["ground_stop"]["candidates"][1]["start"] = None
+    assert ReplayConfig.model_validate(d).ground_stop.candidates[1].start is None
+    d["ground_stop"]["candidates"][1]["end"] = None
+    with pytest.raises(ValidationError, match="at least one boundary"):
+        ReplayConfig.model_validate(d)
+
+
+def test_staggered_release_variant_is_declared_with_its_source() -> None:
+    cfg = load_config(CONFIG_PATH)
+    (r,) = cfg.sensitivity_variants.staggered_release
+    assert r.airports == ["EWR", "ATL"] and r.other_airports == "selected_end"
+    assert r.release_utc.isoformat() == "2023-01-11T13:15:00+00:00"  # 8:15 a.m. EST
+    assert r.source_id == "faa-notam-statements-2023-01-11" and r.precision == "approximate"
+
+
+def test_staggered_release_validation() -> None:
+    for change in ({"airports": []}, {"airports": ["EWR", "EWR"]}, {"airports": ["ewr"]}, {"other_airports": "never"}):
+        d = template()
+        d["sensitivity_variants"]["staggered_release"][0].update(change)
+        with pytest.raises(ValidationError):
+            ReplayConfig.model_validate(d)
+    d = template()
+    del d["sensitivity_variants"]["staggered_release"]
+    with pytest.raises(ValidationError, match="staggered_release"):
+        ReplayConfig.model_validate(d)
+
+
+def test_an_unsourced_staggered_release_blocks_freezing() -> None:
+    d = filled()
+    r = d["sensitivity_variants"]["staggered_release"][0]
+    r["source_id"] = "TODO"
+    r["note"] = "TODO"
+    assert _blockers(d) == [
+        "sensitivity_variants.staggered_release[S2 EWR and ATL released at 8:15 a.m. EST].source_id",
+        "sensitivity_variants.staggered_release[S2 EWR and ATL released at 8:15 a.m. EST].note",
+    ]
+
+
+def test_the_baseline_timestamps_are_still_unselected() -> None:
+    cfg = load_config(CONFIG_PATH)
+    s = cfg.ground_stop.selected
+    assert s.start_utc is None and s.end_utc is None and s.rationale == "TODO"

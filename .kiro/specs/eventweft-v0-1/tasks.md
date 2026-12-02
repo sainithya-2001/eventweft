@@ -55,11 +55,11 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
 
 ## Phase 2 — Real data, evidence, and validation
 
-- [ ] 8. Evidence layer
-  - [ ] 8.1 Source, Claim, ClaimSource, ClaimAudit, and TimelineEvent models.
-  - [ ] 8.2 `evidence/service.py`: reject claims without sources; `set_classification` with audit and the confirmed-upgrade rule.
-  - [ ] 8.3 `data/seed/evidence.yaml`: ~10 curated claims, including every ground-stop candidate with original wording and precision; key timeline events.
-  - [ ] 8.4 Property tests: every accepted claim has a valid source; classification changes only through `set_classification`; timeline events come back in UTC order.
+- [x] 8. Evidence layer
+  - [x] 8.1 Source, Claim, ClaimSource, ClaimAudit, and TimelineEvent models.
+  - [x] 8.2 `evidence/service.py`: reject claims without sources; `set_classification` with audit and the confirmed-upgrade rule.
+  - [x] 8.3 `data/seed/evidence.yaml`: ~10 curated claims, including every ground-stop candidate with original wording and precision; key timeline events.
+  - [x] 8.4 Property tests: every accepted claim has a valid source; classification changes only through `set_classification`; timeline events come back in UTC order.
   - _Requirements: 1.3, 1.5, 1.6, 2.1–2.7, 13.1_
 
 - [ ] 9. BTS ingestion

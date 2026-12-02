@@ -26,8 +26,13 @@ def freeze_blockers(config: ReplayConfig) -> list[str]:
         if is_unset(c.source_id):
             out.append(f"ground_stop.candidates[{c.label}].source_id")
         for side, t in (("start", c.start), ("end", c.end)):
-            if t.precision != "exact_minute" and is_unset(t.note):
+            if t is not None and t.precision != "exact_minute" and is_unset(t.note):
                 out.append(f"ground_stop.candidates[{c.label}].{side}.note")
+    for r in config.sensitivity_variants.staggered_release:
+        if is_unset(r.source_id):
+            out.append(f"sensitivity_variants.staggered_release[{r.label}].source_id")
+        if r.precision != "exact_minute" and is_unset(r.note):
+            out.append(f"sensitivity_variants.staggered_release[{r.label}].note")
     if is_unset(gs.selected.start_utc):
         out.append("ground_stop.selected.start_utc")
     if is_unset(gs.selected.end_utc):
