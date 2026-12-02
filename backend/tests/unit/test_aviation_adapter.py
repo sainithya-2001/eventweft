@@ -42,6 +42,7 @@ from eventweft.engine import (
     FixedKind,
     FixedOutcome,
     RateResource,
+    Shock,
     UnitResource,
     simulate,
 )
@@ -388,3 +389,36 @@ def test_a_tail_shared_by_two_airlines_is_refused() -> None:
 def test_activities_are_engine_activities_only() -> None:
     out = build(load(), PARAMS)
     assert all(isinstance(a, Activity) for a in out.model.activities)
+
+# --- the T0 boundary ---------------------------------------------------------------------------
+
+def with_actual_departure(epoch: int) -> pd.DataFrame:
+    df = load()
+    row = df["Flight_Number_Reporting_Airline"] == "601"  # F12, scheduled 12:00Z, JFK
+    df.loc[row, "actual_dep_utc"] = pd.Timestamp(epoch, unit="s", tz="UTC")
+    return df
+
+
+def test_a_flight_departing_exactly_at_t0_is_simulated_and_queued_at_t0() -> None:
+    out = build(with_actual_departure(T0), PARAMS)
+    f12 = ID["F12"]
+    assert all(f.activity_id != f12 for f in out.model.fixed_outcomes)  # not FixedOutcome(departed)
+    assert next(n for n in out.flights if n.flight_id == f12).fate is Fate.SIMULATED
+
+    stop_end = T0 + 1800
+    result = simulate(out.model, [Shock("ground_stop:JFK", "JFK", T0, stop_end)], engine_version="test")
+    activity = next(a for a in result.activities if a.activity_id == f12)
+    assert not activity.fixed
+    events = [json.loads(e) for e in result.event_trace]
+    requests = [e for e in events if e[3] == "request" and e[4] == f12]
+    assert [(e[0], e[2]) for e in requests] == [(T0, [1673438400, 1673438400, f12])]  # queued at T0, true key kept
+    assert not [e for e in events if e[3] == "grant" and e[0] == T0 and e[4] == "JFK"]  # blocked at T0
+    # The stop covers [T0, T0 + 1800), so the grant is at its end. The 1800 s before T0 is backlog.
+    assert (activity.sim_start, activity.pre_t0_backlog, activity.outage_hold) == (stop_end, 1800, 1800)
+
+
+def test_a_flight_departing_one_second_before_t0_is_fixed() -> None:
+    out = build(with_actual_departure(T0 - 1), PARAMS)
+    fixed = {f.activity_id: f for f in out.model.fixed_outcomes}
+    assert fixed[ID["F12"]] == FixedOutcome(ID["F12"], FixedKind.DEPARTED, T0 - 1)
+    assert next(n for n in out.flights if n.flight_id == ID["F12"]).fate is Fate.DEPARTED

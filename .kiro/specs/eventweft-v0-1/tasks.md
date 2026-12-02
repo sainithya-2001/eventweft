@@ -45,10 +45,10 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - [x] 6.3 Emit Entity and Dependency rows; property test that every dependency references existing entities.
   - _Requirements: 4.1–4.6, 6.2–6.4, 6.13, 6.14, 13.7_
 
-- [ ] 7. Runs and reproducibility on the fixture
-  - [ ] 7.1 Immutable Scenario, RunRecord (initial conditions + parameters), and ModelParameter storage, with `parent_id` on scenarios.
-  - [ ] 7.2 Run the ground-stop and no-ground-stop scenarios on the fixture and compute M.
-  - [ ] 7.3 Property tests: a child scenario leaves parent records byte-identical; re-running from a stored run record reproduces identical results; every run record holds the engine version and full parameter set.
+- [x] 7. Runs and reproducibility on the fixture
+  - [x] 7.1 Immutable Scenario, RunRecord (initial conditions + parameters), and ModelParameter storage, with `parent_id` on scenarios.
+  - [x] 7.2 Run the ground-stop and no-ground-stop scenarios on the fixture and compute M.
+  - [x] 7.3 Property tests: a child scenario leaves parent records byte-identical; re-running from a stored run record reproduces identical results; every run record holds the engine version and full parameter set.
   - _Requirements: 6.1, 7.5–7.8, 13.1_
 
 - [ ] **Checkpoint A** — Tasks 1–7 pass with `HYPOTHESIS_PROFILE=full`, and the test header in the log shows `full`. `scripts/check_test_selection.py` passes for the engine hook. Record in the Kiro notes what the synthetic tests caught.
@@ -91,6 +91,7 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
 - [ ] 13. API
   - [ ] 13.1 Endpoints in design §9 with labelled numeric fields.
   - [ ] 13.2 Integration test on the hand-built fixture.
+  - [ ] 13.3 PostgreSQL triggers that reject UPDATE and DELETE on Scenario, RunRecord, ModelParameter and ValidationRecord, with a test that raw SQL edits fail.
   - _Requirements: 10.1, 12.1–12.3_
 
 - [ ] 14. Frontend
