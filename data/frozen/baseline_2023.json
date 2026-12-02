@@ -1,0 +1,226 @@
+{
+  "config_hash": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
+  "config_path": "data/config/aviation_2023_replay.yaml",
+  "dataset_sha256s": {
+    "normalized/2023-01-03.parquet": "fbc7991c20d7e8173fcaa70d39a2596afa32912a1fb1c495fc60b21a76ffa88c",
+    "normalized/2023-01-04.parquet": "1ab92ccf6c22d164ce27c0ab3188bfbc67725ab34ba0205ab56be04be1344d14",
+    "normalized/2023-01-05.excluded.parquet": "b92d416f21bfcfc1ca32082d71139094b84ce048b9462b4948f7e94270cbf8f1",
+    "normalized/2023-01-05.parquet": "d6714ce0fa40ba2907ea9a0c3adece555ed3ea2dd3a9e4c54b99c3630f32c48f",
+    "normalized/2023-01-06.parquet": "4c9c80def53c3ad464cdf0f45af7958d17a4eda2ee52b86ffd7535183602ec4a",
+    "normalized/2023-01-09.parquet": "98dbb9a3af58b48b3edd8c21420da3763b5a7cada950aa66586037c6d82d68cd",
+    "normalized/2023-01-11.parquet": "37bed7579f42133362827eaadb0ee5dff961aa59c235c38f2f19a7d571f58d8f",
+    "normalized/2023-01-18.parquet": "3a9ca56b5260eb079c1ad56eb67bd7b99fee17b38f0cf0252eda7aa0f0e7defb",
+    "normalized/2023-01-25.parquet": "94804bc1e4223653b9d452883c4844b65eb94386c029d8702e6451a5da3776dc",
+    "normalized/2023-02-01.parquet": "d312ee1c9b1b4dae9f456da1e45d2dc4a2530a5584d0f470c9132943c9376cdd",
+    "normalized/2023-02-08.parquet": "f71619838599e4ff74741860f3a952fd593bd4f994f3efedce9c75c14b7576a6",
+    "normalized/2023-02-15.parquet": "d16e7b480bc7094f2b433a5d4b142a25c2c59fbeab8337130ef7897636709750",
+    "normalized/data_quality.json": "c89927c77acd49fe8f65dc3cfb98c4583e329c6139f8838c8e21e5241e3c2944",
+    "normalized/manifest.json": "00e2399dbe5ae7154ac18067b039b21cad959211fe4e3a1b9848cf3a731e918f",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+  },
+  "engine_version": "0.1.1",
+  "frozen_at": "2026-12-02T05:34:25Z",
+  "git_commit": "fdc37cad69e4bc0a81a8cdadaf6e6d02567128d3",
+  "git_dirty": true,
+  "runs": [
+    {
+      "description": "selected ground stop and selected departure rates",
+      "ground_stop": {
+        "windows": [
+          {
+            "airport_codes": null,
+            "airports": 326,
+            "end_utc": "2023-01-11T14:07:00Z",
+            "start_utc": "2023-01-11T12:15:00Z"
+          }
+        ]
+      },
+      "kind": "baseline",
+      "no_outage": {
+        "initial_conditions_path": "initial_conditions/c025f37a91eb29b0ebd14b3ea278453d9e8babeb12c44b98bad09529df05e587.json",
+        "result_sha256": "aff07083bce6c9189a228a3a3fc968e1113d0efd4a2f8514483037de30a4c413",
+        "results_path": "runs/691e939514674de28b00e8642674352c/result.json",
+        "run_id": "691e939514674de28b00e8642674352c",
+        "scenario_id": "10277576d3cb425187b173223e6271fe"
+      },
+      "outage": {
+        "initial_conditions_path": "initial_conditions/c025f37a91eb29b0ebd14b3ea278453d9e8babeb12c44b98bad09529df05e587.json",
+        "result_sha256": "61bcb1ea8c5a59745131971fba8fab230d1e879511eaece7a32eb47246b689ae",
+        "results_path": "runs/95721ac845614f69ad200afcaffca127/result.json",
+        "run_id": "95721ac845614f69ad200afcaffca127",
+        "scenario_id": "b9cae438f5724f82a461ec02acabecce"
+      },
+      "rate_table": "p95",
+      "variant": "baseline"
+    },
+    {
+      "description": "departure rates at p90",
+      "ground_stop": {
+        "windows": [
+          {
+            "airport_codes": null,
+            "airports": 326,
+            "end_utc": "2023-01-11T14:07:00Z",
+            "start_utc": "2023-01-11T12:15:00Z"
+          }
+        ]
+      },
+      "kind": "departure_rate",
+      "no_outage": {
+        "initial_conditions_path": "initial_conditions/c025f37a91eb29b0ebd14b3ea278453d9e8babeb12c44b98bad09529df05e587.json",
+        "result_sha256": "9286538dd0d6cc00a4ebe0c8d7ecb68524a39be1fe4984d20f5a43bb7bc82422",
+        "results_path": "runs/c1a34559e7f54b0a9011f5fe98d0e5fc/result.json",
+        "run_id": "c1a34559e7f54b0a9011f5fe98d0e5fc",
+        "scenario_id": "e73fe456894f46d7a5165461f1803334"
+      },
+      "outage": {
+        "initial_conditions_path": "initial_conditions/c025f37a91eb29b0ebd14b3ea278453d9e8babeb12c44b98bad09529df05e587.json",
+        "result_sha256": "7dbc4e9b2deb54c2129a9c9d41eca46ed345d1a57f6663d1c568e74c24fae7a6",
+        "results_path": "runs/6e61f2cb053d47cfb25af456d3352337/result.json",
+        "run_id": "6e61f2cb053d47cfb25af456d3352337",
+        "scenario_id": "e1a9e651fa334522baa5a41af07ca970"
+      },
+      "rate_table": "p90",
+      "variant": "rate_p90"
+    },
+    {
+      "description": "departure rates at p99",
+      "ground_stop": {
+        "windows": [
+          {
+            "airport_codes": null,
+            "airports": 326,
+            "end_utc": "2023-01-11T14:07:00Z",
+            "start_utc": "2023-01-11T12:15:00Z"
+          }
+        ]
+      },
+      "kind": "departure_rate",
+      "no_outage": {
+        "initial_conditions_path": "initial_conditions/c025f37a91eb29b0ebd14b3ea278453d9e8babeb12c44b98bad09529df05e587.json",
+        "result_sha256": "b1d92a8451e4c4c49ba82ad17fc5bd7e21bd4250fd8557c08a4fc50185064cff",
+        "results_path": "runs/e847d33bea634146816d720f1c222bb1/result.json",
+        "run_id": "e847d33bea634146816d720f1c222bb1",
+        "scenario_id": "bda57184da94453087a87fa5a3971432"
+      },
+      "outage": {
+        "initial_conditions_path": "initial_conditions/c025f37a91eb29b0ebd14b3ea278453d9e8babeb12c44b98bad09529df05e587.json",
+        "result_sha256": "0ddea7c4f2e4f7cf353bac984f99a4a57ca82b086402443ded190d1074ccecf3",
+        "results_path": "runs/8e85f84570954930ae20295c2fecf977/result.json",
+        "run_id": "8e85f84570954930ae20295c2fecf977",
+        "scenario_id": "604df58bec3343daa509e00f55cf50bd"
+      },
+      "rate_table": "p99",
+      "variant": "rate_p99"
+    },
+    {
+      "description": "departure rates at peak",
+      "ground_stop": {
+        "windows": [
+          {
+            "airport_codes": null,
+            "airports": 326,
+            "end_utc": "2023-01-11T14:07:00Z",
+            "start_utc": "2023-01-11T12:15:00Z"
+          }
+        ]
+      },
+      "kind": "departure_rate",
+      "no_outage": {
+        "initial_conditions_path": "initial_conditions/c025f37a91eb29b0ebd14b3ea278453d9e8babeb12c44b98bad09529df05e587.json",
+        "result_sha256": "210042c647fe09c95b7af4d24f24bfbf9921d4a6e8279555c03c551015909e8a",
+        "results_path": "runs/27ab9f25c5294b2097196cca9c8b6db6/result.json",
+        "run_id": "27ab9f25c5294b2097196cca9c8b6db6",
+        "scenario_id": "a826d824582148fd9b74ec86596e367b"
+      },
+      "outage": {
+        "initial_conditions_path": "initial_conditions/c025f37a91eb29b0ebd14b3ea278453d9e8babeb12c44b98bad09529df05e587.json",
+        "result_sha256": "de7213cbe61430d22c9e4fb49289eaf0c5fde10f2c674c8d27194b52369e0a95",
+        "results_path": "runs/485fa81f67cb446396f7468dd0180b39/result.json",
+        "run_id": "485fa81f67cb446396f7468dd0180b39",
+        "scenario_id": "78570d9f6c5d4f1db985b4ff83d2e7ab"
+      },
+      "rate_table": "peak",
+      "variant": "rate_peak"
+    },
+    {
+      "description": "ground stop of candidate S2 FAA statements: 2023-01-11T12:15:00Z to 2023-01-11T13:50:00Z",
+      "ground_stop": {
+        "windows": [
+          {
+            "airport_codes": null,
+            "airports": 326,
+            "end_utc": "2023-01-11T13:50:00Z",
+            "start_utc": "2023-01-11T12:15:00Z"
+          }
+        ]
+      },
+      "kind": "ground_stop_candidate",
+      "no_outage": {
+        "initial_conditions_path": "initial_conditions/c025f37a91eb29b0ebd14b3ea278453d9e8babeb12c44b98bad09529df05e587.json",
+        "result_sha256": "aff07083bce6c9189a228a3a3fc968e1113d0efd4a2f8514483037de30a4c413",
+        "results_path": "runs/691e939514674de28b00e8642674352c/result.json",
+        "run_id": "691e939514674de28b00e8642674352c",
+        "scenario_id": "10277576d3cb425187b173223e6271fe"
+      },
+      "outage": {
+        "initial_conditions_path": "initial_conditions/c025f37a91eb29b0ebd14b3ea278453d9e8babeb12c44b98bad09529df05e587.json",
+        "result_sha256": "6ba8a39cc32f4cfdc6b4df222153583bcdc81650af8aaa7a923f281849bf3f00",
+        "results_path": "runs/373d6462443440ad84cb86be151f84ef/result.json",
+        "run_id": "373d6462443440ad84cb86be151f84ef",
+        "scenario_id": "7af8695a4ecc4eccbd46a571f53f7602"
+      },
+      "rate_table": "p95",
+      "variant": "ground_stop_S2"
+    },
+    {
+      "description": "S2 EWR and ATL released at 8:15 a.m. EST: EWR, ATL released at 2023-01-11T13:15:00Z, every other airport at 2023-01-11T14:07:00Z",
+      "ground_stop": {
+        "windows": [
+          {
+            "airport_codes": [
+              "ATL",
+              "EWR"
+            ],
+            "airports": 2,
+            "end_utc": "2023-01-11T13:15:00Z",
+            "start_utc": "2023-01-11T12:15:00Z"
+          },
+          {
+            "airport_codes": null,
+            "airports": 324,
+            "end_utc": "2023-01-11T14:07:00Z",
+            "start_utc": "2023-01-11T12:15:00Z"
+          }
+        ]
+      },
+      "kind": "staggered_release",
+      "no_outage": {
+        "initial_conditions_path": "initial_conditions/c025f37a91eb29b0ebd14b3ea278453d9e8babeb12c44b98bad09529df05e587.json",
+        "result_sha256": "aff07083bce6c9189a228a3a3fc968e1113d0efd4a2f8514483037de30a4c413",
+        "results_path": "runs/691e939514674de28b00e8642674352c/result.json",
+        "run_id": "691e939514674de28b00e8642674352c",
+        "scenario_id": "10277576d3cb425187b173223e6271fe"
+      },
+      "outage": {
+        "initial_conditions_path": "initial_conditions/c025f37a91eb29b0ebd14b3ea278453d9e8babeb12c44b98bad09529df05e587.json",
+        "result_sha256": "dd9a78635fe3d8de138b8d6e80ece2ff15be24ef758e8deb5d2fa4d88d689386",
+        "results_path": "runs/ec4d9cd9cf1543b196f87d358ae483f5/result.json",
+        "run_id": "ec4d9cd9cf1543b196f87d358ae483f5",
+        "scenario_id": "b4b6480a008440e1b8f912ed31b566b3"
+      },
+      "rate_table": "p95",
+      "variant": "staggered_ewr_atl"
+    }
+  ],
+  "seed": null,
+  "selected_ground_stop": {
+    "end_utc": "2023-01-11T14:07:00Z",
+    "start_utc": "2023-01-11T12:15:00Z"
+  },
+  "store": {
+    "artifacts": "runs/store",
+    "database": "runs/runs.sqlite"
+  }
+}

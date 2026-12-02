@@ -7,8 +7,8 @@ here as they are found.
 
 - **Airport time zone override (PBI).** BTS reports flights at Palm Beach International (PBI), but the `airportsdata`
   package does not list that code. Ingestion applies a documented override, **PBI → `America/New_York`** (source:
-  FAA/IATA airport location, West Palm Beach, Florida), used only for a code with no `airportsdata` entry. Over the nine
-  days this affects 1,436 rows (719 flights leaving PBI and 717 arriving). The data-quality report counts them under
+  FAA/IATA airport location, West Palm Beach, Florida), used only for a code with no `airportsdata` entry. Over the eleven
+  days this affects 1,746 rows (874 flights leaving PBI and 872 arriving). The data-quality report counts them under
   "zone override applied". They are not exclusions. The zone is Eastern Standard Time on the days used, and the
   override table is in `backend/eventweft/ingest/timezones.py`. See `docs/data.md`.
 - **One row excluded.** One row (2023-01-05, a cancelled OO flight 3402, SFO to PSP, tail N408SY) has no scheduled elapsed
@@ -19,7 +19,16 @@ here as they are found.
   that aircraft was actually unavailable. 2023-01-05 is a calibration day.
 - **Excluded rows break a chain with a reason, not a time.** A flight after an excluded row is assumed available at its
   scheduled departure (the assumption used for every unknown position). An excluded row that has a tail but no scheduled
-  departure cannot be placed, so every flight on that tail that day is position unknown. None occurs in the nine days.
+  departure cannot be placed, so every flight on that tail that day is position unknown. None occurs in the eleven days.
+
+## Validation window
+
+- **Excess delay before 12:00Z is outside the modelled window.** The summary window is 2023-01-11T12:00Z to
+  2023-01-12T04:00Z. The ground stop is modelled from 12:15Z, so the overnight NOTAM failure and any delay it caused
+  before 12:00Z are not simulated. Observed excess delay in that period is reported as residual and is not part of the
+  comparison between M and D.
+- **Few control days.** At most four control days remain after the two exclusions, so the thresholds taken from their
+  spread rest on four observations per hour and are rough.
 
 ## Calibration
 

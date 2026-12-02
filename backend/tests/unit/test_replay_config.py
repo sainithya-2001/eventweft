@@ -21,7 +21,7 @@ from eventweft.config import (
     load_raw,
     override_is_valid,
 )
-from eventweft.runs.freeze import FreezeRefused, freeze_blockers, require_freezable
+from eventweft.runs.freeze import freeze_blockers, require_freezable
 
 pytestmark = pytest.mark.config
 
@@ -61,11 +61,20 @@ def write(path: Path, data: dict[str, Any]) -> Path:
 
 # --- 2.1 schema ------------------------------------------------------------
 
-def test_template_loads_with_todos() -> None:
+def test_committed_config_has_the_decided_values() -> None:
     cfg = load_config(CONFIG_PATH)
-    assert cfg.validation.summary_window_utc == "TODO"
-    assert cfg.ground_stop.selected.start_utc is None
+    w = cfg.validation.summary_window_utc
+    assert not isinstance(w, str)
+    assert w.start_utc.isoformat() == "2023-01-11T12:00:00+00:00" and w.end_utc.isoformat() == "2023-01-12T04:00:00+00:00"
     assert cfg.ground_stop.selected.classification == "assumed"
+    v = cfg.validation
+    assert (v.recovery_threshold_raw_min_per_hour, v.recovery_threshold_norm_min_per_departure) == (4000, 4.0)
+    assert (v.min_abs_D_raw_for_percentage_error, v.min_abs_D_norm_for_percentage_error) == (8000, 8.0)
+    decisions = {d.day.isoformat(): d.decision for d in cfg.days.control_day_decisions}
+    assert decisions == {
+        "2023-01-04": "excluded", "2023-01-18": "retained", "2023-01-25": "flagged",
+        "2023-02-01": "excluded", "2023-02-08": "retained", "2023-02-15": "retained",
+    }  # fmt: skip
 
 
 def test_candidates_keep_wording_precision_and_note() -> None:
@@ -288,27 +297,9 @@ def test_incomplete_override_is_not_valid(tmp_path: Path, text: str) -> None:
 
 # --- 2.3 freeze preconditions ---------------------------------------------
 
-def test_template_cannot_be_frozen() -> None:
-    blockers = freeze_blockers(load_config(CONFIG_PATH))
-    for expected in (
-        "ground_stop.selected.start_utc",
-        "ground_stop.selected.end_utc",
-        "ground_stop.selected.rationale",
-        "validation.summary_window_utc",
-        "validation.recovery_threshold_raw_min_per_hour",
-        "validation.recovery_threshold_norm_min_per_departure",
-        "validation.min_abs_D_raw_for_percentage_error",
-        "validation.min_abs_D_norm_for_percentage_error",
-        "days.control_day_decisions[2023-01-04].decision",
-        "days.control_day_decisions[2023-01-04].reason",
-    ):
-        assert expected in blockers
-    # The candidates and the staggered-release variant already have sources and notes.
-    assert not [b for b in blockers if "candidates[" in b or "staggered_release" in b]
-    with pytest.raises(FreezeRefused) as exc:
-        require_freezable(CONFIG_PATH)
-    assert exc.value.blockers == blockers
-
+def test_committed_config_has_no_freeze_blockers() -> None:
+    assert freeze_blockers(load_config(CONFIG_PATH)) == []
+    assert require_freezable(CONFIG_PATH).incident_id
 
 def test_filled_config_is_freezable(tmp_path: Path) -> None:
     assert freeze_blockers(ReplayConfig.model_validate(filled())) == []
@@ -408,10 +399,17 @@ def test_an_unsourced_staggered_release_blocks_freezing() -> None:
     ]
 
 
-def test_the_baseline_timestamps_are_still_unselected() -> None:
+def test_the_baseline_is_the_s1_candidate() -> None:
     cfg = load_config(CONFIG_PATH)
     s = cfg.ground_stop.selected
-    assert s.start_utc is None and s.end_utc is None and s.rationale == "TODO"
+    s1 = cfg.ground_stop.candidates[0]
+    assert s1.label == "S1 Nolen testimony" and s1.start is not None and s1.end is not None
+    assert s.start_utc == s1.start.model_reading_utc and s.end_utc == s1.end.model_reading_utc
+    assert s.start_utc.isoformat() == "2023-01-11T12:15:00+00:00" and s.end_utc.isoformat() == "2023-01-11T14:07:00+00:00"  # type: ignore[union-attr]
+    assert s.classification == "assumed"
+    assert s.rationale == "Only source giving both order and lift times; S2 gives statement publication times, which are upper bounds."
+    assert len(cfg.ground_stop.candidates) == 2  # S2 stays as a sensitivity variant
+    assert cfg.sensitivity_variants.ground_stop_candidates == "all"
 
 # --- the calibrated block (task 10) -------------------------------------------------------------------------------------------
 

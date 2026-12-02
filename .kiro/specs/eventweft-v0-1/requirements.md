@@ -134,7 +134,7 @@ The incident is the **January 11, 2023 FAA NOTAM outage and nationwide ground st
 **User story:** As an incident researcher, I want to compare the model's attributed impact with the observed attributed impact, so that I know what the model gets right and what it misses.
 
 #### Acceptance criteria
-1. THE SYSTEM SHALL use the configured matched control Wednesdays (default: January 4, January 18, January 25, and February 1, 2023).
+1. THE SYSTEM SHALL use the configured matched control Wednesdays (default candidates: January 4, January 18, January 25, February 1, February 8, and February 15, 2023).
 2. THE SYSTEM SHALL compute, per airport-hour and in aggregate: M, D, E, R, and percentage error where |D| exceeds the configured minimum.
 3. THE SYSTEM SHALL compute D against the control mean, and SHALL also report the minimum and maximum of the control days as a variability band.
 4. THE SYSTEM SHALL use departure delay minutes with negative values clipped to zero, for both observed and modelled data, assigned to airport-hours by scheduled departure time, and computed over the same set of flights on the observed and modelled sides (design §8.1).

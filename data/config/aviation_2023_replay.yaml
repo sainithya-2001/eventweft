@@ -20,20 +20,22 @@ ground_stop:
       start: {wording: 'FAA STATEMENT 7:15 a.m. EST: "The FAA has ordered airlines to pause all domestic departures"', precision: approximate, model_reading_utc: "2023-01-11T12:15:00Z", note: "upper bound: the order was in place by the time of this statement and may have been given earlier"}
       end:   {wording: 'FAA STATEMENT 8:50 a.m. EST: "The ground stop has been lifted."', precision: approximate, model_reading_utc: "2023-01-11T13:50:00Z", note: "upper bound: the ground stop was lifted by the time of this statement; the statement does not say when"}
   selected:
-    start_utc: null                       # TODO: choose one candidate
-    end_utc: null
+    start_utc: "2023-01-11T12:15:00Z"     # S1 candidate
+    end_utc: "2023-01-11T14:07:00Z"
     classification: assumed
-    rationale: TODO                        # why this candidate was chosen
+    rationale: "Only source giving both order and lift times; S2 gives statement publication times, which are upper bounds."
   scope: all_airports_departures          # ground stop applies to departures at every airport in the dataset
 
 days:
   incident: "2023-01-11"
-  controls: ["2023-01-04", "2023-01-18", "2023-01-25", "2023-02-01"]
+  controls: ["2023-01-04", "2023-01-18", "2023-01-25", "2023-02-01", "2023-02-08", "2023-02-15"]
   control_day_decisions:                  # one entry per candidate; decision: retained | flagged | excluded
-    - {day: "2023-01-04", decision: TODO, reason: TODO, source_id: null}
-    - {day: "2023-01-18", decision: TODO, reason: TODO, source_id: null}
-    - {day: "2023-01-25", decision: TODO, reason: TODO, source_id: null}
-    - {day: "2023-02-01", decision: TODO, reason: TODO, source_id: null}
+    - {day: "2023-01-04", decision: excluded, reason: "Bay Area storm (70+ SFO cancellations by noon) during post-holiday recovery; BTS mean departure delay 28.6 min vs 9.0 and 14.6 on Jan 18/25", source_id: aviationpros-sfo-storm-2023-01-05}
+    - {day: "2023-01-18", decision: retained, reason: "No major disruption found; BTS cancellations 2.5%, mean departure delay 9.0 min", source_id: null}
+    - {day: "2023-01-25", decision: flagged, reason: "Cross-country snow system (St. Louis to Boston) per AFP caption; BTS cancellations 2.9%, mean departure delay 14.6 min", source_id: afp-inquirer-snow-2023-01-25}
+    - {day: "2023-02-01", decision: excluded, reason: "Ice storm from Texas to West Virginia: Reuters reports over 1,800 US flights canceled that day (BTS: 12.3% of scheduled flights canceled)", source_id: reuters-ice-storm-2023-02-01}
+    - {day: "2023-02-08", decision: retained, reason: "No major disruption found; BTS cancellations 0.1%, mean departure delay 6.6 min", source_id: null}
+    - {day: "2023-02-15", decision: retained, reason: "No major disruption found; BTS cancellations 1.7%, mean departure delay 12.9 min", source_id: null}
   calibration: ["2023-01-03", "2023-01-05", "2023-01-06", "2023-01-09"]
   # Calibration must exclude 2023-01-10..12, all control days, and late December 2022.
 
@@ -1475,11 +1477,13 @@ validation:
   hour_basis: utc
   control_alignment: local_clock_hour
   reporting_airports: top_30_by_incident_day_scheduled_departures
-  summary_window_utc: TODO                # contiguous UTC hours; set before freezing
-  recovery_threshold_raw_min_per_hour: TODO   # set before freezing
-  recovery_threshold_norm_min_per_departure: TODO
-  min_abs_D_raw_for_percentage_error: TODO
-  min_abs_D_norm_for_percentage_error: TODO
+  summary_window_utc: {start_utc: "2023-01-11T12:00:00Z", end_utc: "2023-01-12T04:00:00Z"}   # contiguous UTC hours; set before freezing
+  # Rationale for the four values below: median hourly SD across accepted controls over the summary window; min |D| = 2x that.
+  # Accepted controls: 2023-01-18, 2023-01-25, 2023-02-08, 2023-02-15. Median SD was 4,060 min/hour raw and 4.01 min per departure.
+  recovery_threshold_raw_min_per_hour: 4000
+  recovery_threshold_norm_min_per_departure: 4.0
+  min_abs_D_raw_for_percentage_error: 8000
+  min_abs_D_norm_for_percentage_error: 8.0
   delay_cause_diagnostic:                 # observed arrival-side BTS diagnostic; no numerical comparison with modelled components
     alignment: destination_airport_actual_arrival_hour
     fields: [CarrierDelay, WeatherDelay, NASDelay, SecurityDelay, LateAircraftDelay]

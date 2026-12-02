@@ -492,6 +492,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Calibrate the departure-rate proxy and turnaround from the calibration days.")
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
     parser.add_argument("--normalized", type=Path, default=NORMALIZED_DIR)
+    parser.add_argument("--frozen-record", type=Path, default=FROZEN_RECORD_PATH, help="the frozen record that blocks --write")
     parser.add_argument("--write", action="store_true", help="write the calibrated block into the config (default: print a summary only)")
     parser.add_argument("--json", action="store_true", help="print the summary as JSON")
     parser.add_argument("--check-day", default="2023-01-09", help="calibration day for the in-sample check ('' to skip)")
@@ -507,7 +508,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             summary["in_sample_check"] = in_sample_check(config, result, args.normalized, args.check_day, args.check_rates)
         print(json.dumps(summary, indent=2, sort_keys=True, default=str) if args.json else _format_summary(summary))
         if args.write:
-            write_calibrated_block(result, args.config)
+            write_calibrated_block(result, args.config, args.frozen_record)
             print(f"\nwrote the calibrated block to {args.config}")
     except CalibrationError as error:
         print(f"ERROR: {error}", file=sys.stderr)

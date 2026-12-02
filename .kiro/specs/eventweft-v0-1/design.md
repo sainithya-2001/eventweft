@@ -55,7 +55,7 @@ eventweft/
 └── docs/                       # data.md, methodology.md, limitations.md
 ```
 
-The normalized Parquet for the 9 required days is committed so judges can run the app without downloading BTS data. Raw downloads stay out of git, with download steps in `docs/data.md`.
+The normalized Parquet for the 11 required days is committed so judges can run the app without downloading BTS data. Raw downloads stay out of git, with download steps in `docs/data.md`.
 
 ## 3. Data model
 
@@ -304,6 +304,8 @@ Freezing (`runs/freeze.py`):
 4. Write `data/frozen/baseline_2023.json` with the config hash, dataset hashes, engine version, git commit, timestamp, seed, and run ids.
 5. Commit the config and the frozen record together, before opening the validation results.
 
+Implemented in `runs/baseline.py` (`python -m eventweft.runs.baseline`). Every run starts at T0 = the selected ground-stop start. One S_no_outage run is made per departure-rate table and one S_outage run per variant (baseline, `rate_p90`, `rate_p99`, `rate_peak`, `ground_stop_S2`, `staggered_ewr_atl`), so variants with the same rates share a no-outage run. Each run is re-run from its stored record and must match byte for byte before the record is written. The runs are stored in `data/frozen/runs/` (SQLite database and write-once result files) and the record lists each run id, result path and result SHA-256. A candidate that gives one boundary only, or starts at another time than T0, is refused.
+
 Test `test_frozen_config.py` fails if the current config hash differs from the frozen record, unless `data/frozen/OVERRIDE.md` exists with a reason and a date.
 Schema decisions made in task 2 (`backend/eventweft/config.py`, `runs/freeze.py`):
 - `validation.summary_window_utc` is `{start_utc, end_utc}`: both timezone-aware UTC, both on the hour, `end_utc` after `start_utc`. The window is the half-open range of whole hours `[start_utc, end_utc)`. `TODO` is accepted in the template and blocks freezing.
@@ -453,7 +455,7 @@ Label colours are fixed: observed, modelled, attributed, not attributed, and res
   1. It runs the model in a subprocess where `eventweft.domains` is made unimportable, then asserts that no module whose name starts with `eventweft.domains` was loaded.
   2. It parses every module under `engine/` and fails if any identifier, attribute, or string constant contains an aviation term (`flight`, `aircraft`, `tail`, `airport`, `departure`, `arrival`, `notam`, `bts`, `faa`, `iata`). The generic delay names `rotation_wait`, `outage_hold`, and `capacity_queue` are allowed.
   3. It checks the decomposition, determinism, and input-shuffle properties on this model, so the guarantees hold without the aviation adapter.
-- **Hand-built aviation fixture:** a 1-day, 3-airport schedule in BTS format, used before the real 9-day dataset.
+- **Hand-built aviation fixture:** a 1-day, 3-airport schedule in BTS format, used before the real 11-day dataset.
 - **Integration:** end-to-end on the hand-built fixture.
 - **Guards:** the engine-isolation test, the non-aviation test above, and the frozen-config test.
 

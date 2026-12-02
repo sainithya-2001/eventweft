@@ -16,8 +16,8 @@ committed (`data/normalized/`).
 
 ## The two files to download
 
-You need one file per month: **January 2023** and **February 2023**. January holds eight of the nine days, and
-February holds the ninth (2023-02-01, a control day).
+You need one file per month: **January 2023** and **February 2023**. January holds eight of the eleven days, and
+February holds three (2023-02-01, 2023-02-08 and 2023-02-15, all control days).
 
 The simplest route is BTS's pre-zipped monthly files. Each contains every column of the table for that month.
 
@@ -74,9 +74,9 @@ Each zip holds one CSV (`On_Time_Reporting_Carrier_On_Time_Performance_(1987_pre
 and a `readme.html`. The row counts are data rows, without the header. The CSV writes times as zero-padded `hhmm`
 text and numbers with two decimals (for example `0800`, `65.00`, `0.00`); ingestion keeps this text as it is.
 
-## The nine days
+## The eleven days
 
-Ingestion keeps only these nine `FlightDate` values and ignores the rest of each month. The days are fixed by
+Ingestion keeps only these eleven `FlightDate` values and ignores the rest of each month. The days are fixed by
 `data/config/aviation_2023_replay.yaml`; nothing else may be used to set parameters.
 
 | Date | Weekday | Role | File |
@@ -86,13 +86,16 @@ Ingestion keeps only these nine `FlightDate` values and ignores the rest of each
 | 2023-01-18 | Wednesday | Control day | January |
 | 2023-01-25 | Wednesday | Control day | January |
 | 2023-02-01 | Wednesday | Control day | **February** |
+| 2023-02-08 | Wednesday | Control day | **February** |
+| 2023-02-15 | Wednesday | Control day | **February** |
 | 2023-01-03 | Tuesday | Calibration day | January |
 | 2023-01-05 | Thursday | Calibration day | January |
 | 2023-01-06 | Friday | Calibration day | January |
 | 2023-01-09 | Monday | Calibration day | January |
 
 - The control days are matched Wednesdays. Whether each one is retained, flagged, or excluded is decided at the freeze
-  checkpoint.
+  checkpoint. Two decisions are made: 2023-01-04 is excluded (Bay Area storm, post-holiday recovery) and 2023-02-01 is
+  excluded (Texas ice storm). The other four stay open until the freeze.
 - Calibration days set the departure-rate and turnaround parameters only. January 10 to 12, all control days, and
   late December 2022 are never used for calibration, so December 2022 is not needed.
 - January 10 and 12 are in the January file but are not ingested.
@@ -115,7 +118,7 @@ next to each UTC value. `2400` means midnight at the end of the date. Scheduled 
 
 ## Normalizing: `python -m eventweft.ingest.bts`
 
-Run it from `backend/` once the two files are in `data/raw/`. It reads the nine days named in
+Run it from `backend/` once the two files are in `data/raw/`. It reads the eleven days named in
 `data/config/aviation_2023_replay.yaml` and writes to `data/normalized/` (committed):
 
 | File | Contents |
@@ -182,13 +185,13 @@ anything.
 
 ### What the first run found
 
-156,290 rows for the nine days: 156,289 kept as model input and 1 excluded.
+191,336 rows for the eleven days: 191,335 kept as model input and 1 excluded.
 
 | Reason | Rows |
 |---|---|
 | `missing_crs_elapsed_time` | 1 |
 
-- **Zone override applied:** PBI, 1,436 rows (719 as origin, 717 as destination), all kept.
+- **Zone override applied:** PBI, 1,746 rows (874 as origin, 872 as destination), all kept.
 - **Airports with no time zone:** none.
 - **Whole-day blockers:** none (no repeated flight id in a day, no tail used by two airlines).
 - **Excluded file:** only `2023-01-05.excluded.parquet`, holding the one row above.

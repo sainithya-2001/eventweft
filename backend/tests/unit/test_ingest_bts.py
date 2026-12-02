@@ -460,7 +460,7 @@ def test_the_command_line_reports_missing_inputs(tmp_path: Path, capsys: pytest.
 def test_the_ingested_days_come_from_the_replay_config() -> None:
     assert replay_days() == [
         "2023-01-03", "2023-01-04", "2023-01-05", "2023-01-06", "2023-01-09",
-        "2023-01-11", "2023-01-18", "2023-01-25", "2023-02-01",
+        "2023-01-11", "2023-01-18", "2023-01-25", "2023-02-01", "2023-02-08", "2023-02-15",
     ]  # fmt: skip
 
 

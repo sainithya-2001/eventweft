@@ -2,7 +2,7 @@
   "adapter_ready": true,
   "data_quality": {
     "path": "data_quality.json",
-    "sha256": "45212728ea5fcb934c9bbf1ba9cdede4cccc89f5d986d42f57549c367f3c3fcd"
+    "sha256": "c89927c77acd49fe8f65dc3cfb98c4583e329c6139f8838c8e21e5241e3c2944"
   },
   "days": [
     "2023-01-03",
@@ -13,7 +13,9 @@
     "2023-01-11",
     "2023-01-18",
     "2023-01-25",
-    "2023-02-01"
+    "2023-02-01",
+    "2023-02-08",
+    "2023-02-15"
   ],
   "files": [
     {
@@ -85,6 +87,20 @@
       "path": "2023-02-01.parquet",
       "rows": 17365,
       "sha256": "d312ee1c9b1b4dae9f456da1e45d2dc4a2530a5584d0f470c9132943c9376cdd"
+    },
+    {
+      "day": "2023-02-08",
+      "kind": "model_input",
+      "path": "2023-02-08.parquet",
+      "rows": 17350,
+      "sha256": "f71619838599e4ff74741860f3a952fd593bd4f994f3efedce9c75c14b7576a6"
+    },
+    {
+      "day": "2023-02-15",
+      "kind": "model_input",
+      "path": "2023-02-15.parquet",
+      "rows": 17696,
+      "sha256": "d16e7b480bc7094f2b433a5d4b142a25c2c59fbeab8337130ef7897636709750"
     }
   ],
   "ingest_version": 1,

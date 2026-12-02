@@ -505,7 +505,7 @@ def test_the_command_line_prints_a_summary_and_writes_only_with_write(tmp_path: 
     raw["days"]["calibration"] = [DAY1, DAY2]
     config.write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
     text = config.read_text(encoding="utf-8")
-    args = ["--config", str(config), "--normalized", str(tmp_path), "--check-day", ""]
+    args = ["--config", str(config), "--normalized", str(tmp_path), "--check-day", "", "--frozen-record", str(tmp_path / "none.json")]
     assert cal.main(args) == 0
     out = capsys.readouterr().out
     assert "Calibration days: 2023-01-03, 2023-01-05" in out and "coverage_gaps" in out and "schedule_vs_rate" in out

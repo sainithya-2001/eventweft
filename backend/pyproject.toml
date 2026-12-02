@@ -28,6 +28,7 @@ dev = [
   "pytest>=8.0",       # test runner
   "hypothesis>=6.100", # property-based tests
   "mypy>=1.10",        # strict typing on engine/ and validation/
+  "pandas-stubs",      # types for pandas, so validation/ is checked without Any
 ]
 
 [tool.setuptools.packages.find]
@@ -39,3 +40,4 @@ python_version = "3.12"
 [[tool.mypy.overrides]]
 module = ["eventweft.engine", "eventweft.engine.*", "eventweft.validation", "eventweft.validation.*"]
 strict = true
+

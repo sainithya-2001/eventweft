@@ -74,7 +74,7 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - `calibrate.py` using calibration days only: departure-rate throughput proxy (selected percentile plus the declared sensitivity percentiles, as an integer rate per hour with a documented interpolation and rounding rule) and turnaround per carrier with bounds. Write into the config's `calibrated` block, labelled `inferred`.
   - _Requirements: 7.2, 7.7, 7.9_
 
-- [ ] 11. **Freeze checkpoint**
+- [x] 11. **Freeze checkpoint**
   - Review the calibration days and every candidate control day (weather and disruption check); record a retained / flagged / excluded decision with a reason for each. Select the ground-stop timestamps with rationale. Set the recovery threshold and minimum |D|. Freeze, run the baseline and sensitivity variants, and commit config and frozen record together **before opening any validation output**.
   - _Requirements: 1.3, 1.7, 7.3, 7.4, 7.10, 8.7_
 

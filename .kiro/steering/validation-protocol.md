@@ -10,7 +10,7 @@ fileMatchPattern: ["data/config/**", "data/frozen/**", "backend/eventweft/valida
   - D = A_jan11 − mean(A_control), with the control min/max shown as a band
   - E = M − D (signed model error)
   - R = D − M (observed excess not reproduced). Never call R "unexplained" by default: it may reflect model limits, missing data, other operational factors, or the control baseline.
-- Control days: matched Wednesdays (default Jan 4, Jan 18, Jan 25, Feb 1, 2023), aligned by local clock hour at each airport.
+- Control days: matched Wednesdays (default candidates Jan 4, Jan 18, Jan 25, Feb 1, Feb 8, Feb 15, 2023), aligned by local clock hour at each airport.
 - Calibration uses only the configured calibration days. Never use Jan 10 to 12, 2023, control days, or any Jan 11 outcome to set parameters.
 - The replay config is frozen before validation results are inspected. Do not edit `data/config/aviation_2023_replay.yaml` after freezing. If a change is genuinely needed, stop and ask the user; the change requires `data/frozen/OVERRIDE.md` with the reason and date, and the result must be reported as post-freeze.
 - Report results as airport-hour and network aggregates, never as flight-by-flight causal claims.

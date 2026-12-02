@@ -35,6 +35,27 @@ sources:
     published_on: 2023-01-12
     retrieved_on: 2026-12-01
 
+  - id: aviationpros-sfo-storm-2023-01-05
+    title: "Dozens of flights canceled at SFO as storm pummels Bay Area (title taken from the URL slug)"
+    publisher: "AviationPros, reprinting the San Francisco Chronicle (Ricardo Cano)"
+    url: https://www.aviationpros.com/airlines/news/21291577/dozens-of-flights-canceled-at-sfo-as-storm-pummels-bay-area
+    source_type: secondary
+    published_on: 2023-01-05
+    retrieved_on: 2026-12-01
+  - id: reuters-ice-storm-2023-02-01
+    title: "Airlines cancel over 1,400 US flights as ice storm hits multiple states (title taken from the URL slug)"
+    publisher: "Reuters, via Investing.com"
+    url: https://m.investing.com/news/stock-market-news/airlines-cancel-over-1400-us-flights-as-ice-storm-hits-multiple-states-2993087
+    source_type: secondary
+    published_on: 2023-02-01
+    retrieved_on: 2026-12-01
+  - id: afp-inquirer-snow-2023-01-25
+    title: "AFP photo caption, Chicago, 2023-01-25 (page title not retrieved)"
+    publisher: "AFP, via Philippine Daily Inquirer"
+    url: https://newsinfo.inquirer.net/?p=1723361
+    source_type: secondary
+    published_on: 2023-01-25
+    retrieved_on: 2026-12-01
 claims:
   - id: C01
     text: "FAA Acting Administrator Billy Nolen told the Senate Commerce Committee on 2023-02-15 that he ordered the ground stop at approximately 7:15 a.m. EST on 2023-01-11."
@@ -142,7 +163,40 @@ claims:
         locator: 'paragraph beginning "This NOTAM technology", before the "The outage raises concerns" subheading'
         excerpt: "The FAA ordered a ground stop a little after 7 ET and ended it around 9."
 
-# Key events. A time marked "statement" is the time of a statement, not necessarily of the event.
+  # Control-day evidence (not about the incident itself): why 2023-01-04 and 2023-02-01 are excluded as controls.
+  - id: C10
+    text: "On 2023-01-04 a storm hit the San Francisco Bay Area. The San Francisco Chronicle reported more than 70 flights canceled at SFO as of noon, 74 in the report, 49 of them SkyWest, and 7% of SFO arrivals and departures canceled that day."
+    classification: reported
+    confidence: medium
+    valid_time: "2023-01-04"
+    entity_ids: ["incident:faa-notam-2023-01-11", "airport:SFO"]
+    uncertainty_note: "Station-level report for one airport. The control-day exclusion rests on this plus the BTS delay level, not on this source alone."
+    sources:
+      - source_id: aviationpros-sfo-storm-2023-01-05
+        locator: "article text, paragraphs on SFO cancellations as of noon Wednesday"
+        excerpt: "More than 70 flights were canceled as of noon Wednesday at the Bay Area's largest airport"
+  - id: C11
+    text: "On 2023-02-01 an ice storm hit states from Texas to West Virginia. Reuters reported that airlines canceled over 1,800 flights in the United States that Wednesday."
+    classification: reported
+    confidence: medium
+    valid_time: "2023-02-01"
+    entity_ids: ["incident:faa-notam-2023-01-11"]
+    uncertainty_note: "The quote was supplied by the project owner. The page returned HTTP 403 to the agent, so it was not checked against the page. The URL slug says 1,400 flights and the quote says 1,800, so the article was probably updated during the day."
+    sources:
+      - source_id: reuters-ice-storm-2023-02-01
+        locator: "article text (quote supplied by the project owner)"
+        excerpt: "Airlines canceled over 1,800 flights in the United States on Wednesday, after an ice storm hit states from Texas to West Virginia."
+  - id: C12
+    text: "On 2023-01-25 a weather system moved across the United States bringing snow and travel disruption from St. Louis to Boston, according to an AFP photo caption taken in Chicago."
+    classification: reported
+    confidence: medium
+    valid_time: "2023-01-25"
+    entity_ids: ["incident:faa-notam-2023-01-11"]
+    uncertainty_note: "A photo caption, not a flight count. It supports flagging 2023-01-25 as a control day, not excluding it. The quote was supplied by the project owner and the page returned HTTP 403 to the agent."
+    sources:
+      - source_id: afp-inquirer-snow-2023-01-25
+        locator: "photo caption, Chicago, 2023-01-25 (quote supplied by the project owner)"
+        excerpt: "a weather system moved across the nation dropping snow and wreaking havoc on travel from St. Louis to Boston"# Key events. A time marked "statement" is the time of a statement, not necessarily of the event.
 # C08 and C09 give hour-level wording only, so they are not on the timeline.
 timeline:
   - id: tl-01

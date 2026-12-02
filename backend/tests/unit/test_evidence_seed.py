@@ -19,6 +19,9 @@ from eventweft.evidence.models import MAX_EXCERPT_CHARS, Base, Claim, ClaimAudit
 from eventweft.evidence.seed import SEED_PATH, Seed, load_seed, read_seed
 
 pytestmark = pytest.mark.evidence
+SFO = "aviationpros-sfo-storm-2023-01-05"
+REUTERS = "reuters-ice-storm-2023-02-01"
+AFP = "afp-inquirer-snow-2023-01-25"
 
 S1, S2 = "faa-nolen-testimony-2023-02-15", "faa-notam-statements-2023-01-11"
 S3, S4 = "aopa-notam-outage-2023-01-11", "npr-notam-outage-2023-01-12"
@@ -54,8 +57,10 @@ def excerpts(session: Session, source_id: str) -> list[str]:
 
 def test_sources(session: Session) -> None:
     rows = {s.id: s for s in session.scalars(select(Source))}
-    assert set(rows) == {S1, S2, S3, S4}
-    assert {k: v.source_type for k, v in rows.items()} == {S1: "primary", S2: "primary", S3: "secondary", S4: "secondary"}
+    assert set(rows) == {S1, S2, S3, S4, SFO, REUTERS, AFP}
+    assert {k: v.source_type for k, v in rows.items()} == {
+        S1: "primary", S2: "primary", S3: "secondary", S4: "secondary", SFO: "secondary", REUTERS: "secondary", AFP: "secondary",
+    }  # fmt: skip
     assert rows[S1].title == "The Federal Aviation Administration's NOTAM System Failure and its Impacts on a Resilient National Airspace"
     assert rows[S1].published_on == date(2023, 2, 15)
     assert "Billy Nolen" in rows[S1].publisher and "Senate Committee on Commerce, Science, and Transportation" in rows[S1].publisher
@@ -82,12 +87,13 @@ def test_the_approved_excerpts_are_verbatim(session: Session) -> None:
 
 def test_claims_and_their_classification(session: Session) -> None:
     claims = {c.id: c for c in session.scalars(select(Claim))}
-    assert sorted(claims) == [f"C0{i}" for i in range(1, 10)]
+    assert sorted(claims) == [f"C0{i}" for i in range(1, 10)] + ["C10", "C11", "C12"]
     assert {c.classification for c in claims.values()} == {"reported"}  # nothing is confirmed
     assert {c.status for c in claims.values()} == {"accepted"}
     assert {c.id: c.confidence for c in claims.values()} == {
         "C01": "medium", "C02": "medium", "C03": "high", "C04": "medium", "C05": "high",
-        "C06": "high", "C07": "medium", "C08": "medium", "C09": "medium",
+        "C06": "high", "C07": "medium", "C08": "medium", "C09": "medium", "C10": "medium",
+        "C11": "medium", "C12": "medium",
     }  # fmt: skip
     assert session.scalars(select(ClaimAudit)).all() == []  # loading writes no reclassification
     assert {c.incident_id for c in claims.values()} == {INCIDENT}
@@ -98,7 +104,7 @@ def test_claim_valid_times(session: Session) -> None:
     assert times == {
         "C01": "2023-01-11T12:15:00Z", "C02": "2023-01-11T14:07:00Z", "C03": "2023-01-11T13:15:00Z",
         "C04": "2023-01-11T13:50:00Z", "C05": "2023-01-11T12:15:00Z", "C06": "2023-01-20T00:15:00Z",
-        "C07": "2023-01-10T18:05:00Z", "C08": None, "C09": None,
+        "C07": "2023-01-10T18:05:00Z", "C08": None, "C09": None, "C10": "2023-01-04", "C11": "2023-02-01", "C12": "2023-01-25",
     }  # fmt: skip
 
 
@@ -186,9 +192,20 @@ def test_the_config_has_two_candidates_and_no_icao_candidate() -> None:
     assert "ICAO" not in CONFIG_PATH.read_text(encoding="utf-8")
 
 
-def test_the_baseline_is_still_unselected() -> None:
-    s = load_config(CONFIG_PATH).ground_stop.selected
-    assert s.start_utc is None and s.end_utc is None and s.rationale == "TODO"
+def test_the_control_day_decisions_cite_seed_sources(seed: Seed) -> None:
+    ids = {s.id for s in seed.sources}
+    decisions = load_config(CONFIG_PATH).days.control_day_decisions
+    for d in decisions:
+        if d.decision in ("excluded", "flagged"):
+            assert d.source_id in ids, d.day
+    cited = {d.day.isoformat(): (d.decision, d.source_id) for d in decisions if d.source_id}
+    assert cited == {"2023-01-04": ("excluded", SFO), "2023-01-25": ("flagged", AFP), "2023-02-01": ("excluded", REUTERS)}
+
+
+def test_the_control_day_quotes_are_the_approved_ones(session: Session) -> None:
+    assert excerpts(session, REUTERS) == ["Airlines canceled over 1,800 flights in the United States on Wednesday, after an ice storm hit states from Texas to West Virginia."]
+    assert excerpts(session, AFP) == ["a weather system moved across the nation dropping snow and wreaking havoc on travel from St. Louis to Boston"]
+    assert "403" in (session.get(Claim, "C11").uncertainty_note or "")  # type: ignore[union-attr]  # not checked against the page
 
 
 def test_the_seed_loads_into_a_fresh_database_twice_independently(seed: Seed) -> None:
@@ -197,6 +214,6 @@ def test_the_seed_loads_into_a_fresh_database_twice_independently(seed: Seed) ->
         Base.metadata.create_all(engine)
         with Session(engine) as s:
             loaded = load_seed(s, SEED_PATH)
-            assert len(loaded.claims) == 9 and len(loaded.sources) == 4 and len(loaded.timeline) == 7
-            assert len(s.scalars(select(Claim)).all()) == 9
+            assert len(loaded.claims) == 12 and len(loaded.sources) == 7 and len(loaded.timeline) == 7
+            assert len(s.scalars(select(Claim)).all()) == 12
         engine.dispose()

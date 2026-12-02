@@ -205,6 +205,50 @@
       "rows_excluded": 0,
       "rows_included": 17365,
       "rows_read": 17365
+    },
+    {
+      "cancelled": 16,
+      "day": "2023-02-08",
+      "diverted": 26,
+      "excluded_with_tail": 0,
+      "notes": {
+        "actual_arrival_null_diverted": 26,
+        "actual_arrival_unresolved": 0,
+        "actual_departure_next_day": 24,
+        "actual_departure_previous_day": 0,
+        "arr_time_2400": 4,
+        "cancelled_with_actual_times": 3,
+        "cause_fields_populated": 1880,
+        "cause_fields_populated_below_15_min": 0,
+        "crs_arr_time_2400": 0,
+        "crs_dep_time_2400": 0,
+        "dep_time_2400": 0
+      },
+      "rows_excluded": 0,
+      "rows_included": 17350,
+      "rows_read": 17350
+    },
+    {
+      "cancelled": 304,
+      "day": "2023-02-15",
+      "diverted": 50,
+      "excluded_with_tail": 0,
+      "notes": {
+        "actual_arrival_null_diverted": 46,
+        "actual_arrival_unresolved": 0,
+        "actual_departure_next_day": 57,
+        "actual_departure_previous_day": 0,
+        "arr_time_2400": 6,
+        "cancelled_with_actual_times": 4,
+        "cause_fields_populated": 3296,
+        "cause_fields_populated_below_15_min": 0,
+        "crs_arr_time_2400": 0,
+        "crs_dep_time_2400": 0,
+        "dep_time_2400": 1
+      },
+      "rows_excluded": 0,
+      "rows_included": 17696,
+      "rows_read": 17696
     }
   ],
   "excluded_by_reason": {
@@ -246,7 +290,7 @@
       "bytes": 24730977,
       "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip",
       "rows_in_file": 502749,
-      "rows_selected": 17365,
+      "rows_selected": 52411,
       "sha256": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
     }
   ],
@@ -262,14 +306,14 @@
   },
   "totals": {
     "rows_excluded": 1,
-    "rows_included": 156289,
-    "rows_read": 156290
+    "rows_included": 191335,
+    "rows_read": 191336
   },
   "zone_override_applied": {
     "PBI": {
-      "rows": 1436,
-      "rows_as_dest": 717,
-      "rows_as_origin": 719,
+      "rows": 1746,
+      "rows_as_dest": 872,
+      "rows_as_origin": 874,
       "source_note": "FAA/IATA airport location: Palm Beach International, West Palm Beach, Florida (Eastern time).",
       "zone": "America/New_York"
     }
