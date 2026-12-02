@@ -37,4 +37,7 @@ out/
 .idea/
 .vscode/
 
+data/frozen/runs/
+.mypy_cache/
+cal_out.txt
 # NOTE: never ignore .kiro/ (specs, steering, hooks). A unit test enforces this.
