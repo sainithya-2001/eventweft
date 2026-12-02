@@ -412,3 +412,91 @@ def test_the_baseline_timestamps_are_still_unselected() -> None:
     cfg = load_config(CONFIG_PATH)
     s = cfg.ground_stop.selected
     assert s.start_utc is None and s.end_utc is None and s.rationale == "TODO"
+
+# --- the calibrated block (task 10) -------------------------------------------------------------------------------------------
+
+def with_calibrated(**block: Any) -> dict[str, Any]:
+    d = template()
+    d["calibrated"] = {"classification": "inferred", **block}
+    return d
+
+
+GOOD = {
+    "departure_rate_per_hour": {"ATL": 69, "ABE": 1},
+    "departure_rate_per_hour_sensitivity": {"p90": {"ATL": 60, "ABE": 1}, "p99": {"ATL": 78, "ABE": 2}, "peak": {"ATL": 85, "ABE": 3}},
+    "min_turnaround_min": {"AA": 46, "DL": 57},
+    "method": "percentile of hourly departures",
+    "input_sha256": {"2023-01-03.parquet": "ab" * 32},
+}
+
+
+def test_the_template_has_an_empty_calibrated_block_labelled_inferred() -> None:
+    cfg = load_config(CONFIG_PATH)
+    assert cfg.calibrated.classification == "inferred"
+
+
+def test_a_calibrated_block_that_follows_the_rules_is_accepted() -> None:
+    cfg = ReplayConfig.model_validate(with_calibrated(**GOOD))
+    assert cfg.calibrated.departure_rate_per_hour["ATL"] == 69
+    assert cfg.calibrated.departure_rate_per_hour_sensitivity["p99"]["ATL"] == 78
+
+
+@pytest.mark.parametrize(
+    ("change", "text"),
+    [
+        ({"departure_rate_per_hour": {"ATL": 0}}, "outside 1 to 3600"),
+        ({"departure_rate_per_hour": {"ATL": 3601}}, "outside 1 to 3600"),
+        ({"departure_rate_per_hour_sensitivity": {"p50": {"ATL": 40, "ABE": 1}}}, "declared sensitivity percentiles"),
+        ({"departure_rate_per_hour_sensitivity": {"p95": {"ATL": 69, "ABE": 1}}}, "declared sensitivity percentiles"),
+        ({"departure_rate_per_hour_sensitivity": {"p90": {"ATL": 60}, "p99": {"ATL": 78, "ABE": 2}}}, "airports differ"),
+        ({"departure_rate_per_hour_sensitivity": {"p90": {"ATL": 70, "ABE": 1}, "p99": {"ATL": 78, "ABE": 2}}}, "higher percentile"),
+        ({"departure_rate_per_hour_sensitivity": {"p90": {"ATL": 60, "ABE": 1}, "p99": {"ATL": 65, "ABE": 2}}}, "higher percentile"),
+        ({"departure_rate_per_hour_sensitivity": {"p90": {"ATL": 60, "ABE": 1}, "p99": {"ATL": 78, "ABE": 2}, "peak": {"ATL": 70, "ABE": 2}}}, "higher percentile"),  # peak below p99
+        ({"min_turnaround_min": {"AA": 14}}, "turnaround outside"),
+        ({"min_turnaround_min": {"AA": 91}}, "turnaround outside"),
+    ],
+)
+def test_a_calibrated_block_that_breaks_the_rules_is_refused(change: dict[str, Any], text: str) -> None:
+    block = {**GOOD, **change}
+    with pytest.raises(ValidationError, match=text):
+        ReplayConfig.model_validate(with_calibrated(**block))
+
+
+def test_calibrated_values_are_never_labelled_anything_but_inferred() -> None:
+    d = with_calibrated(**GOOD)
+    d["calibrated"]["classification"] = "confirmed"
+    with pytest.raises(ValidationError):
+        ReplayConfig.model_validate(d)
+    d["calibrated"]["classification"] = "inferred"
+    d["calibrated"]["capacity_per_hour"] = {"ATL": 99}  # a throughput proxy is never called capacity
+    with pytest.raises(ValidationError):
+        ReplayConfig.model_validate(d)
+
+def test_assumed_rate_airports_must_sit_at_the_floor_in_every_rate_table() -> None:
+    good = {
+        **GOOD,
+        "departure_rate_per_hour_sensitivity": {"p90": {"ATL": 60, "ABE": 1}, "p99": {"ATL": 78, "ABE": 1}, "peak": {"ATL": 85, "ABE": 1}},
+        "assumed_departure_rate_airports": ["ABE"],
+    }
+    assert ReplayConfig.model_validate(with_calibrated(**good)).calibrated.assumed_departure_rate_airports == ["ABE"]
+    for change, text in (
+        ({"assumed_departure_rate_airports": ["ATL"]}, "assumed rates must be the floor"),  # ATL has a calibrated rate of 69
+        ({"assumed_departure_rate_airports": ["XYZ"]}, "assumed rates must be the floor"),  # no rate at all
+        ({"assumed_departure_rate_airports": ["ABE", "ABE"]}, "sorted and unique"),
+        ({"assumed_departure_rate_airports": ["ABE"], "departure_rate_per_hour_sensitivity": GOOD["departure_rate_per_hour_sensitivity"]},
+         "assumed rates must be the floor"),  # p99 gives ABE 2
+    ):
+        with pytest.raises(ValidationError, match=text):
+            ReplayConfig.model_validate(with_calibrated(**{**good, **change}))
+
+def test_the_peak_variant_is_declared_in_the_template_and_needed_for_a_peak_table() -> None:
+    cfg = load_config(CONFIG_PATH)
+    assert cfg.sensitivity_variants.departure_rate_percentiles == [90, 99] and cfg.sensitivity_variants.departure_rate_peak is True
+    d = with_calibrated(**GOOD)
+    d["sensitivity_variants"]["departure_rate_peak"] = False  # a peak table is then not a declared variant
+    with pytest.raises(ValidationError, match="declared sensitivity percentiles"):
+        ReplayConfig.model_validate(d)
+    d = template()
+    del d["sensitivity_variants"]["departure_rate_peak"]
+    with pytest.raises(ValidationError, match="departure_rate_peak"):
+        ReplayConfig.model_validate(d)

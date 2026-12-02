@@ -70,7 +70,7 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - [x] 9.5 Run `scripts/check_test_selection.py` for the schema hook expression and confirm it collects tests.
   - _Requirements: 3.1–3.6, 13.1_
 
-- [ ] 10. Calibration
+- [x] 10. Calibration
   - `calibrate.py` using calibration days only: departure-rate throughput proxy (selected percentile plus the declared sensitivity percentiles, as an integer rate per hour with a documented interpolation and rounding rule) and turnaround per carrier with bounds. Write into the config's `calibrated` block, labelled `inferred`.
   - _Requirements: 7.2, 7.7, 7.9_
 

@@ -20,3 +20,35 @@ here as they are found.
 - **Excluded rows break a chain with a reason, not a time.** A flight after an excluded row is assumed available at its
   scheduled departure (the assumption used for every unknown position). An excluded row that has a tail but no scheduled
   departure cannot be placed, so every flight on that tail that day is position unknown. None occurs in the nine days.
+
+## Calibration
+
+- **Departure rates are a throughput proxy, not capacity.** The rate for an airport is the p95 of its actual departures per
+  UTC hour on the calibration days (January 3, 5, 6 and 9): linear interpolation, rounded half up, floored at 1. Hours with
+  no departures are left out, and rows from different calibration days in the same hour are added together. Declared
+  sensitivity variants use p90 and p99, and a fourth, `peak`, uses the largest hourly count seen on those days. Normal-day
+  hourly departures are limited by demand, not by the airport, so the proxy probably underestimates the surge rate after a
+  ground stop and the model probably overestimates recovery time.
+- **Even spacing delays flights that left on time.** The engine grants departures at an even spacing of 3,600 / rate
+  seconds. Scheduled departures cluster: on 2023-01-09, 8,697 of 18,233 flights share a scheduled minute with another
+  flight at their airport. So the no-outage run queues flights that, in the data, left without delay. An in-sample check
+  runs the no-outage model on 2023-01-09 with parameters calibrated from the calibration days only (it starts at the day's
+  first scheduled departure; 18,071 flights are compared; this is a check of the parameters, not a validation result):
+
+  | Rates | Simulated total delay, share of observed | Flights delayed, simulated (observed 30%) | Flights with `capacity_queue` > 0 | Per-airport correlation of total delay |
+  |---|---|---|---|---|
+  | p90 | 184% | 85% | 74% | 0.83 |
+  | **p95 (selected)** | **114%** | **79%** | **69%** | **0.87** |
+  | p99 | 74% | 74% | 63% | 0.87 |
+  | peak | 63% | 71% | 60% | 0.87 |
+
+  Observed total departure delay on that day is 169,014 minutes. Whatever the rate, the baseline delays most flights a
+  little, and the rate decides how large the total is. At the peak variant the simulated total is 63% of observed with 71%
+  of flights delayed against 30% observed. M is a difference between two runs, so delay the baseline adds in both runs
+  cancels in part, but it is not the same as the observed delay it is compared with.- **Two airports have an assumed rate: ADK and PGV.** Each has one scheduled flight on 2023-01-11 and no departure on any
+  calibration day. Each gets the floor rate of 1 per hour, classified `assumed` (not `inferred`). They are listed by code in
+  `calibrated.assumed_departure_rate_airports` in the replay config.
+- **Turnaround reflects scheduled ground time.** The minimum turnaround per carrier is the p10 of observed gaps between a
+  same-tail aircraft's actual arrival and its next actual departure. Those gaps are mostly set by the schedule, so an
+  aircraft that arrives late may turn faster than the p10 value. The model holds every aircraft to the full value, so
+  `rotation_wait` is likely overstated.

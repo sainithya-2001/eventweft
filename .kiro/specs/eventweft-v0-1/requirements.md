@@ -127,7 +127,7 @@ The incident is the **January 11, 2023 FAA NOTAM outage and nationwide ground st
 7. THE SYSTEM SHALL store each model parameter as a ModelParameter record with name, value, unit, classification (`inferred` for calibrated values, `assumed` for rules), and the calibration method or rationale.
 8. THE SYSTEM SHALL store each run record with its initial conditions, so that re-running from the record alone reproduces identical outputs.
 9. THE SYSTEM SHALL label calibrated departure rates as an `inferred` throughput proxy and SHALL NOT call them airport capacity in code, API, or interface.
-10. THE SYSTEM SHALL run the sensitivity variants declared in the configuration before freezing (alternative departure-rate percentiles and every ground-stop timestamp candidate), and SHALL report them alongside the selected baseline. Variants added after freezing SHALL be reported as post-freeze.
+10. THE SYSTEM SHALL run the sensitivity variants declared in the configuration before freezing (alternative departure-rate percentiles, a peak variant that uses the largest hourly departure count seen on the calibration days, and every ground-stop timestamp candidate), and SHALL report them alongside the selected baseline. Variants added after freezing SHALL be reported as post-freeze.
 
 ## Requirement 8 — Validation
 

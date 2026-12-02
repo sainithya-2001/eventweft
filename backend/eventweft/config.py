@@ -184,6 +184,7 @@ class StaggeredRelease(_Strict):
 
 class SensitivityVariants(_Strict):
     departure_rate_percentiles: list[int]
+    departure_rate_peak: bool  # a further variant: the largest hourly departure count seen on the calibration days
     ground_stop_candidates: Literal["all"] | list[str]
     staggered_release: list[StaggeredRelease]
     position_unknown: list[Literal["included", "excluded"]]
@@ -200,7 +201,12 @@ class Calibrated(_Strict):
     """Written by calibrate.py. A throughput proxy, never called capacity."""
 
     classification: Literal["inferred"] = "inferred"
-    departure_rate_per_hour: dict[str, int] = Field(default_factory=dict)
+    method: str = ""
+    input_sha256: dict[str, str] = Field(default_factory=dict)  # the normalized files the values came from
+    departure_rate_per_hour: dict[str, int] = Field(default_factory=dict)  # the selected percentile
+    departure_rate_per_hour_sensitivity: dict[str, dict[str, int]] = Field(default_factory=dict)  # "p90" -> {airport: rate}
+    # Airports with no departure on the calibration days. Their rate is the floor and its classification is `assumed`.
+    assumed_departure_rate_airports: list[str] = Field(default_factory=list)
     min_turnaround_min: dict[str, int | float] = Field(default_factory=dict)
 
 
@@ -319,6 +325,41 @@ class ReplayConfig(_Strict):
     model_rules: ModelRules
     validation: Validation
     datasets: Datasets
+
+    @model_validator(mode="after")
+    def _calibrated_values(self) -> ReplayConfig:
+        """Calibrated values must respect the declared rules, whoever wrote them."""
+        cal, rules = self.calibrated, self.calibration_rules
+        declared = {f"p{p}" for p in self.sensitivity_variants.departure_rate_percentiles}
+        if self.sensitivity_variants.departure_rate_peak:
+            declared.add("peak")
+        selected = f"p{rules.departure_rate_percentile}"
+        low = [a for a, r in cal.departure_rate_per_hour.items() if r < rules.departure_rate_floor_per_hour or r > 3600]
+        if low:
+            raise ValueError(f"calibrated rates outside {rules.departure_rate_floor_per_hour} to 3600 per hour: {sorted(low)}")
+        if set(cal.departure_rate_per_hour_sensitivity) - (declared - {selected}):
+            raise ValueError("calibrated sensitivity rates must be for declared sensitivity percentiles only")
+        assumed = cal.assumed_departure_rate_airports
+        if assumed != sorted(set(assumed)):
+            raise ValueError("assumed_departure_rate_airports must be sorted and unique")
+        by_percentile = {selected: cal.departure_rate_per_hour, **cal.departure_rate_per_hour_sensitivity}
+        for key, rates in by_percentile.items():
+            wrong = [a for a in assumed if rates.get(a) != rules.departure_rate_floor_per_hour]
+            if wrong:
+                raise ValueError(f"{key}: assumed rates must be the floor, and the airports must have a rate: {wrong}")
+        for key, rates in cal.departure_rate_per_hour_sensitivity.items():
+            if set(rates) != set(cal.departure_rate_per_hour):
+                raise ValueError(f"{key}: the airports differ from the selected rates")
+            if any(not rules.departure_rate_floor_per_hour <= r <= 3600 for r in rates.values()):
+                raise ValueError(f"{key}: a rate is outside the allowed range")
+        ordered = sorted(by_percentile, key=lambda k: (k == "peak", 0 if k == "peak" else int(k[1:])))  # peak last: it is the largest
+        for lower, upper in zip(ordered, ordered[1:], strict=False):
+            if any(by_percentile[lower][a] > by_percentile[upper][a] for a in by_percentile[upper]):
+                raise ValueError(f"a higher percentile gives a lower rate: {lower} against {upper}")
+        out = [c for c, m in cal.min_turnaround_min.items() if not rules.turnaround_floor_min <= m <= rules.turnaround_ceiling_min]
+        if out:
+            raise ValueError(f"calibrated turnaround outside the configured bounds: {sorted(out)}")
+        return self
 
     @model_validator(mode="after")
     def _variant_labels(self) -> ReplayConfig:
