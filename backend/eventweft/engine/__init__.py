@@ -17,8 +17,10 @@ from eventweft.engine.model import (
     UnitResource,
 )
 from eventweft.engine.simulate import simulate
+from eventweft.engine.version import ENGINE_VERSION
 
 __all__ = [
+    "ENGINE_VERSION",
     "Activity",
     "ActivityResult",
     "AvailabilityBasis",
