@@ -9,10 +9,10 @@ import yaml
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
+from eventweft.config import REPO_ROOT
 from eventweft.evidence import service
 from eventweft.evidence.service import SourceLink
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
 SEED_PATH = REPO_ROOT / "data" / "seed" / "evidence.yaml"
 
 

@@ -27,11 +27,12 @@ python3.12 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-Start the API skeleton (only `GET /health` exists so far):
+Start the API:
 
 ```
 uvicorn eventweft.api.app:app --reload
 ```
+It serves every view from committed files: the evidence seed, `data/normalized/` with the adapter, `data/frozen/baseline_2023.json`, and `results/validation_2023/`. Every number in a response is `{"value", "label"}` (observed, modelled, attributed_model, attributed_data, not_attributed, residual). Two regenerable directories are optional. When `data/frozen/runs/` is missing, the tail-chain and resource-state views answer 404 with `run artifacts not present; regenerate with python -m eventweft.runs.baseline`. When `data/validation/` is missing, the validation views serve the bundle and say how to regenerate the rest (`python -m eventweft.validation.run`). Runs and validation records made through the API go to `DATABASE_URL` (PostgreSQL in docker-compose, with triggers that reject UPDATE and DELETE; a local SQLite file otherwise) and `EVENTWEFT_RUNTIME_DIR`.
 
 ## Tests
 

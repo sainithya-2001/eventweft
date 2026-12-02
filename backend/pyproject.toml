@@ -28,6 +28,7 @@ dev = [
   "pytest>=8.0",       # test runner
   "hypothesis>=6.100", # property-based tests
   "mypy>=1.10",        # strict typing on engine/ and validation/
+  "httpx",             # the FastAPI test client
   "pandas-stubs",      # types for pandas, so validation/ is checked without Any
   "types-PyYAML",      # types for yaml
 ]

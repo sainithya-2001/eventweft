@@ -177,7 +177,7 @@ def git_state(repo: Path = REPO_ROOT) -> dict[str, Any]:
         return {"git_commit": None, "git_dirty": None}
 
 
-def _adapter_params(config: ReplayConfig, rates: Mapping[str, int]) -> AdapterParams:
+def adapter_params(config: ReplayConfig, rates: Mapping[str, int]) -> AdapterParams:
     return AdapterParams(
         t0_utc=selected_window(config)[0],
         departure_rate_per_hour=dict(rates),
@@ -186,7 +186,7 @@ def _adapter_params(config: ReplayConfig, rates: Mapping[str, int]) -> AdapterPa
     )
 
 
-def _parameter_ids(session: Session, config: ReplayConfig, key: str, rates: Mapping[str, int], digest: str) -> list[str]:
+def parameter_ids(session: Session, config: ReplayConfig, key: str, rates: Mapping[str, int], digest: str) -> list[str]:
     """Model parameter rows for one rate table: T0, the rates, and the turnarounds, each with its classification."""
     cal = config.calibrated
     assumed = set(cal.assumed_departure_rate_airports)
@@ -218,7 +218,7 @@ def _parameter_ids(session: Session, config: ReplayConfig, key: str, rates: Mapp
     return [r.id for r in rows]
 
 
-def _limitations(config: ReplayConfig) -> list[str]:
+def limitations(config: ReplayConfig) -> list[str]:
     return [
         "Departure rates are an inferred throughput proxy from the calibration days, not airport capacity.",
         f"Airports with an assumed floor rate: {', '.join(config.calibrated.assumed_departure_rate_airports) or 'none'}.",
@@ -259,7 +259,7 @@ def freeze_baseline(
 
     day_df, excluded_df = read_day(Path(normalized_dir), str(config.days.incident))
     tables = rate_tables(config)
-    models: dict[str, Model] = {k: build_model(day_df, _adapter_params(config, r), excluded_df) for k, r in tables.items()}
+    models: dict[str, Model] = {k: build_model(day_df, adapter_params(config, r), excluded_df) for k, r in tables.items()}
     resource_ids = sorted(r.id for r in next(iter(models.values())).rate_resources)
     variants = declared_variants(config, resource_ids)
     hashes = dataset_hashes(Path(normalized_dir))
@@ -273,11 +273,11 @@ def freeze_baseline(
         with Session(engine) as session:
             common: dict[str, Any] = {
                 "config_sha256": digest, "dataset_sha256s": hashes, "git_commit": state["git_commit"],
-                "limitations": _limitations(config), "started_at": stamp,
+                "limitations": limitations(config), "started_at": stamp,
             }  # fmt: skip
             baselines: dict[str, tuple[str, RunRecord, list[str]]] = {}
             for key, rates in tables.items():  # one no-outage run per rate table
-                ids = _parameter_ids(session, config, key, rates, digest)
+                ids = parameter_ids(session, config, key, rates, digest)
                 scenario = create_scenario(session, name="S_no_outage" if key == next(iter(tables)) else f"S_no_outage [{key}]", created_at=stamp)
                 record = execute_run(session, store, scenario_id=scenario.id, model=models[key], model_parameter_ids=ids, **common)
                 baselines[key] = (scenario.id, record, ids)

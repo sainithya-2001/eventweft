@@ -32,6 +32,8 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from eventweft.config import REPO_ROOT
+
 from eventweft.ingest.quality import QualityReport, report_json
 from eventweft.ingest.timezones import (
     TimeParseError,
@@ -45,7 +47,6 @@ from eventweft.ingest.timezones import (
 )
 
 INGEST_VERSION = 1
-REPO_ROOT = Path(__file__).resolve().parents[3]
 
 BTS_COLUMNS = (
     "FlightDate", "Reporting_Airline", "Tail_Number", "Flight_Number_Reporting_Airline", "Origin", "Dest",

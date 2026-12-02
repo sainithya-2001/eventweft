@@ -88,10 +88,10 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
 
 ## Phase 3 — Interface and release
 
-- [ ] 13. API
-  - [ ] 13.1 Endpoints in design §9 with labelled numeric fields.
-  - [ ] 13.2 Integration test on the hand-built fixture.
-  - [ ] 13.3 PostgreSQL triggers that reject UPDATE and DELETE on Scenario, RunRecord, ModelParameter and ValidationRecord, with a test that raw SQL edits fail.
+- [x] 13. API
+  - [x] 13.1 Endpoints in design §9 with labelled numeric fields.
+  - [x] 13.2 Integration test on the hand-built fixture.
+  - [x] 13.3 PostgreSQL triggers that reject UPDATE and DELETE on Scenario, RunRecord, ModelParameter and ValidationRecord, with a test that raw SQL edits fail.
   - _Requirements: 10.1, 12.1–12.3_
 
 - [ ] 14. Frontend

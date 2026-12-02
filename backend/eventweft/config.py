@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -20,7 +21,8 @@ from typing import Annotated, Any, Literal
 import yaml
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+# The repository root. EVENTWEFT_ROOT overrides it where the package is installed apart from the data (the API container).
+REPO_ROOT = Path(os.environ["EVENTWEFT_ROOT"]) if os.environ.get("EVENTWEFT_ROOT") else Path(__file__).resolve().parents[2]
 CONFIG_PATH = REPO_ROOT / "data" / "config" / "aviation_2023_replay.yaml"
 FROZEN_RECORD_PATH = REPO_ROOT / "data" / "frozen" / "baseline_2023.json"
 OVERRIDE_PATH = REPO_ROOT / "data" / "frozen" / "OVERRIDE.md"

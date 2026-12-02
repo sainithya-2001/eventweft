@@ -20,6 +20,8 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      EVENTWEFT_ROOT: /app                  # where ./data and ./results are mounted
+      EVENTWEFT_RUNTIME_DIR: /tmp/eventweft-runtime   # live run results; the run records are in PostgreSQL
     depends_on:
       db:
         condition: service_healthy
