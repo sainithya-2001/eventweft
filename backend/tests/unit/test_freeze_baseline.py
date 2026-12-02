@@ -25,7 +25,7 @@ from eventweft.runs.freeze import FreezeRefused
 from eventweft.runs.records import RunRecord, Scenario
 from eventweft.runs.store import ArtifactStore
 
-pytestmark = pytest.mark.runs
+pytestmark = [pytest.mark.runs, pytest.mark.slow]
 
 NOW = datetime(2026, 12, 2, 9, 0, tzinfo=UTC)
 GIT = {"git_commit": "abc123", "git_dirty": True}

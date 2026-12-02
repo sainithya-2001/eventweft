@@ -70,6 +70,14 @@ def _iso(epoch: int) -> str:
     return datetime.fromtimestamp(epoch, tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def selected_window(config: ReplayConfig) -> tuple[datetime, datetime]:
+    """The selected ground-stop start and end. The type is narrowed here, after the freeze check has refused TODO."""
+    sel = config.ground_stop.selected
+    if not isinstance(sel.start_utc, datetime) or not isinstance(sel.end_utc, datetime):
+        raise FreezeError("the selected ground stop is not set")
+    return sel.start_utc, sel.end_utc
+
+
 def rate_tables(config: ReplayConfig) -> dict[str, dict[str, int]]:
     """The selected rate table and every declared sensitivity table, by key (`p95`, `p90`, `p99`, `peak`)."""
     cal = config.calibrated
@@ -89,10 +97,8 @@ def rate_tables(config: ReplayConfig) -> dict[str, dict[str, int]]:
 
 def declared_variants(config: ReplayConfig, resource_ids: list[str]) -> list[Variant]:
     """The baseline first, then every declared sensitivity variant, in a fixed order."""
-    sel = config.ground_stop.selected
-    if sel.start_utc is None or sel.end_utc is None:  # freeze_blockers already refused this
-        raise FreezeError("the selected ground stop is not set")
-    start, end = _epoch(sel.start_utc), _epoch(sel.end_utc)
+    t_start, t_end = selected_window(config)
+    start, end = _epoch(t_start), _epoch(t_end)
     selected_key = f"p{config.calibration_rules.departure_rate_percentile}"
     whole = {r: (start, end) for r in resource_ids}
     out = [Variant("baseline", "baseline", "selected ground stop and selected departure rates", selected_key, whole)]
@@ -172,10 +178,8 @@ def git_state(repo: Path = REPO_ROOT) -> dict[str, Any]:
 
 
 def _adapter_params(config: ReplayConfig, rates: Mapping[str, int]) -> AdapterParams:
-    sel = config.ground_stop.selected
-    assert sel.start_utc is not None
     return AdapterParams(
-        t0_utc=sel.start_utc,
+        t0_utc=selected_window(config)[0],
         departure_rate_per_hour=dict(rates),
         min_turnaround_s={a: round(m * 60) for a, m in config.calibrated.min_turnaround_min.items()},
         rate_classification="inferred",
@@ -188,7 +192,7 @@ def _parameter_ids(session: Session, config: ReplayConfig, key: str, rates: Mapp
     assumed = set(cal.assumed_departure_rate_airports)
     rows = [
         add_model_parameter(
-            session, name="t0_utc", value=_iso(_epoch(config.ground_stop.selected.start_utc)), unit="UTC time",  # type: ignore[arg-type]
+            session, name="t0_utc", value=_iso(_epoch(selected_window(config)[0])), unit="UTC time",
             classification="assumed", method_or_rationale="the run starts at the selected ground-stop start",
             config_sha256=digest,
         ),
@@ -326,8 +330,8 @@ def freeze_baseline(
             "git_dirty": state["git_dirty"],
             "seed": None,
             "selected_ground_stop": {
-                "start_utc": _iso(_epoch(config.ground_stop.selected.start_utc)),  # type: ignore[arg-type]
-                "end_utc": _iso(_epoch(config.ground_stop.selected.end_utc)),  # type: ignore[arg-type]
+                "start_utc": _iso(_epoch(selected_window(config)[0])),
+                "end_utc": _iso(_epoch(selected_window(config)[1])),
             },
             "store": {"database": f"{RUNS_DIRNAME}/runs.sqlite", "artifacts": f"{RUNS_DIRNAME}/store"},
             "runs": entries,

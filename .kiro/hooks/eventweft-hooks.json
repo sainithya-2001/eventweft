@@ -8,7 +8,7 @@
       "matcher": "backend/eventweft/(engine|domains|runs|validation)/.*\\.py$",
       "action": {
         "type": "command",
-        "command": "[ -d backend/tests ] || { echo \"tests not scaffolded yet (task 1)\"; exit 0; }; cd backend && HYPOTHESIS_PROFILE=fast pytest -q -x tests/unit tests/properties -m \"engine or adapter or runs or validation or synthetic\"; rc=$?; [ $rc -eq 5 ] && echo \"NO TESTS SELECTED: fix the -m filter\" >&2; exit $rc"
+        "command": "[ -d backend/tests ] || { echo \"tests not scaffolded yet (task 1)\"; exit 0; }; cd backend && HYPOTHESIS_PROFILE=fast pytest -q -x tests/unit tests/properties -m \"(engine or adapter or runs or validation or synthetic) and not slow\"; rc=$?; [ $rc -eq 5 ] && echo \"NO TESTS SELECTED: fix the -m filter\" >&2; exit $rc"
       },
       "timeout": 300,
       "enabled": true
@@ -20,7 +20,7 @@
       "matcher": "(backend/eventweft/(evidence|ingest)/.*\\.py|data/seed/evidence\\.yaml)$",
       "action": {
         "type": "command",
-        "command": "[ -d backend/tests ] || { echo \"tests not scaffolded yet (task 1)\"; exit 0; }; cd backend && HYPOTHESIS_PROFILE=fast pytest -q -x tests/unit tests/properties -m \"evidence or ingest\"; rc=$?; [ $rc -eq 5 ] && echo \"NO TESTS SELECTED: fix the -m filter\" >&2; exit $rc"
+        "command": "[ -d backend/tests ] || { echo \"tests not scaffolded yet (task 1)\"; exit 0; }; cd backend && HYPOTHESIS_PROFILE=fast pytest -q -x tests/unit tests/properties -m \"(evidence or ingest) and not slow\"; rc=$?; [ $rc -eq 5 ] && echo \"NO TESTS SELECTED: fix the -m filter\" >&2; exit $rc"
       },
       "timeout": 180,
       "enabled": true

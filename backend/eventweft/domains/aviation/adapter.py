@@ -29,7 +29,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 import pandas as pd
 
@@ -220,7 +220,7 @@ def link_reasons(pred: _Flight, succ: _Flight) -> tuple[str, ...]:
 # --- input parsing ---------------------------------------------------------------
 
 def _blank(value: object) -> bool:
-    return value is None or bool(pd.isna(value)) or (isinstance(value, str) and not value.strip())
+    return value is None or bool(pd.isna(cast(Any, value))) or (isinstance(value, str) and not value.strip())
 
 
 def _epoch(value: object, what: str) -> int:
@@ -298,7 +298,7 @@ def _parse_markers(excluded_df: pd.DataFrame | None) -> list[_Marker]:
         if column not in excluded_df.columns:
             raise AdapterError(f"excluded rows lack column {column!r}")
     markers = []
-    for record in excluded_df.to_dict("records"):
+    for record in cast(list[dict[str, Any]], excluded_df.to_dict("records")):
         if _blank(record["Tail_Number"]):
             continue  # an excluded row without a tail changes nothing
         sched = None if _blank(record["sched_dep_utc"]) else _epoch(record["sched_dep_utc"], "excluded row sched_dep_utc")

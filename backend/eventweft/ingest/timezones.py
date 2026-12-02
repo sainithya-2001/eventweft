@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
+from typing import cast
 from zoneinfo import ZoneInfo
 
 import airportsdata
@@ -57,7 +58,7 @@ def _zone(name: str) -> ZoneInfo:
 
 @lru_cache(maxsize=1)
 def _airports() -> dict[str, dict[str, str]]:
-    return airportsdata.load("IATA")
+    return cast(dict[str, dict[str, str]], airportsdata.load("IATA"))
 
 
 @dataclass(frozen=True)

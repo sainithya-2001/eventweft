@@ -132,7 +132,8 @@ def test_pytest_ini_is_strict_and_declares_the_area_markers() -> None:
         for line in parser["pytest"]["markers"].splitlines()
         if line.strip()
     }
-    assert declared == EXPECTED_MARKERS
+    assert declared - {"slow"} == EXPECTED_MARKERS  # slow is not an area: it only keeps checkpoint tests off the hooks
+    assert "slow" in declared
 
 
 def test_unmarked_test_fails_collection(tmp_path: Path) -> None:

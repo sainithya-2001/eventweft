@@ -54,10 +54,10 @@ def test_real_hook_filters_are_parsed() -> None:
     filters, skipped = load_script().load_filters(HOOKS)
     assert {f.hook: (f.expression, f.paths) for f in filters} == {
         "engine-tests-on-save": (
-            "engine or adapter or runs or validation or synthetic",
+            "(engine or adapter or runs or validation or synthetic) and not slow",
             ("tests/unit", "tests/properties"),
         ),
-        "schema-tests-on-save": ("evidence or ingest", ("tests/unit", "tests/properties")),
+        "schema-tests-on-save": ("(evidence or ingest) and not slow", ("tests/unit", "tests/properties")),
     }
     assert skipped == ["frozen-config-check"]
 

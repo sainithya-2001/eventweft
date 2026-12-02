@@ -26,7 +26,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pandas as pd
 import pyarrow as pa
@@ -271,7 +271,7 @@ def normalize_frame(
     report = report if report is not None else QualityReport()
     days: dict[str, DayRows] = {}
     offsets_checked: set[tuple[str, str]] = set()
-    for raw in df.to_dict("records"):
+    for raw in cast(list[dict[str, Any]], df.to_dict("records")):
         row = normalize_row(raw, zone_of, override_of)
         day = row.values["FlightDate"] or "invalid-date"
         quality = report.day(day)
@@ -378,7 +378,8 @@ def write_rows(path: Path, rows: Sequence[Mapping[str, Any]], columns: Sequence[
 
 
 def read_normalized(path: Path) -> pd.DataFrame:
-    return pq.read_table(path).to_pandas()
+    frame: pd.DataFrame = pq.read_table(path).to_pandas()
+    return frame
 
 
 def read_day(normalized_dir: Path, day: str) -> tuple[pd.DataFrame, pd.DataFrame]:
