@@ -65,7 +65,7 @@ Starts PostgreSQL, the API on port 8000, and the frontend on port 3000. The data
 
 ## Data
 
-BTS on-time performance files are not included, and `data/raw/` is never committed. Download instructions will be added in `docs/data.md` (Task 9.1).
+BTS on-time performance files are not included, and `data/raw/` is never committed. Download the two monthly files (January and February 2023) and save them under `data/raw/` as described in [`docs/data.md`](docs/data.md), which also lists the nine days used and the file hashes.
 
 ## Known limits
 

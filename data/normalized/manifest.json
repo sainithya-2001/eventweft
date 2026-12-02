@@ -1,0 +1,103 @@
+{
+  "adapter_ready": true,
+  "data_quality": {
+    "path": "data_quality.json",
+    "sha256": "eaa19dbbc1431dbf42997b9a220ccb3dc3d8fb0978cde418ab9e1aedb329b919"
+  },
+  "days": [
+    "2023-01-03",
+    "2023-01-04",
+    "2023-01-05",
+    "2023-01-06",
+    "2023-01-09",
+    "2023-01-11",
+    "2023-01-18",
+    "2023-01-25",
+    "2023-02-01"
+  ],
+  "files": [
+    {
+      "day": "2023-01-03",
+      "kind": "model_input",
+      "path": "2023-01-03.parquet",
+      "rows": 17683,
+      "sha256": "fbc7991c20d7e8173fcaa70d39a2596afa32912a1fb1c495fc60b21a76ffa88c"
+    },
+    {
+      "day": "2023-01-04",
+      "kind": "model_input",
+      "path": "2023-01-04.parquet",
+      "rows": 16989,
+      "sha256": "1ab92ccf6c22d164ce27c0ab3188bfbc67725ab34ba0205ab56be04be1344d14"
+    },
+    {
+      "day": "2023-01-05",
+      "kind": "model_input",
+      "path": "2023-01-05.parquet",
+      "rows": 17020,
+      "sha256": "d6714ce0fa40ba2907ea9a0c3adece555ed3ea2dd3a9e4c54b99c3630f32c48f"
+    },
+    {
+      "day": "2023-01-05",
+      "kind": "excluded",
+      "path": "2023-01-05.excluded.parquet",
+      "rows": 1,
+      "sha256": "b92d416f21bfcfc1ca32082d71139094b84ce048b9462b4948f7e94270cbf8f1"
+    },
+    {
+      "day": "2023-01-06",
+      "kind": "model_input",
+      "path": "2023-01-06.parquet",
+      "rows": 17087,
+      "sha256": "4c9c80def53c3ad464cdf0f45af7958d17a4eda2ee52b86ffd7535183602ec4a"
+    },
+    {
+      "day": "2023-01-09",
+      "kind": "model_input",
+      "path": "2023-01-09.parquet",
+      "rows": 18233,
+      "sha256": "98dbb9a3af58b48b3edd8c21420da3763b5a7cada950aa66586037c6d82d68cd"
+    },
+    {
+      "day": "2023-01-11",
+      "kind": "model_input",
+      "path": "2023-01-11.parquet",
+      "rows": 17267,
+      "sha256": "37bed7579f42133362827eaadb0ee5dff961aa59c235c38f2f19a7d571f58d8f"
+    },
+    {
+      "day": "2023-01-18",
+      "kind": "model_input",
+      "path": "2023-01-18.parquet",
+      "rows": 17304,
+      "sha256": "3a9ca56b5260eb079c1ad56eb67bd7b99fee17b38f0cf0252eda7aa0f0e7defb"
+    },
+    {
+      "day": "2023-01-25",
+      "kind": "model_input",
+      "path": "2023-01-25.parquet",
+      "rows": 17341,
+      "sha256": "94804bc1e4223653b9d452883c4844b65eb94386c029d8702e6451a5da3776dc"
+    },
+    {
+      "day": "2023-02-01",
+      "kind": "model_input",
+      "path": "2023-02-01.parquet",
+      "rows": 17365,
+      "sha256": "d312ee1c9b1b4dae9f456da1e45d2dc4a2530a5584d0f470c9132943c9376cdd"
+    }
+  ],
+  "ingest_version": 1,
+  "raw_files": [
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip",
+      "rows_in_file": 538837,
+      "sha256": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a"
+    },
+    {
+      "name": "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip",
+      "rows_in_file": 502749,
+      "sha256": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+    }
+  ]
+}

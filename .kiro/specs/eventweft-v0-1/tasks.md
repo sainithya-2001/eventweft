@@ -62,12 +62,12 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - [x] 8.4 Property tests: every accepted claim has a valid source; classification changes only through `set_classification`; timeline events come back in UTC order.
   - _Requirements: 1.3, 1.5, 1.6, 2.1–2.7, 13.1_
 
-- [ ] 9. BTS ingestion
-  - [ ] 9.1 Download steps in `docs/data.md` for Jan and Feb 2023.
-  - [ ] 9.2 `ingest/timezones.py` (airportsdata lookup, `2400`, midnight crossing; keep original local value and zone) with unit tests.
-  - [ ] 9.3 `ingest/bts.py` to write per-day Parquet plus `manifest.json` with hashes; data-quality report.
-  - [ ] 9.4 Property test: every normalized timestamp is timezone-aware UTC.
-  - [ ] 9.5 Run `scripts/check_test_selection.py` for the schema hook expression and confirm it collects tests.
+- [x] 9. BTS ingestion
+  - [x] 9.1 Download steps in `docs/data.md` for Jan and Feb 2023.
+  - [x] 9.2 `ingest/timezones.py` (airportsdata lookup, `2400`, midnight crossing; keep original local value and zone) with unit tests.
+  - [x] 9.3 `ingest/bts.py` to write per-day Parquet plus `manifest.json` with hashes; data-quality report.
+  - [x] 9.4 Property test: every normalized timestamp is timezone-aware UTC.
+  - [x] 9.5 Run `scripts/check_test_selection.py` for the schema hook expression and confirm it collects tests.
   - _Requirements: 3.1–3.6, 13.1_
 
 - [ ] 10. Calibration
