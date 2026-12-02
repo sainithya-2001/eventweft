@@ -249,7 +249,7 @@ HAVE_VALIDATION = (REPO_ROOT / "data" / "validation" / "validation.sqlite").exis
 
 @pytest.fixture(scope="module")
 def full_client(tmp_path_factory: pytest.TempPathFactory) -> TestClient:
-    return TestClient(create_app(ApiContext(Paths(runtime_dir=tmp_path_factory.mktemp("full")))))
+    return TestClient(create_app(ApiContext(Paths(runtime_dir=tmp_path_factory.mktemp("full"), database_url=None))))
 
 
 @pytest.mark.slow
@@ -290,7 +290,7 @@ def test_with_full_validation_results_the_panels_and_airport_hours_are_served(fu
 
 @pytest.mark.slow
 def test_live_runs_reproduce_the_frozen_baseline_and_make_a_record(tmp_path: Path) -> None:
-    app_client = TestClient(create_app(ApiContext(Paths(runtime_dir=tmp_path / "rt"))))
+    app_client = TestClient(create_app(ApiContext(Paths(runtime_dir=tmp_path / "rt", database_url=None))))
     base = app_client.post("/scenarios/live-s-no-outage/runs").json()["id"]
     outage = app_client.post("/scenarios/live-s-outage/runs").json()["id"]
     created = app_client.post("/validation", json={"outage_run_id": outage, "no_outage_run_id": base})

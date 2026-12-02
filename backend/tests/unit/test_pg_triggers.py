@@ -53,20 +53,37 @@ def _url() -> str | None:
     return url if url and url.startswith("postgresql") else None
 
 
-@pytest.fixture
-def pg() -> Iterator[Engine]:
+CONNECT_TIMEOUT_S = 2  # every connection this module opens gives up after this long
+
+
+@pytest.fixture(scope="session")
+def pg_url() -> str:
+    """The server URL, checked once per session. When it is not set or not reachable within CONNECT_TIMEOUT_S, every test
+    that needs a server is skipped at once (pytest keeps the first skip of a session fixture), so there is one wait, not one
+    per test."""
     url = _url()
     if url is None:
         pytest.skip("no PostgreSQL: set TEST_DATABASE_URL (docker compose up -d db; see this file's docstring)")
-    schema = f"ew_test_{uuid.uuid4().hex[:10]}"
-    admin = create_engine(url, isolation_level="AUTOCOMMIT")
+    probe = create_engine(url, connect_args={"connect_timeout": CONNECT_TIMEOUT_S})
     try:
-        with admin.connect() as connection:
-            connection.execute(text(f'CREATE SCHEMA "{schema}"'))
+        with probe.connect() as connection:
+            connection.execute(text("SELECT 1"))
     except SQLAlchemyError as error:
-        admin.dispose()
-        pytest.skip(f"PostgreSQL is not reachable: {type(error).__name__}")
-    engine = create_engine(url, connect_args={"options": f"-c search_path={schema}"})
+        pytest.skip(f"PostgreSQL is not reachable within {CONNECT_TIMEOUT_S} s: {type(error).__name__}")
+    finally:
+        probe.dispose()
+    return url
+
+
+@pytest.fixture
+def pg(pg_url: str) -> Iterator[Engine]:
+    schema = f"ew_test_{uuid.uuid4().hex[:10]}"
+    admin = create_engine(pg_url, isolation_level="AUTOCOMMIT", connect_args={"connect_timeout": CONNECT_TIMEOUT_S})
+    with admin.connect() as connection:
+        connection.execute(text(f'CREATE SCHEMA "{schema}"'))
+    engine = create_engine(
+        pg_url, connect_args={"connect_timeout": CONNECT_TIMEOUT_S, "options": f"-c search_path={schema}"}
+    )
     Base.metadata.create_all(engine)
     install_triggers(engine)
     try:
@@ -76,7 +93,6 @@ def pg() -> Iterator[Engine]:
         with admin.connect() as connection:
             connection.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
         admin.dispose()
-
 
 def add_rows(engine: Engine) -> None:
     with Session(engine) as s:

@@ -286,7 +286,8 @@ class ApiContext:
     def _make_runtime_engine(self) -> Engine:
         url = self.paths.database_url
         if url:
-            engine = create_engine(url)
+            connect_args = {"connect_timeout": 5} if url.startswith("postgresql") else {}
+            engine = create_engine(url, connect_args=connect_args)
         else:
             self.paths.runtime_dir.mkdir(parents=True, exist_ok=True)
             engine = create_engine(f"sqlite:///{(self.paths.runtime_dir / 'runtime.sqlite').as_posix()}")
