@@ -9,16 +9,18 @@
  * edge table, so edges are kept out of the tab order. The zoom inset repeats airports already on the main canvas, so its
  * links are kept out of the tab order too.
  */
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Labelled } from "@/components/Labelled";
 import { formatValue, unitText } from "@/lib/format";
 import {
   CANVAS,
   hrefWith,
-  LABEL_FONT,
-  MIN_DISPLAY_WIDTH,
+  labelFont,
+  mainLabels,
   REGION_NAMES,
+  wrapText,
+  zoomLabels,
   type LabelPlacement,
   type NetworkParams,
   type ViewEdge,
@@ -73,6 +75,23 @@ function Card({ node, colour, x, y, width, height }: { node: ViewNode; colour: "
   );
 }
 
+const REGION_FONT = 11; // viewBox units, .region-name in globals.css
+
+/** A region name wrapped to its inset box, so it stays inside the box and the canvas. The lines keep their spaces. */
+function RegionName({ name, x, width }: { name: string; x: number; width: number }) {
+  const lines = wrapText(name, REGION_FONT, width);
+  if (lines.length === 1) return <>{name}</>;
+  return (
+    <>
+      {lines.map((line, i) => (
+        <tspan key={i} x={i ? x : undefined} dy={i ? "1.15em" : undefined}>
+          {i < lines.length - 1 ? `${line} ` : line}
+        </tspan>
+      ))}
+    </>
+  );
+}
+
 function edgeClass(e: ViewEdge, active: string | null, selectedEdge: string | null): string {
   if (e.id === selectedEdge) return "edge edge-selected";
   if (active && (e.source === active || e.target === active)) return "edge edge-active";
@@ -94,13 +113,39 @@ export function NetworkCanvas({ model, params }: { model: ViewModel; params: Net
   const zoom = model.zoom;
   const zoomNode = hover?.where === "zoom" && zoom ? zoom.nodes.find((n) => n.iata === hover.iata) ?? null : null;
 
+  // Both canvases scale to their containers. Measure them, and size the codes so they stay at least 11 CSS px.
+  const hasZoom = zoom !== null;
+  const mainRef = useRef<SVGSVGElement>(null);
+  const zoomRef = useRef<SVGSVGElement>(null);
+  const [widths, setWidths] = useState<{ main: number | null; zoom: number | null }>({ main: null, zoom: null });
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const w = (el: SVGSVGElement | null) => (el ? el.getBoundingClientRect().width || null : null);
+      setWidths((old) => {
+        const next = { main: w(mainRef.current), zoom: w(zoomRef.current) };
+        return next.main === old.main && next.zoom === old.zoom ? old : next;
+      });
+    };
+    const observer = new ResizeObserver(measure);
+    for (const el of [mainRef.current, zoomRef.current]) if (el) observer.observe(el);
+    measure();
+    return () => observer.disconnect();
+  }, [hasZoom]);
+  const mainFont = labelFont("main", widths.main);
+  const zoomFont = labelFont("zoom", widths.zoom);
+  const labels = useMemo(() => (mainFont === model.labelFont ? model.labels : mainLabels(model, mainFont)), [model, mainFont]);
+  const zLabels = useMemo(() => (!zoom ? {} : zoomFont === zoom.labelFont ? zoom.labels : zoomLabels(zoom, zoomFont)), [zoom, zoomFont]);
+
   return (
     <div className="canvas-row">
       <figure className="network-figure">
         <div className="canvas-wrap">
           <svg
+            ref={mainRef}
             className="network-canvas"
-            style={{ minWidth: MIN_DISPLAY_WIDTH.main }}
+            data-label-font={mainFont}
+            data-rendered-width={widths.main ?? undefined}
             viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`}
             role="group"
             aria-label={`Airports placed by latitude and longitude. ${model.nodes.length} airports and ${model.edges.length} rotation edges shown. The same data is in the tables below.`}
@@ -110,16 +155,16 @@ export function NetworkCanvas({ model, params }: { model: ViewModel; params: Net
               <g key={b.region} className="region" aria-hidden="true">
                 <rect x={b.x + 0.5} y={b.y + 0.5} width={b.w - 1} height={b.h - 1} rx={4} />
                 <text x={b.x + 8} y={b.y + 14} className="region-name">
-                  {REGION_NAMES[b.region]}
+                  <RegionName name={REGION_NAMES[b.region]} x={b.x + 8} width={b.w - 16} />
                 </text>
               </g>
             ))}
             {zoom ? (
               <g className="zoom-outline" aria-hidden="true">
-                <rect x={zoom.outline.x} y={zoom.outline.y} width={zoom.outline.w} height={zoom.outline.h} rx={3} />
-                <text x={zoom.outline.x + zoom.outline.w + 4} y={zoom.outline.y + 10} className="region-name">
-                  {zoom.name}, enlarged
-                </text>
+                {/* Named by the inset beside or below the canvas; a caption here would run off the canvas's right edge. */}
+                <rect x={zoom.outline.x} y={zoom.outline.y} width={zoom.outline.w} height={zoom.outline.h} rx={3}>
+                  <title>{`${zoom.name}: enlarged in the inset`}</title>
+                </rect>
               </g>
             ) : null}
             <g className="edges">
@@ -156,8 +201,8 @@ export function NetworkCanvas({ model, params }: { model: ViewModel; params: Net
               ))}
             </g>
             <g className="labels" aria-hidden="true">
-              {Object.entries(model.labels).map(([iata, p]) => (
-                <Label key={iata} iata={iata} p={p} font={LABEL_FONT.main} />
+              {Object.entries(labels).map(([iata, p]) => (
+                <Label key={iata} iata={iata} p={p} font={mainFont} />
               ))}
             </g>
           </svg>
@@ -172,7 +217,7 @@ export function NetworkCanvas({ model, params }: { model: ViewModel; params: Net
       {zoom ? (
         <figure className="zoom-figure" data-zoom={zoom.name}>
           <div className="canvas-wrap">
-            <svg className="network-canvas zoom-canvas" style={{ minWidth: MIN_DISPLAY_WIDTH.zoom }} viewBox={`0 0 ${zoom.width} ${zoom.height}`} aria-hidden="true">
+            <svg ref={zoomRef} className="network-canvas zoom-canvas" data-label-font={zoomFont} data-rendered-width={widths.zoom ?? undefined} viewBox={`0 0 ${zoom.width} ${zoom.height}`} aria-hidden="true">
               <text x={8} y={14} className="region-name">
                 {zoom.name}, enlarged
               </text>
@@ -199,8 +244,8 @@ export function NetworkCanvas({ model, params }: { model: ViewModel; params: Net
                 ))}
               </g>
               <g className="labels">
-                {Object.entries(zoom.labels).map(([iata, p]) => (
-                  <Label key={iata} iata={iata} p={p} font={LABEL_FONT.zoom} />
+                {Object.entries(zLabels).map(([iata, p]) => (
+                  <Label key={iata} iata={iata} p={p} font={zoomFont} />
                 ))}
               </g>
             </svg>

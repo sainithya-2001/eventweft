@@ -397,12 +397,26 @@ export interface LabelPlacement {
 }
 
 /**
- * Airport codes are drawn at least 11 CSS px tall. SVG text scales with the canvas, so the font size (in viewBox units)
- * and the smallest width the canvas is ever displayed at (it scrolls below that) together fix the rendered size.
+ * Airport codes are drawn at least 11 CSS px tall. The canvases scale to their containers (no fixed or minimum width),
+ * and SVG text scales with them, so the font size in viewBox units follows the rendered width: the canvas measures
+ * itself and asks `labelFont` for the size that keeps codes at 11 CSS px or more, never below `LABEL_FONT`. Before the
+ * first measurement (the server render) the font assumes the narrowest container a 1024 to 1920 px window gives the
+ * canvas: the shell is at most 1200 px wide, the inspector takes 300 px and the zoom inset a quarter of the rest.
  */
 export const MIN_LABEL_PX = 11;
-export const LABEL_FONT = { main: 14, zoom: 13 } as const; // viewBox units
-export const MIN_DISPLAY_WIDTH = { main: 800, zoom: 320 } as const; // CSS px
+export const LABEL_FONT = { main: 14, zoom: 13 } as const; // viewBox units, the smallest ever used
+export const ASSUMED_WIDTH = { main: 540, zoom: 200 } as const; // CSS px, before the canvas is measured
+
+/** Words greedily packed into lines no wider than `maxWidth` (viewBox units, by `labelSize`); a word longer than that gets its own line. */
+export function wrapText(text: string, font: number, maxWidth: number): string[] {
+  const lines: string[] = [];
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const last = lines.at(-1);
+    if (last !== undefined && labelSize(`${last} ${word}`, font).w <= maxWidth) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  return lines;
+}
 
 /** The box a label occupies, in viewBox units: monospace characters about 0.62 em wide, line 1.2 em tall. */
 export function labelSize(text: string, font: number): { w: number; h: number } {
@@ -511,6 +525,7 @@ export interface Zoom {
   nodes: (ViewNode & { zx: number; zy: number; zr: number })[];
   edges: (ViewEdge & { zpath: string; zwidth: number })[];
   labels: Record<string, LabelPlacement>;
+  labelFont: number;
 }
 
 export interface ViewModel {
@@ -518,6 +533,9 @@ export interface ViewModel {
   edges: ViewEdge[];
   boxes: Box[];
   labels: Record<string, LabelPlacement>;
+  /** The airports that get a main-canvas label when there is room, and the font `labels` was placed with. */
+  labelWanted: string[];
+  labelFont: number;
   zoom: Zoom | null;
   unplaced: { iata: string; note: string }[];
   reportingSource: "validation" | "computed";
@@ -530,6 +548,13 @@ export interface ViewModel {
 /** The Northeast corridor (Washington to Boston), enlarged in its own inset. */
 export const NORTHEAST = { name: "Northeast", latMin: 38.3, latMax: 43.2, lonMin: -78.2, lonMax: -70.3 } as const;
 export const ZOOM_SIZE = { width: 360, height: 300 } as const;
+
+/** The label font (viewBox units) for a canvas drawn `renderedWidth` CSS px wide, in steps of 0.5. */
+export function labelFont(kind: "main" | "zoom", renderedWidth: number | null): number {
+  const viewWidth = kind === "main" ? CANVAS.width : ZOOM_SIZE.width;
+  const width = renderedWidth && renderedWidth > 0 ? renderedWidth : ASSUMED_WIDTH[kind];
+  return Math.max(LABEL_FONT[kind], Math.ceil(((MIN_LABEL_PX * viewWidth) / width) * 2) / 2);
+}
 const ZOOM_BOX: Rect = { x: 0, y: 0, w: ZOOM_SIZE.width, h: ZOOM_SIZE.height };
 const CANVAS_BOX: Rect = { x: 0, y: 0, w: CANVAS.width, h: CANVAS.height };
 
@@ -578,8 +603,20 @@ function buildZoom(nodes: ViewNode[], edges: ViewEdge[], params: NetworkParams):
   const ys = inside.map((n) => n.y);
   const m = 10;
   const outline = { x: Math.min(...xs) - m, y: Math.min(...ys) - m, w: Math.max(...xs) - Math.min(...xs) + 2 * m, h: Math.max(...ys) - Math.min(...ys) + 2 * m };
-  const labels = placeLabels(zn.map((n) => ({ iata: n.iata, x: n.zx, y: n.zy, r: n.zr })), new Set(zn.map((n) => n.iata)), ZOOM_BOX, [], LABEL_FONT.zoom);
-  return { name: NORTHEAST.name, ...ZOOM_SIZE, outline, nodes: zn, edges: ze, labels: Object.fromEntries(labels) };
+  const font = labelFont("zoom", null);
+  const zoom = { name: NORTHEAST.name, ...ZOOM_SIZE, outline, nodes: zn, edges: ze, labels: {}, labelFont: font };
+  return { ...zoom, labels: zoomLabels(zoom, font) };
+}
+
+/** The zoom inset's labels at a given font: every airport in the inset, where there is room. */
+export function zoomLabels(zoom: Pick<Zoom, "nodes">, font: number): Record<string, LabelPlacement> {
+  const nodes = zoom.nodes.map((n) => ({ iata: n.iata, x: n.zx, y: n.zy, r: n.zr }));
+  return Object.fromEntries(placeLabels(nodes, new Set(nodes.map((n) => n.iata)), ZOOM_BOX, [], font));
+}
+
+/** The main canvas's labels at a given font, kept clear of the zoom outline. */
+export function mainLabels(model: Pick<ViewModel, "nodes" | "labelWanted" | "zoom">, font: number): Record<string, LabelPlacement> {
+  return Object.fromEntries(placeLabels(model.nodes, new Set(model.labelWanted), CANVAS_BOX, model.zoom ? [model.zoom.outline] : [], font));
 }
 
 export function buildModel(network: Network, validation: ValidationDetail | null, params: NetworkParams): ViewModel {
@@ -639,9 +676,10 @@ export function buildModel(network: Network, validation: ValidationDetail | null
   const zoomed = new Set(zoom?.nodes.map((n) => n.iata) ?? []);
   // Main-canvas labels: the reporting airports (and the selected one) outside the zoomed area, which has its own labels.
   const wanted = new Set(nodes.filter((n) => (n.reporting || n.iata === params.airport) && !zoomed.has(n.iata)).map((n) => n.iata));
-  const labels = placeLabels(nodes, wanted, CANVAS_BOX, zoom ? [zoom.outline] : [], LABEL_FONT.main);
+  const labelWanted = [...wanted].sort();
+  const font = labelFont("main", null);
   return {
-    nodes, edges, boxes, labels: Object.fromEntries(labels), zoom, unplaced,
+    nodes, edges, boxes, labels: mainLabels({ nodes, labelWanted, zoom }, font), labelWanted, labelFont: font, zoom, unplaced,
     reportingSource: fromValidation ? "validation" : "computed",
     reporting, shownBeforeThreshold: candidates.length, hiddenBelowThreshold: candidates.length - kept.length, colouredBy: params.colour,
   }; // fmt: skip

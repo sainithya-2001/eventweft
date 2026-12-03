@@ -1,11 +1,15 @@
 /** Dependency Network rendered from the recorded API responses (test/fixtures/api). */
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NetworkView } from "@/components/network/NetworkView";
 import { compareRows, toRows } from "@/lib/flights";
 import { contrastRatio } from "@/lib/labels";
 import {
+  ASSUMED_WIDTH,
   binOf,
   buildModel,
   CANVAS,
@@ -16,9 +20,9 @@ import {
   hrefWith,
   inNortheast,
   LABEL_FONT,
+  labelFont,
   labelSize,
   loadNetworkPage,
-  MIN_DISPLAY_WIDTH,
   MIN_LABEL_PX,
   ZOOM_SIZE,
   parseParams,
@@ -60,6 +64,18 @@ async function renderNetwork(change: Partial<NetworkParams> = {}, override: Reco
   render(<NetworkView data={data} params={p} />);
   return data;
 }
+
+/** The canvases measure themselves with getBoundingClientRect and a ResizeObserver; jsdom has neither, so stub both. */
+function measuredWidths(main: number, zoom: number): void {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const width = this.classList.contains("zoom-canvas") ? zoom : this.classList.contains("network-canvas") ? main : 0;
+    return { width, height: 0, x: 0, y: 0, top: 0, left: 0, right: width, bottom: 0, toJSON: () => ({}) } as DOMRect;
+  });
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} unobserve() {} });
+}
+afterEach(() => vi.unstubAllGlobals());
+const mainSvg = () => document.querySelector<SVGSVGElement>("svg.network-canvas:not(.zoom-canvas)")!;
+const zoomSvg = () => document.querySelector<SVGSVGElement>("svg.zoom-canvas")!;
 
 const nodeLinks = () => [...document.querySelectorAll<SVGAElement>("a[data-node]")];
 const edgePaths = () => [...document.querySelectorAll<SVGPathElement>("path[data-edge]")];
@@ -138,20 +154,89 @@ describe("labels", () => {
     return { x: x - w / 2, y: y - h / 2, w, h };
   };
 
-  it("draws airport codes at least 11 CSS px tall at the smallest display width", async () => {
-    expect((LABEL_FONT.main * MIN_DISPLAY_WIDTH.main) / CANVAS.width).toBeGreaterThanOrEqual(MIN_LABEL_PX);
-    expect((LABEL_FONT.zoom * MIN_DISPLAY_WIDTH.zoom) / ZOOM_SIZE.width).toBeGreaterThanOrEqual(MIN_LABEL_PX);
+  it("scales both canvases to their containers: no fixed or minimum pixel width anywhere", async () => {
     await renderNetwork();
-    const main = document.querySelector<SVGSVGElement>("svg.network-canvas:not(.zoom-canvas)")!;
-    const zoom = document.querySelector<SVGSVGElement>("svg.zoom-canvas")!;
-    expect(main.style.minWidth).toBe(`${MIN_DISPLAY_WIDTH.main}px`);
-    expect(zoom.style.minWidth).toBe(`${MIN_DISPLAY_WIDTH.zoom}px`);
-    const mainLabels = [...main.querySelectorAll<SVGTextElement>("text.node-label")];
-    const zoomLabels = [...zoom.querySelectorAll<SVGTextElement>("text.node-label")];
-    expect(mainLabels.length).toBeGreaterThan(0);
-    expect(zoomLabels.length).toBe(7);
-    for (const t of mainLabels) expect(t.style.fontSize).toBe(`${LABEL_FONT.main}px`);
-    for (const t of zoomLabels) expect(t.style.fontSize).toBe(`${LABEL_FONT.zoom}px`);
+    for (const svg of document.querySelectorAll<SVGSVGElement>("svg.network-canvas")) {
+      expect(svg.getAttribute("viewBox")).toMatch(/^0 0 \d+ \d+$/);
+      expect(svg.getAttribute("width")).toBeNull();
+      expect(svg.getAttribute("height")).toBeNull();
+      expect(svg.style.width).toBe("");
+      expect(svg.style.minWidth).toBe("");
+    }
+    // the stylesheet: the canvas is 100% of its container, and nothing around it sets a pixel width or minimum
+    const css = readFileSync(join(__dirname, "..", "app", "globals.css"), "utf-8");
+    const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(([, sel]) => /network-canvas|zoom-canvas|canvas-wrap|canvas-row|network-figure|zoom-figure/.test(sel!));
+    expect(rules.length).toBeGreaterThan(0);
+    for (const [, sel, body] of rules) {
+      expect(body, sel).not.toMatch(/(^|[\s;])(min-)?width:\s*\d+(\.\d+)?(px|rem|em)/);
+    }
+    expect(rules.find(([, sel]) => sel!.trim() === ".network-canvas")?.[2]).toMatch(/width:\s*100%/);
+  });
+
+  it("keeps airport codes at least 11 CSS px tall at every container width a 1024 to 1920 px window gives", async () => {
+    // Before the canvas is measured (the server render), the font assumes the narrowest container.
+    expect((labelFont("main", null) * ASSUMED_WIDTH.main) / CANVAS.width).toBeGreaterThanOrEqual(MIN_LABEL_PX);
+    expect((labelFont("zoom", null) * ASSUMED_WIDTH.zoom) / ZOOM_SIZE.width).toBeGreaterThanOrEqual(MIN_LABEL_PX);
+    for (const [main, zoom] of [[560, 200], [588, 220], [700, 260], [850, 320], [1152, 900]] as const) {
+      cleanup();
+      measuredWidths(main, zoom);
+      await renderNetwork();
+      for (const [svg, width, viewWidth, smallest] of [[mainSvg(), main, CANVAS.width, LABEL_FONT.main], [zoomSvg(), zoom, ZOOM_SIZE.width, LABEL_FONT.zoom]] as const) {
+        const font = Number(svg.getAttribute("data-label-font"));
+        expect(font).toBe(labelFont(svg === mainSvg() ? "main" : "zoom", width));
+        expect(font).toBeGreaterThanOrEqual(smallest);
+        expect((font * width) / viewWidth).toBeGreaterThanOrEqual(MIN_LABEL_PX);
+        const labels = [...svg.querySelectorAll<SVGTextElement>("text.node-label")];
+        expect(labels.length).toBeGreaterThan(0);
+        for (const t of labels) expect(t.style.fontSize).toBe(`${font}px`);
+      }
+    }
+  });
+
+  it("puts every placed airport node and its label inside the SVG's visible viewBox", async () => {
+    const east = ["ATL", "CLT", "MCO", "MIA", "BOS"]; // the airports the clipped canvas lost
+    for (const [view, colour, widths] of [["reporting", "D", null], ["all", "R", null], ["reporting", "M", [588, 220]], ["all", "D", [1152, 320]]] as const) {
+      cleanup();
+      if (widths) measuredWidths(widths[0], widths[1]);
+      const p = params({ view, colour });
+      await renderNetwork({ view, colour });
+      const model = buildModel(NETWORK, DETAIL, p);
+      for (const svg of [mainSvg(), zoomSvg()]) {
+        const [, , vw, vh] = svg.getAttribute("viewBox")!.split(" ").map(Number) as [number, number, number, number];
+        const inside = (x0: number, y0: number, x1: number, y1: number) => x0 >= 0 && y0 >= 0 && x1 <= vw && y1 <= vh;
+        const circles = [...svg.querySelectorAll<SVGCircleElement>("circle.node")];
+        if (svg === mainSvg()) expect(circles).toHaveLength(model.nodes.length);
+        for (const c of circles) {
+          const [cx, cy, r] = ["cx", "cy", "r"].map((a) => Number(c.getAttribute(a))) as [number, number, number];
+          expect(inside(cx - r, cy - r, cx + r, cy + r), `${view} node at ${cx},${cy}`).toBe(true);
+        }
+        for (const t of svg.querySelectorAll<SVGTextElement>("text.node-label")) {
+          const font = Number.parseFloat(t.style.fontSize);
+          const { w, h } = labelSize(t.textContent!, font);
+          const cx = Number(t.getAttribute("x"));
+          const cy = Number(t.getAttribute("y")) - font * 0.35; // drawn with its baseline 0.35 em below the centre
+          expect(inside(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), `${view} label ${t.textContent}`).toBe(true);
+        }
+        // every other text on the canvas (region names): start-anchored at x, baseline at y, 11 units (globals.css)
+        for (const t of svg.querySelectorAll<SVGTextElement>("text:not(.node-label)")) {
+          expect(t.getAttribute("text-anchor") ?? "start", t.textContent!).toBe("start");
+          const font = Number.parseFloat(t.style.fontSize) || 11;
+          const x = Number(t.getAttribute("x"));
+          const y = Number(t.getAttribute("y"));
+          const spans = [...t.querySelectorAll("tspan")];
+          const lines = spans.length ? spans.map((s) => s.textContent!.trim()) : [t.textContent!];
+          lines.forEach((line, i) => {
+            const baseline = y + i * 1.15 * font; // later lines: dy 1.15em
+            expect(inside(x, baseline - font, x + labelSize(line, font).w, baseline), `${view} text "${line}"`).toBe(true);
+          });
+        }
+      }
+      for (const iata of east) {
+        const node = mainSvg().querySelector(`a[data-node="${iata}"] circle`);
+        expect(node, `${view}: ${iata}`).not.toBeNull();
+        expect(Number(node!.getAttribute("cx"))).toBeLessThanOrEqual(CANVAS.width);
+      }
+    }
   });
   const overlap = (a: ReturnType<typeof rect>, b: ReturnType<typeof rect>) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
