@@ -300,7 +300,7 @@ export function seriesOf(baseline: Detail, overlay: Detail | null, params: Valid
 const HOUR_MS = 3_600_000;
 
 /** The hero chart's geometry in viewBox units. Tick labels are 14 units on a 1000-unit canvas at least 800px wide. */
-export const CHART = { W: 1000, H: 400, left: 84, right: 18, top: 14, bottom: 46, laneH: 12, laneGap: 6, font: 14 } as const;
+export const CHART = { W: 1000, H: 400, left: 84, right: 18, top: 16, bottom: 46, font: 14 } as const;
 
 export interface TimeScale {
   t0: number;
@@ -369,6 +369,11 @@ export interface Lane {
  * The selected ground stop (the baseline's window) as a solid lane, and each variant whose ground stop differs as a
  * dashed lane drawn only where it differs (so the staggered release shows the EWR/ATL window, not a copy of S1).
  */
+const LANE_NAMES: Record<string, string> = {
+  ground_stop_S2: "Ground stop S2 (FAA statements)",
+  staggered_ewr_atl: "Staggered release",
+};
+
 export function groundStopLanes(records: ValidationSummary[]): Lane[] {
   const baseline = records.find((r) => r.variant === "baseline");
   if (!baseline?.ground_stop) return [];
@@ -382,7 +387,9 @@ export function groundStopLanes(records: ValidationSummary[]): Lane[] {
     for (const w of r.ground_stop.windows) {
       if (base.has(key(w))) continue;
       const codes = (w as { airport_codes?: string[] | null }).airport_codes;
-      lanes.push({ variant: r.variant, text: codes ? `${r.variant}: ${codes.join(", ")} released early` : r.variant, start: w.start_utc, end: w.end_utc, selected: false });
+      const name = LANE_NAMES[r.variant] ?? r.variant;
+      const text = codes ? `${name}: ${codes.join(" and ")} released early` : name;
+      lanes.push({ variant: r.variant, text: `${text} (${r.variant})`, start: w.start_utc, end: w.end_utc, selected: false });
     }
   }
   return lanes;

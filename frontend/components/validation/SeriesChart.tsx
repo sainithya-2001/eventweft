@@ -20,7 +20,7 @@ import type { LabelledValue } from "@/lib/types";
 import { CHART, contiguousRuns, hourGaps, hourTicks, timeScale, type Lane, type SeriesPoint } from "@/lib/validation";
 
 const HOUR = 3_600_000;
-const { W, H, left, right, top: TOP, bottom, laneH, laneGap, font } = CHART;
+const { W, H, left, right, top: TOP, bottom, font } = CHART;
 
 interface Props {
   points: SeriesPoint[];
@@ -60,6 +60,9 @@ function plain(v: LabelledValue | null): string {
   return v.value === null ? "undefined" : `${formatValue(v.value, v.unit)} ${unitText(v.unit)}`.trim();
 }
 
+/** Each alternative window gets its own dash pattern, because they can share an edge. */
+const altClass = (l: Lane) => `lane-alt-${l.variant.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+
 const span = (start: string, end: string) =>
   `${formatUtcTime(start)} to ${start.slice(0, 10) === end.slice(0, 10) ? formatUtcTime(end) : formatUtc(end)}`;
 
@@ -68,7 +71,7 @@ export function SeriesChart({ points, lanes, window, overlayName, metricName }: 
   const n = points.length;
   const scale = timeScale(points, window, lanes);
   const { x, hourX } = scale;
-  const top = TOP + lanes.length * (laneH + laneGap) + 4;
+  const top = TOP;
   const plotH = H - top - bottom;
   const plotBottom = top + plotH;
 
@@ -148,18 +151,18 @@ export function SeriesChart({ points, lanes, window, overlayName, metricName }: 
               <title>{`No hourly row in the record, ${span(g.start, g.end)}: drawn as a gap, not as zero`}</title>
             </rect>
           ))}
-          {/* ground-stop windows, one row each, named in the legend */}
-          {lanes.map((l, i) => (
+          {/* ground-stop windows inside the plot: the selected one shaded, the alternatives as dashed outlines */}
+          {lanes.map((l) => (
             <rect
               key={`${l.variant}-${l.start}`}
               data-lane={l.variant}
               data-start={l.start}
               data-end={l.end}
-              className={l.selected ? "lane lane-selected" : "lane lane-alternative"}
+              className={`lane ${l.selected ? "lane-selected" : `lane-alternative ${altClass(l)}`}`}
               x={x(l.start)}
-              y={TOP + i * (laneH + laneGap)}
+              y={top}
               width={Math.max(2, x(l.end) - x(l.start))}
-              height={laneH}
+              height={plotH}
             >
               <title>{`${l.text}: ${span(l.start, l.end)}`}</title>
             </rect>
@@ -231,9 +234,9 @@ export function SeriesChart({ points, lanes, window, overlayName, metricName }: 
         {gaps.map((g) => (
           <li key={g.start} data-legend="no-data"><span className="legend-gap" /> No hourly row in the record: {span(g.start, g.end)}, drawn as a gap, not as zero</li>
         ))}
-        {lanes.map((l, i) => (
+        {lanes.map((l) => (
           <li key={`${l.variant}-${l.start}`} data-legend-lane={l.variant}>
-            <span className={l.selected ? "legend-lane" : "legend-lane legend-lane-dashed"} /> Row {i + 1} above the plot{l.selected ? "" : " (dashed)"}: {l.text}, {span(l.start, l.end)}
+            <span className={l.selected ? "legend-lane" : `legend-lane legend-lane-dashed ${altClass(l)}`} /> {l.text}: {span(l.start, l.end)}
           </li>
         ))}
       </ul>

@@ -86,7 +86,11 @@ describe("URL state and helpers", () => {
       ["ground_stop_S2", "12:15", "13:50", false],
       ["staggered_ewr_atl", "12:15", "13:15", false],
     ]);
-    expect(lanes[2]!.text).toBe("staggered_ewr_atl: ATL, EWR released early");
+    expect(lanes.map((l) => l.text)).toEqual([
+      "Selected ground stop (S1)",
+      "Ground stop S2 (FAA statements) (ground_stop_S2)",
+      "Staggered release: ATL and EWR released early (staggered_ewr_atl)",
+    ]);
   });
 
   it("parses the limitations Markdown it needs", () => {
@@ -122,10 +126,15 @@ describe("the hero chart", () => {
     expect(legend.querySelector('[data-legend="before-window"]')).toHaveTextContent("Before the summary window: outside the model");
     expect(legend.querySelector('[data-legend="no-data"]')).toHaveTextContent("No hourly row in the record: 00:00Z to 04:00Z, drawn as a gap, not as zero");
     expect([...legend.querySelectorAll("[data-legend-lane]")].map((l) => l.textContent!.trim())).toEqual([
-      "Row 1 above the plot: Selected ground stop (S1), 12:15Z to 14:07Z",
-      "Row 2 above the plot (dashed): ground_stop_S2, 12:15Z to 13:50Z",
-      "Row 3 above the plot (dashed): staggered_ewr_atl: ATL, EWR released early, 12:15Z to 13:15Z",
+      "Selected ground stop (S1): 12:15Z to 14:07Z",
+      "Ground stop S2 (FAA statements) (ground_stop_S2): 12:15Z to 13:50Z",
+      "Staggered release: ATL and EWR released early (staggered_ewr_atl): 12:15Z to 13:15Z",
     ]);
+    expect(legend).not.toHaveTextContent(/Row \d/);
+    // the selected stop is a shaded band, the alternatives dashed outlines with their own dash patterns
+    expect(lanes[0]).toHaveClass("lane-selected");
+    expect(lanes.slice(1).every((l) => l.classList.contains("lane-alternative"))).toBe(true);
+    expect(new Set(lanes.slice(1).map((l) => l.getAttribute("class"))).size).toBe(2);
     expect(chart.querySelectorAll("rect.hover-column")).toHaveLength(BASELINE.positions.included.hourly_network.length);
   });
 
@@ -165,11 +174,20 @@ describe("the hero chart", () => {
     const hatch = chart.querySelector('[data-region="before-window"]')!;
     expect(num(hatch, "x")).toBe(CHART.left);
     expect(right(hatch)).toBeCloseTo(X("2023-01-11T12:00:00Z"), 3);
+    // the S1 band and the dashed windows: left and right edges on the time scale, top and bottom on the plot area
+    const bottom = (el: Element | null) => num(el, "y") + num(el, "height");
     const s1 = chart.querySelector('rect[data-lane="baseline"]')!;
     expect(num(s1, "x")).toBeCloseTo(X("2023-01-11T12:15:00Z"), 3);
     expect(right(s1)).toBeCloseTo(X("2023-01-11T14:07:00Z"), 3);
-    expect(right(chart.querySelector('rect[data-lane="ground_stop_S2"]'))).toBeCloseTo(X("2023-01-11T13:50:00Z"), 3);
-    expect(right(chart.querySelector('rect[data-lane="staggered_ewr_atl"]'))).toBeCloseTo(X("2023-01-11T13:15:00Z"), 3);
+    for (const [variant, end] of [["ground_stop_S2", "13:50"], ["staggered_ewr_atl", "13:15"]] as const) {
+      const lane = chart.querySelector(`rect[data-lane="${variant}"]`);
+      expect(num(lane, "x")).toBeCloseTo(X("2023-01-11T12:15:00Z"), 3);
+      expect(right(lane)).toBeCloseTo(X(`2023-01-11T${end}:00Z`), 3);
+    }
+    for (const lane of chart.querySelectorAll("rect[data-lane]")) {
+      expect(num(lane, "y")).toBe(num(window, "y"));
+      expect(bottom(lane)).toBe(bottom(window));
+    }
 
     // each hourly value sits at the middle of its hour; the D peak (12:00Z) is inside the window, not in the hatch
     const vertices = [...chart.querySelector('[data-series="D"]')!.getAttribute("d")!.matchAll(/[ML]([\d.]+),([\d.]+)/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]) }));
