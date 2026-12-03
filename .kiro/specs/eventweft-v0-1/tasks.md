@@ -99,8 +99,9 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - [x] 14.2 Incident Overview view.
   - [x] 14.3 Evidence and Timeline view, showing ground-stop candidates with their wording and precision.
   - [x] 14.4 Dependency Network view with airport → flight → tail drill-down, the edge inspector, and `position_unknown` flags.
-  - [x] 14.5 Simulation and Validation view: run controls for each scenario, run records, airport states over time, M/D series with control band, total excess departure delay minutes and excess departure delay minutes per scheduled departure, with the six cohort counts beside each, sensitivity variants, control-day decisions, the observed delay-cause diagnostic and separate modelled components, cohort counts, and the limitations panel.
+  - [x] 14.5 Simulation and Validation view: controls to re-run each frozen scenario (ground stop and no-ground-stop baseline) from its stored record and verify byte-identical output, run records, airport states over time, M/D series with control band, total excess departure delay minutes and excess departure delay minutes per scheduled departure, with the six cohort counts beside each, sensitivity variants, control-day decisions, the observed delay-cause diagnostic and separate modelled components, cohort counts, and the limitations panel.
   - _Requirements: 10.1–10.3, 11.1–11.7_
+  - _Note: launching new or modified scenarios is deferred to Butterfly Lab (post-v0.1)._
 
 - [ ] 15. Documentation and release check
   - [ ] 15.1 `docs/methodology.md` (attribution, R vs E, validation, freezing, sensitivity) and `docs/limitations.md` (including the throughput-proxy bias and `position_unknown` handling).

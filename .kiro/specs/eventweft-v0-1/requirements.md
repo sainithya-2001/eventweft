@@ -176,7 +176,8 @@ The incident is the **January 11, 2023 FAA NOTAM outage and nationwide ground st
 3. THE SYSTEM SHALL provide a **Dependency Network** view at airport level, with drill-down to an airport's flights and a single tail's rotation chain.
 4. WHEN a user selects a dependency THEN THE SYSTEM SHALL show its type, parameters, classification, and evidence.
 5. THE SYSTEM SHALL provide a **Simulation and Validation** view showing airport states over time, M, D, E per airport over time, the aggregate metrics with the six cohort counts beside each, the control-day decisions, the observed delay-cause diagnostic, and the modelled delay components.
-6. THE SYSTEM SHALL provide simulation controls to run the ground-stop scenario and the no-ground-stop baseline separately, to load the frozen baseline runs, and to show each run record.
+6. THE SYSTEM SHALL provide controls to re-run each frozen scenario (ground stop and no-ground-stop baseline) from its stored record and verify byte-identical output, to load the frozen baseline runs, and to show each run record.
+   - _Note: launching new or modified scenarios is deferred to Butterfly Lab (post-v0.1)._
 7. THE SYSTEM SHALL load the preloaded investigation without any login.
 
 ## Requirement 12 — API
