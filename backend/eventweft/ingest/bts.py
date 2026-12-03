@@ -449,7 +449,7 @@ def ingest(
         "data_quality": {"path": quality_path.name, "sha256": sha256_file(quality_path)},
         "adapter_ready": report.adapter_ready,
     }
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8", newline="\n")
     return manifest
 
 
