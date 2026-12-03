@@ -1,77 +1,202 @@
-/**
- * The network drawn as SVG on a plain projected canvas. Airports are links (Tab reaches each, Enter opens it), so the
- * canvas works from the keyboard. Edges are links for pointer users; keyboard and screen-reader users reach every edge
- * through the edge table below, so edges are kept out of the tab order.
- */
-import { formatValue, unitText } from "@/lib/format";
-import { CANVAS, hrefWith, REGION_NAMES, type NetworkParams, type ViewModel, type ViewNode } from "@/lib/network";
+"use client";
 
-function nodeName(n: ViewNode, colour: "D" | "M"): string {
+/**
+ * The network drawn as SVG on a plain projected canvas, with the Northeast enlarged beside it.
+ *
+ * Airports are links (Tab reaches each, Enter opens it). Hovering or focusing an airport shows a card with its exact
+ * values and labels, and highlights its edges in orange; the selected airport's edges stay highlighted. Edges are slate
+ * and faint otherwise. They are links for pointer users; keyboard and screen-reader users reach every edge through the
+ * edge table, so edges are kept out of the tab order. The zoom inset repeats airports already on the main canvas, so its
+ * links are kept out of the tab order too.
+ */
+import { useState } from "react";
+
+import { Labelled } from "@/components/Labelled";
+import { formatValue, unitText } from "@/lib/format";
+import { CANVAS, hrefWith, REGION_NAMES, type LabelPlacement, type NetworkParams, type ViewEdge, type ViewModel, type ViewNode } from "@/lib/network";
+
+const NAMES = { D: "D: observed excess", M: "M: modelled excess", R: "R: not reproduced" } as const;
+const CHIP_TEXT = { D: "attributed (data)", M: "attributed (model)", R: "residual" } as const;
+
+function accessibleName(n: ViewNode, colour: "D" | "M" | "R"): string {
   const v = n.value;
   const valueText = v.value === null ? "undefined" : `${formatValue(v.value, v.unit)} ${unitText(v.unit)}`;
   return (
     `${n.iata}: ${formatValue(n.scheduled.value, "flights")} scheduled departures (observed); ` +
-    `${colour} ${valueText} (${colour === "D" ? "attributed (data)" : "attributed (model)"}); ` +
+    `${colour} ${valueText} (${CHIP_TEXT[colour]}); ` +
     `${formatValue(n.unknown.value, "flights")} position-unknown departures (modelled)`
   );
 }
 
-export function NetworkCanvas({ model, params }: { model: ViewModel; params: NetworkParams }) {
-  const selectedAirport = params.airport;
-  const selectedEdge = params.edge;
-  const showLabels = params.view === "reporting";
+interface Hover {
+  iata: string;
+  where: "main" | "zoom";
+}
+
+function Label({ iata, p }: { iata: string; p: LabelPlacement }) {
   return (
-    <figure className="network-figure">
-      <svg
-        className="network-canvas"
-        viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`}
-        role="group"
-        aria-label={`Airports placed by latitude and longitude. ${model.nodes.length} airports and ${model.edges.length} rotation edges shown. The same data is in the tables below.`}
-      >
-        <title>Dependency network</title>
-        {model.boxes.map((b) => (
-          <g key={b.region} className="region" aria-hidden="true">
-            <rect x={b.x + 0.5} y={b.y + 0.5} width={b.w - 1} height={b.h - 1} rx={4} />
-            <text x={b.x + 8} y={b.y + 14} className="region-name">
-              {REGION_NAMES[b.region]}
-            </text>
-          </g>
-        ))}
-        <g className="edges">
-          {model.edges.map((e) => {
-            const selected = e.id === selectedEdge;
-            return (
-              <a key={e.id} href={hrefWith(params, { edge: e.id, airport: null, tail: null }) + "#details"} tabIndex={-1} aria-hidden="true">
-                <path d={e.path} className={selected ? "edge edge-selected" : "edge"} strokeWidth={selected ? e.width + 1.5 : e.width} data-edge={e.id}>
-                  <title>{`${e.source} to ${e.target}: ${e.rotations} rotation links (modelled), ${e.flights} scheduled flights (observed)`}</title>
-                </path>
-                <path d={e.path} className="edge-hit" />
-              </a>
-            );
-          })}
-        </g>
-        <g className="nodes">
-          {model.nodes.map((n) => {
-            const selected = n.iata === selectedAirport;
-            const name = nodeName(n, params.colour);
-            return (
-              <a key={n.iata} href={hrefWith(params, { airport: n.iata, edge: null, tail: null }) + "#details"} aria-label={name} className="node-link" data-node={n.iata}>
-                <title>{name}</title>
-                <circle cx={n.x} cy={n.y} r={n.r} fill={n.fill} className={selected ? "node node-selected" : n.value.value === null ? "node node-undefined" : "node"} />
-                {(showLabels || selected || n.reporting) && n.r > 3 ? (
-                  <text x={n.x} y={n.y - n.r - 3} className="node-label" textAnchor="middle">
-                    {n.iata}
-                  </text>
-                ) : null}
-              </a>
-            );
-          })}
-        </g>
-      </svg>
-      <figcaption className="muted small">
-        Plain equirectangular projection, no map. Airports outside the contiguous US are in insets. Node size: scheduled departures (observed).
-        Edge width: rotation links (modelled). Curves bend to the right of the direction of travel.
-      </figcaption>
-    </figure>
+    <g className="node-label-group" data-label-for={iata}>
+      {p.leader ? <line className="leader" x1={p.leader.x1} y1={p.leader.y1} x2={p.leader.x2} y2={p.leader.y2} /> : null}
+      <text x={p.x} y={p.y + 4} className="node-label" textAnchor="middle">
+        {iata}
+      </text>
+    </g>
+  );
+}
+
+function Card({ node, colour, x, y, width, height }: { node: ViewNode; colour: "D" | "M" | "R"; x: number; y: number; width: number; height: number }) {
+  const left = (x / width) * 100;
+  const top = (y / height) * 100;
+  return (
+    <div
+      className="hover-card"
+      data-hover-card={node.iata}
+      aria-hidden="true"
+      style={{ left: `${left}%`, top: `${top}%`, transform: `translate(${left > 60 ? "-105%" : "5%"}, ${top > 60 ? "-105%" : "5%"})` }}
+    >
+      <p className="hover-card-title">{node.iata}</p>
+      <p><span className="hover-card-name">{NAMES[colour]} per scheduled departure</span> <Labelled v={node.value} /></p>
+      <p><span className="hover-card-name">Scheduled departures</span> <Labelled v={node.scheduled} /></p>
+      <p><span className="hover-card-name">Position-unknown departures</span> <Labelled v={node.unknown} /></p>
+    </div>
+  );
+}
+
+function edgeClass(e: ViewEdge, active: string | null, selectedEdge: string | null): string {
+  if (e.id === selectedEdge) return "edge edge-selected";
+  if (active && (e.source === active || e.target === active)) return "edge edge-active";
+  return "edge";
+}
+
+function ordered<T extends ViewEdge>(edges: T[], active: string | null, selectedEdge: string | null): T[] {
+  const lit = (e: T) => e.id === selectedEdge || (active !== null && (e.source === active || e.target === active));
+  return [...edges.filter((e) => !lit(e)), ...edges.filter(lit)]; // highlighted edges on top
+}
+
+export function NetworkCanvas({ model, params }: { model: ViewModel; params: NetworkParams }) {
+  const [hover, setHover] = useState<Hover | null>(null);
+  const active = hover?.iata ?? params.airport;
+  const byIata = new Map(model.nodes.map((n) => [n.iata, n]));
+  const hovered = hover ? byIata.get(hover.iata) ?? null : null;
+  const nodeHref = (iata: string) => hrefWith(params, { airport: iata, edge: null, tail: null }) + "#details";
+  const edgeHref = (id: string) => hrefWith(params, { edge: id, airport: null, tail: null }) + "#details";
+  const zoom = model.zoom;
+  const zoomNode = hover?.where === "zoom" && zoom ? zoom.nodes.find((n) => n.iata === hover.iata) ?? null : null;
+
+  return (
+    <div className="canvas-row">
+      <figure className="network-figure">
+        <div className="canvas-wrap">
+          <svg
+            className="network-canvas"
+            viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`}
+            role="group"
+            aria-label={`Airports placed by latitude and longitude. ${model.nodes.length} airports and ${model.edges.length} rotation edges shown. The same data is in the tables below.`}
+          >
+            <title>Dependency network</title>
+            {model.boxes.map((b) => (
+              <g key={b.region} className="region" aria-hidden="true">
+                <rect x={b.x + 0.5} y={b.y + 0.5} width={b.w - 1} height={b.h - 1} rx={4} />
+                <text x={b.x + 8} y={b.y + 14} className="region-name">
+                  {REGION_NAMES[b.region]}
+                </text>
+              </g>
+            ))}
+            {zoom ? (
+              <g className="zoom-outline" aria-hidden="true">
+                <rect x={zoom.outline.x} y={zoom.outline.y} width={zoom.outline.w} height={zoom.outline.h} rx={3} />
+                <text x={zoom.outline.x + zoom.outline.w + 4} y={zoom.outline.y + 10} className="region-name">
+                  {zoom.name}, enlarged
+                </text>
+              </g>
+            ) : null}
+            <g className="edges">
+              {ordered(model.edges, active, params.edge).map((e) => (
+                <a key={e.id} href={edgeHref(e.id)} tabIndex={-1} aria-hidden="true">
+                  <path d={e.path} className={edgeClass(e, active, params.edge)} strokeWidth={e.id === params.edge ? e.width + 1.5 : e.width} data-edge={e.id}>
+                    <title>{`${e.source} to ${e.target}: ${e.rotations} rotation links (modelled), ${e.flights} scheduled flights (observed)`}</title>
+                  </path>
+                  <path d={e.path} className="edge-hit" />
+                </a>
+              ))}
+            </g>
+            <g className="nodes">
+              {model.nodes.map((n) => (
+                <a
+                  key={n.iata}
+                  href={nodeHref(n.iata)}
+                  aria-label={accessibleName(n, params.colour)}
+                  className="node-link"
+                  data-node={n.iata}
+                  onMouseEnter={() => setHover({ iata: n.iata, where: "main" })}
+                  onMouseLeave={() => setHover(null)}
+                  onFocus={() => setHover({ iata: n.iata, where: "main" })}
+                  onBlur={() => setHover(null)}
+                >
+                  <circle
+                    cx={n.x}
+                    cy={n.y}
+                    r={n.r}
+                    fill={n.fill}
+                    className={n.iata === params.airport ? "node node-selected" : n.value.value === null ? "node node-undefined" : "node"}
+                  />
+                </a>
+              ))}
+            </g>
+            <g className="labels" aria-hidden="true">
+              {Object.entries(model.labels).map(([iata, p]) => (
+                <Label key={iata} iata={iata} p={p} />
+              ))}
+            </g>
+          </svg>
+          {hovered && hover?.where === "main" ? <Card node={hovered} colour={params.colour} x={hovered.x} y={hovered.y} width={CANVAS.width} height={CANVAS.height} /> : null}
+        </div>
+        <figcaption className="muted small">
+          Plain equirectangular projection, no map. Airports outside the contiguous US are in insets. Node size: scheduled departures (observed). Edge width:
+          rotation links (modelled); hover or select an airport to highlight its edges. Labels that would overlap are moved out with a leader line, or left
+          to the hover card and the tables.
+        </figcaption>
+      </figure>
+      {zoom ? (
+        <figure className="zoom-figure" data-zoom={zoom.name}>
+          <div className="canvas-wrap">
+            <svg className="network-canvas zoom-canvas" viewBox={`0 0 ${zoom.width} ${zoom.height}`} aria-hidden="true">
+              <text x={8} y={14} className="region-name">
+                {zoom.name}, enlarged
+              </text>
+              <g className="edges">
+                {ordered(zoom.edges, active, params.edge).map((e) => (
+                  <a key={e.id} href={edgeHref(e.id)} tabIndex={-1}>
+                    <path d={e.zpath} className={edgeClass(e, active, params.edge)} strokeWidth={e.zwidth} data-zoom-edge={e.id} />
+                    <path d={e.zpath} className="edge-hit" />
+                  </a>
+                ))}
+              </g>
+              <g className="nodes">
+                {zoom.nodes.map((n) => (
+                  <a
+                    key={n.iata}
+                    href={nodeHref(n.iata)}
+                    tabIndex={-1}
+                    data-zoom-node={n.iata}
+                    onMouseEnter={() => setHover({ iata: n.iata, where: "zoom" })}
+                    onMouseLeave={() => setHover(null)}
+                  >
+                    <circle cx={n.zx} cy={n.zy} r={n.zr} fill={n.fill} className={n.iata === params.airport ? "node node-selected" : n.value.value === null ? "node node-undefined" : "node"} />
+                  </a>
+                ))}
+              </g>
+              <g className="labels">
+                {Object.entries(zoom.labels).map(([iata, p]) => (
+                  <Label key={iata} iata={iata} p={p} />
+                ))}
+              </g>
+            </svg>
+            {zoomNode ? <Card node={zoomNode} colour={params.colour} x={zoomNode.zx} y={zoomNode.zy} width={zoom.width} height={zoom.height} /> : null}
+          </div>
+          <figcaption className="muted small">{zoom.name}: Washington to Boston, enlarged. The same airports are on the main canvas.</figcaption>
+        </figure>
+      ) : null}
+    </div>
   );
 }

@@ -1,9 +1,11 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Labelled, LabelChip, LabelLegend, LabelledText } from "@/components/Labelled";
+import { CellValue, ColumnHeader, Labelled, LabelChip, LabelLegend, LabelledText } from "@/components/Labelled";
 import { formatValue, UNDEFINED_TEXT } from "@/lib/format";
-import { AA_TEXT, contrastRatio, DERIVED_LABELS, LABEL_KEYS, LABELS, relativeLuminance, SURFACES } from "@/lib/labels";
+import { AA_TEXT, columnLabelOf, contrastRatio, DERIVED_LABELS, LABEL_KEYS, LABELS, relativeLuminance, SURFACES } from "@/lib/labels";
+
+import { cellsWithOwnChip, unlabelledValues } from "./label-rules";
 
 const CHIP_TEXT = {
   observed: "observed",
@@ -99,6 +101,93 @@ describe("Labelled numbers", () => {
   it("labels a time that belongs to a labelled quantity", () => {
     render(<LabelledText label="attributed_data">2023-01-11 12:00Z</LabelledText>);
     expect(screen.getByText("attributed (data)")).toBeInTheDocument();
+  });
+});
+
+describe("column-level labels in tables", () => {
+  function Table({ rows }: { rows: { value: number | null; label: string; unit?: string }[] }) {
+    const column = columnLabelOf(rows);
+    return (
+      <table>
+        <thead>
+          <tr>
+            <th>Airport</th>
+            <th><ColumnHeader label={column} unit="minutes">D</ColumnHeader></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((v, i) => (
+            <tr key={i}>
+              <th>A{i}</th>
+              <td><CellValue v={v} column={column} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+
+  it("puts the chip once in the column header and none in the cells", () => {
+    const rows = [1, 2, 3].map((value) => ({ value, label: "attributed_data", unit: "minutes" }));
+    const { container } = render(<Table rows={rows} />);
+    const header = container.querySelector("thead [data-column-label]")!;
+    expect(header).toHaveAttribute("data-column-label", "attributed_data");
+    expect(header).toHaveTextContent("D (min) attributed (data)");
+    expect(container.querySelectorAll("tbody .chip")).toHaveLength(0);
+    expect(cellsWithOwnChip(container)).toEqual([]);
+    expect(unlabelledValues(container)).toEqual([]); // accepted: each value is labelled by its column
+  });
+
+  it("keeps the chip on a cell whose label differs from its column", () => {
+    const rows = [
+      { value: 1, label: "attributed_data" },
+      { value: 2, label: "attributed_data" },
+      { value: 3, label: "residual" },
+    ];
+    const { container } = render(<Table rows={rows} />);
+    expect(cellsWithOwnChip(container).map((el) => el.getAttribute("data-label"))).toEqual(["residual"]);
+    expect(unlabelledValues(container)).toEqual([]);
+  });
+
+  it("rejects a value with no chip of its own outside a labelled column", () => {
+    const { container } = render(
+      <div>
+        <CellValue v={{ value: 5, label: "observed" }} column="observed" />
+      </div>,
+    );
+    expect(unlabelledValues(container)).toEqual(['observed: "5"']);
+  });
+
+  it("rejects a column header whose chip does not match the label it declares", () => {
+    const { container } = render(
+      <table>
+        <thead>
+          <tr>
+            <th data-column-label="observed">
+              <LabelChip label="modelled" />
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <CellValue v={{ value: 5, label: "observed" }} column="observed" />
+            </td>
+          </tr>
+        </tbody>
+      </table>,
+    );
+    expect(unlabelledValues(container)).toEqual(['observed: "5"']);
+  });
+
+  it("shows an undefined cell as undefined, never 0", () => {
+    const { container } = render(<Table rows={[{ value: null, label: "attributed_data" }]} />);
+    expect(container.querySelector("tbody td")).toHaveTextContent("undefined");
+  });
+
+  it("takes the column label from the values", () => {
+    expect(columnLabelOf([{ label: "modelled" }, null, { label: "modelled" }, { label: "observed" }])).toBe("modelled");
+    expect(columnLabelOf([undefined, null])).toBeUndefined();
   });
 });
 

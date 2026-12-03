@@ -2,12 +2,14 @@
 
 /**
  * The text alternative to the canvas: the airports and the edges shown, as tables. Each table opens with a button and
- * renders its rows only when open, so a large table does not weigh on the page until someone asks for it.
+ * renders its rows only when open, so a large table does not weigh on the page until someone asks for it. Each numeric
+ * column carries its label once, in the header.
  */
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
-import { Labelled } from "@/components/Labelled";
+import { CellValue, ColumnHeader } from "@/components/Labelled";
+import { columnLabelOf } from "@/lib/labels";
 import type { LabelledValue } from "@/lib/types";
 
 export interface AirportRow {
@@ -16,6 +18,7 @@ export interface AirportRow {
   scheduled: LabelledValue;
   d: LabelledValue;
   m: LabelledValue;
+  r: LabelledValue;
   unknown: LabelledValue;
   cancelled: LabelledValue;
 }
@@ -25,8 +28,8 @@ export interface EdgeRow {
   href: string;
   source: string;
   target: string;
-  rotations: number;
-  flights: number;
+  rotations: LabelledValue;
+  flights: LabelledValue;
 }
 
 function Expandable({ id, text, initiallyOpen, children }: { id: string; text: string; initiallyOpen: boolean; children: () => ReactNode }) {
@@ -43,7 +46,19 @@ function Expandable({ id, text, initiallyOpen, children }: { id: string; text: s
   );
 }
 
+type AirportColumn = "scheduled" | "d" | "m" | "r" | "unknown" | "cancelled";
+const AIRPORT_COLUMNS: { key: AirportColumn; text: string }[] = [
+  { key: "scheduled", text: "Scheduled departures" },
+  { key: "d", text: "D per scheduled departure" },
+  { key: "m", text: "M per scheduled departure" },
+  { key: "r", text: "R per scheduled departure" },
+  { key: "unknown", text: "Position-unknown departures" },
+  { key: "cancelled", text: "Cancelled departures" },
+];
+
 export function AirportTable({ rows, initiallyOpen }: { rows: AirportRow[]; initiallyOpen: boolean }) {
+  const labels = Object.fromEntries(AIRPORT_COLUMNS.map((c) => [c.key, columnLabelOf(rows.map((r) => r[c.key]))])) as Record<AirportColumn, string | undefined>;
+  const units = Object.fromEntries(AIRPORT_COLUMNS.map((c) => [c.key, rows.find((r) => r[c.key].unit)?.[c.key].unit])) as Record<AirportColumn, string | undefined>;
   return (
     <Expandable id="airport-table" text="the airports as a table" initiallyOpen={initiallyOpen}>
       {() => (
@@ -52,22 +67,20 @@ export function AirportTable({ rows, initiallyOpen }: { rows: AirportRow[]; init
             <thead>
               <tr>
                 <th scope="col">Airport</th>
-                <th scope="col">Scheduled departures</th>
-                <th scope="col">D per scheduled departure</th>
-                <th scope="col">M per scheduled departure</th>
-                <th scope="col">Position-unknown departures</th>
-                <th scope="col">Cancelled departures</th>
+                {AIRPORT_COLUMNS.map((c) => (
+                  <th scope="col" key={c.key}>
+                    <ColumnHeader label={labels[c.key]} unit={units[c.key]}>{c.text}</ColumnHeader>
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {rows.map((n) => (
                 <tr key={n.iata} data-airport-row={n.iata}>
                   <th scope="row"><Link href={n.href}>{n.iata}</Link></th>
-                  <td><Labelled v={n.scheduled} /></td>
-                  <td><Labelled v={n.d} hideUnit /></td>
-                  <td><Labelled v={n.m} hideUnit /></td>
-                  <td><Labelled v={n.unknown} /></td>
-                  <td><Labelled v={n.cancelled} /></td>
+                  {AIRPORT_COLUMNS.map((c) => (
+                    <td key={c.key}><CellValue v={n[c.key]} column={labels[c.key]} /></td>
+                  ))}
                 </tr>
               ))}
             </tbody>
@@ -78,7 +91,9 @@ export function AirportTable({ rows, initiallyOpen }: { rows: AirportRow[]; init
   );
 }
 
-export function EdgeTable({ rows, rotationLabel, flightLabel }: { rows: EdgeRow[]; rotationLabel: string; flightLabel: string }) {
+export function EdgeTable({ rows }: { rows: EdgeRow[] }) {
+  const rotationLabel = columnLabelOf(rows.map((r) => r.rotations));
+  const flightLabel = columnLabelOf(rows.map((r) => r.flights));
   return (
     <Expandable id="edge-table" text="the edges as a table" initiallyOpen={false}>
       {() => (
@@ -87,16 +102,16 @@ export function EdgeTable({ rows, rotationLabel, flightLabel }: { rows: EdgeRow[
             <thead>
               <tr>
                 <th scope="col">Edge</th>
-                <th scope="col">Rotation links</th>
-                <th scope="col">Scheduled flights</th>
+                <th scope="col"><ColumnHeader label={rotationLabel} unit="links">Rotation links</ColumnHeader></th>
+                <th scope="col"><ColumnHeader label={flightLabel} unit="flights">Scheduled flights</ColumnHeader></th>
               </tr>
             </thead>
             <tbody>
               {rows.map((e) => (
                 <tr key={e.id} data-edge-row={e.id}>
                   <th scope="row"><Link href={e.href}>{e.source} to {e.target}</Link></th>
-                  <td><Labelled v={{ value: e.rotations, label: rotationLabel, unit: "links" }} /></td>
-                  <td><Labelled v={{ value: e.flights, label: flightLabel, unit: "flights" }} /></td>
+                  <td><CellValue v={e.rotations} column={rotationLabel} /></td>
+                  <td><CellValue v={e.flights} column={flightLabel} /></td>
                 </tr>
               ))}
             </tbody>

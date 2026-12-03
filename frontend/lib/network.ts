@@ -1,13 +1,15 @@
 /**
  * Dependency Network data (requirement 11.3 and 11.4, design 10.3).
  *
- * Airports are placed by latitude and longitude from airportsdata (served by the API) on a plain equirectangular canvas,
- * with no map tiles. Airports outside the contiguous US go into insets (Alaska, Hawaii, Pacific, Caribbean). An airport
- * airportsdata does not list has no location and is listed as not placed.
+ * Airports are placed by latitude and longitude (airportsdata, or the documented override table, served by the API) on a
+ * plain equirectangular canvas with no map tiles. Airports outside the contiguous US go into insets, and the dense
+ * Northeast corridor gets an enlarged zoom inset. Labels are placed so they do not overlap, with leader lines when they
+ * have to move away from their airport; a label that cannot be placed is left to the hover card and the tables.
  *
- * Node colour is D or M per scheduled departure over the summary window, from the baseline validation record's
- * per-airport totals (the committed bundle, so it works on a fresh clone). Node size is scheduled departures. Edges are
- * the aircraft-flow edges with at least one rotation link; width is the number of rotation links.
+ * Node colour is D, M or R per scheduled departure over the summary window, from the baseline validation record's
+ * per-airport totals (the committed bundle, so it works on a fresh clone). D and M share a sequential scale; R has its own
+ * diverging scale centred on 0. Node size is scheduled departures. Edges are the aircraft-flow edges with at least the
+ * threshold number of rotation links; width is the number of rotation links.
  *
  * All view state lives in the URL, so every selection is a link: it works from the keyboard and without client code.
  */
@@ -29,7 +31,7 @@ export interface Evidence {
 export interface NetworkNode {
   id: string;
   iata: string;
-  location: { lat: LabelledValue | null; lon: LabelledValue | null; source: string; note?: string };
+  location: { lat: LabelledValue | null; lon: LabelledValue | null; source: string | null; note?: string };
   scheduled_departures: LabelledValue;
   scheduled_arrivals: LabelledValue;
   cancelled_departures: LabelledValue;
@@ -124,7 +126,7 @@ export interface TailDetail {
   note: string;
 }
 
-type PerDeparture = Record<"D" | "M", LabelledValue>;
+type PerDeparture = Record<"D" | "M" | "R", LabelledValue>;
 
 export interface AirportWindow {
   airport: string;
@@ -143,7 +145,7 @@ export interface ValidationDetail {
 // --- URL state --------------------------------------------------------------------------------------------------
 
 export type ViewMode = "reporting" | "all";
-export type Colour = "D" | "M";
+export type Colour = "D" | "M" | "R";
 
 export interface NetworkParams {
   view: ViewMode;
@@ -154,8 +156,9 @@ export interface NetworkParams {
   tail: string | null;
 }
 
-export const DEFAULT_THRESHOLD = 5;
-export const DEFAULTS: NetworkParams = { view: "reporting", colour: "D", threshold: DEFAULT_THRESHOLD, airport: null, edge: null, tail: null };
+/** Edges with fewer rotation links than this are hidden; each view has its own default, and both are adjustable. */
+export const DEFAULT_THRESHOLD: Record<ViewMode, number> = { reporting: 10, all: 5 };
+export const DEFAULTS: NetworkParams = { view: "reporting", colour: "D", threshold: DEFAULT_THRESHOLD.reporting, airport: null, edge: null, tail: null };
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -164,10 +167,11 @@ function one(v: string | string[] | undefined): string | undefined {
 }
 
 export function parseParams(sp: SearchParams): NetworkParams {
-  const view = one(sp.view) === "all" ? "all" : "reporting";
-  const colour = one(sp.colour) === "M" ? "M" : "D";
+  const view: ViewMode = one(sp.view) === "all" ? "all" : "reporting";
+  const c = one(sp.colour);
+  const colour: Colour = c === "M" || c === "R" ? c : "D";
   const t = Number.parseInt(one(sp.threshold) ?? "", 10);
-  const threshold = Number.isFinite(t) && t >= 1 && t <= 1000 ? t : DEFAULT_THRESHOLD;
+  const threshold = Number.isFinite(t) && t >= 1 && t <= 1000 ? t : DEFAULT_THRESHOLD[view];
   const code = (one(sp.airport) ?? "").toUpperCase();
   const tail = (one(sp.tail) ?? "").toUpperCase();
   const edge = one(sp.edge) ?? "";
@@ -181,13 +185,17 @@ export function parseParams(sp: SearchParams): NetworkParams {
   };
 }
 
-/** A link to the network view with some state changed. Default values are left out, so links stay short. */
+/**
+ * A link to the network view with some state changed. Default values are left out, so links stay short. Switching the
+ * view resets the threshold to that view's default unless the change sets one.
+ */
 export function hrefWith(params: NetworkParams, change: Partial<NetworkParams> = {}): string {
-  const p = { ...params, ...change };
+  const switched = change.view !== undefined && change.view !== params.view && change.threshold === undefined;
+  const p = { ...params, ...change, ...(switched ? { threshold: DEFAULT_THRESHOLD[change.view!] } : {}) };
   const q = new URLSearchParams();
   if (p.view !== DEFAULTS.view) q.set("view", p.view);
   if (p.colour !== DEFAULTS.colour) q.set("colour", p.colour);
-  if (p.view === "all" && p.threshold !== DEFAULTS.threshold) q.set("threshold", String(p.threshold));
+  if (p.threshold !== DEFAULT_THRESHOLD[p.view]) q.set("threshold", String(p.threshold));
   if (p.airport) q.set("airport", p.airport);
   if (p.edge) q.set("edge", p.edge);
   if (p.tail) q.set("tail", p.tail);
@@ -280,7 +288,28 @@ export function boxesFor(regions: Set<Region>): Box[] {
   return boxes;
 }
 
-/** Equirectangular, with x scaled by the cosine of the region's mean latitude, fitted into each region's box. */
+/** Fit points into one box: equirectangular, x scaled by the cosine of the mean latitude, north up, aspect kept. */
+export function fit(points: Placed[], box: { x: number; y: number; w: number; h: number }, pad: number, top = 0): Map<string, { x: number; y: number }> {
+  const out = new Map<string, { x: number; y: number }>();
+  if (points.length === 0) return out;
+  const meanLat = points.reduce((s, p) => s + p.lat, 0) / points.length;
+  const k = Math.cos((meanLat * Math.PI) / 180);
+  const xy = points.map((p) => ({ iata: p.iata, px: (p.lon > 0 ? p.lon - 360 : p.lon) * k, py: -p.lat }));
+  const minX = Math.min(...xy.map((q) => q.px));
+  const maxX = Math.max(...xy.map((q) => q.px));
+  const minY = Math.min(...xy.map((q) => q.py));
+  const maxY = Math.max(...xy.map((q) => q.py));
+  const dx = maxX - minX;
+  const dy = maxY - minY;
+  const scale = Math.min(dx > 0 ? (box.w - 2 * pad) / dx : Infinity, dy > 0 ? (box.h - 2 * pad - top) / dy : Infinity);
+  const s = Number.isFinite(scale) ? scale : 0;
+  const cx = box.x + box.w / 2;
+  const cy = box.y + top + (box.h - top) / 2;
+  for (const q of xy) out.set(q.iata, { x: cx + (q.px - (minX + maxX) / 2) * s, y: cy + (q.py - (minY + maxY) / 2) * s });
+  return out;
+}
+
+/** Every point projected into its region's box. */
 export function project(points: Placed[]): { positions: Map<string, { x: number; y: number; region: Region }>; boxes: Box[] } {
   const byRegion = new Map<Region, Placed[]>();
   for (const p of points) {
@@ -290,34 +319,13 @@ export function project(points: Placed[]): { positions: Map<string, { x: number;
   const boxes = boxesFor(new Set(byRegion.keys()));
   const positions = new Map<string, { x: number; y: number; region: Region }>();
   for (const box of boxes) {
-    const group = byRegion.get(box.region) ?? [];
-    if (group.length === 0) continue;
-    const meanLat = group.reduce((s, p) => s + p.lat, 0) / group.length;
-    const k = Math.cos((meanLat * Math.PI) / 180);
-    const xy = group.map((p) => ({ iata: p.iata, px: (p.lon > 0 ? p.lon - 360 : p.lon) * k, py: -p.lat }));
-    const minX = Math.min(...xy.map((q) => q.px));
-    const maxX = Math.max(...xy.map((q) => q.px));
-    const minY = Math.min(...xy.map((q) => q.py));
-    const maxY = Math.max(...xy.map((q) => q.py));
-    const pad = box.region === "conus" ? PAD : PAD * 0.8;
-    const dx = maxX - minX;
-    const dy = maxY - minY;
-    const scale = Math.min(dx > 0 ? (box.w - 2 * pad) / dx : Infinity, dy > 0 ? (box.h - 2 * pad - 14) / dy : Infinity);
-    const s = Number.isFinite(scale) ? scale : 0;
-    const cx = box.x + box.w / 2;
-    const cy = box.y + 14 + (box.h - 14) / 2;
-    for (const q of xy) {
-      positions.set(q.iata, {
-        x: cx + (q.px - (minX + maxX) / 2) * s,
-        y: cy + (q.py - (minY + maxY) / 2) * s,
-        region: box.region,
-      });
-    }
+    const fitted = fit(byRegion.get(box.region) ?? [], box, box.region === "conus" ? PAD : PAD * 0.8, 14);
+    for (const [iata, p] of fitted) positions.set(iata, { ...p, region: box.region });
   }
   return { positions, boxes };
 }
 
-// --- colour ---------------------------------------------------------------------------------------------------------
+// --- colour scales ------------------------------------------------------------------------------------------------
 
 export interface Bin {
   lo: number | null; // null: open below
@@ -325,26 +333,132 @@ export interface Bin {
   colour: string;
 }
 
-/** Shared by D and M, so the two colourings can be compared. Minutes per scheduled departure over the summary window. */
-export const BINS: Bin[] = [
-  { lo: null, hi: 0, colour: "#a99cf0" },
-  { lo: 0, hi: 15, colour: "#3a72a8" },
-  { lo: 15, hi: 30, colour: "#4a95c8" },
-  { lo: 30, hi: 60, colour: "#6cbfe0" },
-  { lo: 60, hi: 100, colour: "#a5e2f0" },
-  { lo: 100, hi: null, colour: "#e8fafd" },
-];
+export interface Scale {
+  kind: "sequential" | "diverging";
+  bins: Bin[];
+}
+
+/**
+ * D and M per scheduled departure: one sequential scale, dark to bright cyan, in clearly separated lightness steps
+ * (CIE L* about 14 apart). Amber and red stay reserved for warnings.
+ */
+export const SEQUENTIAL: Scale = {
+  kind: "sequential",
+  bins: [
+    { lo: null, hi: 0, colour: "#0e3440" },
+    { lo: 0, hi: 15, colour: "#105a6b" },
+    { lo: 15, hi: 30, colour: "#0f8298" },
+    { lo: 30, hi: 60, colour: "#21abc4" },
+    { lo: 60, hi: 100, colour: "#5fd3e6" },
+    { lo: 100, hi: null, colour: "#bff3fb" },
+  ],
+};
+
+/**
+ * R per scheduled departure (observed excess not reproduced): a diverging scale centred on 0. Positive R (the model
+ * reproduces less than observed) is pink, from the residual family; negative R (the model gives more) is blue-violet.
+ */
+export const DIVERGING: Scale = {
+  kind: "diverging",
+  bins: [
+    { lo: null, hi: -30, colour: "#3f45a8" },
+    { lo: -30, hi: -10, colour: "#6a70d6" },
+    { lo: -10, hi: -2, colour: "#a3a7ec" },
+    { lo: -2, hi: 2, colour: "#c2c8d4" },
+    { lo: 2, hi: 10, colour: "#f3a9d2" },
+    { lo: 10, hi: 30, colour: "#e06aac" },
+    { lo: 30, hi: null, colour: "#a83a86" },
+  ],
+};
+
 export const UNDEFINED_FILL = "#4b5368";
 
-export function binOf(value: number | null): number | null {
+export function scaleFor(colour: Colour): Scale {
+  return colour === "R" ? DIVERGING : SEQUENTIAL;
+}
+
+export function binOf(value: number | null, scale: Scale = SEQUENTIAL): number | null {
   if (value === null || Number.isNaN(value)) return null;
-  const i = BINS.findIndex((b) => (b.lo === null || value >= b.lo) && (b.hi === null || value < b.hi));
+  const i = scale.bins.findIndex((b) => (b.lo === null || value >= b.lo) && (b.hi === null || value < b.hi));
   return i < 0 ? null : i;
 }
 
-export function fillFor(value: number | null): string {
-  const i = binOf(value);
-  return i === null ? UNDEFINED_FILL : (BINS[i]?.colour ?? UNDEFINED_FILL);
+export function fillFor(value: number | null, scale: Scale = SEQUENTIAL): string {
+  const i = binOf(value, scale);
+  return i === null ? UNDEFINED_FILL : (scale.bins[i]?.colour ?? UNDEFINED_FILL);
+}
+
+// --- labels ---------------------------------------------------------------------------------------------------------
+
+export interface LabelPlacement {
+  x: number; // text anchor point (middle of the text), baseline-adjusted by the renderer
+  y: number;
+  leader: { x1: number; y1: number; x2: number; y2: number } | null;
+}
+
+const CHAR_W = 6.8;
+const LABEL_H = 13;
+const DIRECTIONS: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
+const GAPS = [3, 12, 22, 34];
+
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function rectsOverlap(a: Rect, b: Rect): boolean {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
+function circleHitsRect(cx: number, cy: number, r: number, b: Rect): boolean {
+  const nx = Math.max(b.x, Math.min(cx, b.x + b.w));
+  const ny = Math.max(b.y, Math.min(cy, b.y + b.h));
+  return (cx - nx) ** 2 + (cy - ny) ** 2 < r * r;
+}
+
+/**
+ * Greedy placement, biggest airports first: each label tries eight directions at growing distances and takes the first
+ * spot that overlaps no placed label, no airport and no canvas edge. A label moved away from its airport gets a leader
+ * line. A label with no free spot is not drawn (the hover card and the tables still name the airport).
+ */
+export function placeLabels(
+  nodes: { iata: string; x: number; y: number; r: number }[],
+  wanted: Set<string>,
+  bounds: Rect,
+  avoid: Rect[] = [],
+): Map<string, LabelPlacement> {
+  const placed: Rect[] = [...avoid];
+  const out = new Map<string, LabelPlacement>();
+  const order = nodes.filter((n) => wanted.has(n.iata)).sort((a, b) => b.r - a.r || a.iata.localeCompare(b.iata));
+  for (const n of order) {
+    const w = n.iata.length * CHAR_W + 4;
+    let done = false;
+    for (const gap of GAPS) {
+      for (const [dx, dy] of DIRECTIONS) {
+        const cx = n.x + dx * (n.r + gap + w / 2);
+        const cy = n.y + dy * (n.r + gap + LABEL_H / 2);
+        const rect = { x: cx - w / 2, y: cy - LABEL_H / 2, w, h: LABEL_H };
+        if (rect.x < bounds.x || rect.y < bounds.y || rect.x + rect.w > bounds.x + bounds.w || rect.y + rect.h > bounds.y + bounds.h) continue;
+        if (placed.some((p) => rectsOverlap(p, rect))) continue;
+        if (nodes.some((m) => circleHitsRect(m.x, m.y, m.r + 1, rect))) continue;
+        placed.push(rect);
+        let leader: LabelPlacement["leader"] = null;
+        if (gap > GAPS[0]!) {
+          const len = Math.hypot(cx - n.x, cy - n.y) || 1;
+          const tx = Math.max(rect.x, Math.min(n.x, rect.x + rect.w));
+          const ty = Math.max(rect.y, Math.min(n.y, rect.y + rect.h));
+          leader = { x1: n.x + ((cx - n.x) / len) * n.r, y1: n.y + ((cy - n.y) / len) * n.r, x2: tx, y2: ty };
+        }
+        out.set(n.iata, { x: cx, y: cy, leader });
+        done = true;
+        break;
+      }
+      if (done) break;
+    }
+  }
+  return out;
 }
 
 // --- the drawn model ----------------------------------------------------------------------------------------------
@@ -354,14 +468,17 @@ export interface ViewNode {
   x: number;
   y: number;
   r: number;
+  lat: number;
+  lon: number;
   region: Region;
   reporting: boolean;
   scheduled: LabelledValue;
   unknown: LabelledValue;
   cancelled: LabelledValue;
-  value: LabelledValue; // D or M per scheduled departure, labelled
+  value: LabelledValue; // the coloured quantity (D, M or R per scheduled departure), labelled
   d: LabelledValue;
   m: LabelledValue;
+  rv: LabelledValue;
   fill: string;
 }
 
@@ -375,19 +492,45 @@ export interface ViewEdge {
   width: number;
 }
 
+export interface Zoom {
+  name: string;
+  width: number;
+  height: number;
+  outline: Rect; // where the zoomed area is on the main canvas
+  nodes: (ViewNode & { zx: number; zy: number; zr: number })[];
+  edges: (ViewEdge & { zpath: string; zwidth: number })[];
+  labels: Record<string, LabelPlacement>;
+}
+
 export interface ViewModel {
   nodes: ViewNode[];
   edges: ViewEdge[];
   boxes: Box[];
+  labels: Record<string, LabelPlacement>;
+  zoom: Zoom | null;
   unplaced: { iata: string; note: string }[];
   reportingSource: "validation" | "computed";
   reporting: string[];
+  shownBeforeThreshold: number;
   hiddenBelowThreshold: number;
   colouredBy: Colour;
 }
 
-const UNDEFINED_D: LabelledValue = { value: null, label: "attributed_data", unit: "minutes per scheduled departure" };
-const UNDEFINED_M: LabelledValue = { value: null, label: "attributed_model", unit: "minutes per scheduled departure" };
+/** The Northeast corridor (Washington to Boston), enlarged in its own inset. */
+export const NORTHEAST = { name: "Northeast", latMin: 38.3, latMax: 43.2, lonMin: -78.2, lonMax: -70.3 } as const;
+export const ZOOM_SIZE = { width: 360, height: 300 } as const;
+const ZOOM_BOX: Rect = { x: 0, y: 0, w: ZOOM_SIZE.width, h: ZOOM_SIZE.height };
+const CANVAS_BOX: Rect = { x: 0, y: 0, w: CANVAS.width, h: CANVAS.height };
+
+export function inNortheast(lat: number, lon: number): boolean {
+  return lat >= NORTHEAST.latMin && lat <= NORTHEAST.latMax && lon >= NORTHEAST.lonMin && lon <= NORTHEAST.lonMax;
+}
+
+const UNDEFINED: Record<Colour, LabelledValue> = {
+  D: { value: null, label: "attributed_data", unit: "minutes per scheduled departure" },
+  M: { value: null, label: "attributed_model", unit: "minutes per scheduled departure" },
+  R: { value: null, label: "residual", unit: "minutes per scheduled departure" },
+};
 
 /** The busiest airports on the incident day, the same rule the config states (ties by code). */
 export function busiest(nodes: NetworkNode[], n: number): string[] {
@@ -409,17 +552,36 @@ export function edgePath(a: { x: number; y: number }, b: { x: number; y: number 
   return `M${a.x.toFixed(1)},${a.y.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`;
 }
 
+function buildZoom(nodes: ViewNode[], edges: ViewEdge[], params: NetworkParams): Zoom | null {
+  const inside = nodes.filter((n) => n.region === "conus" && inNortheast(n.lat, n.lon));
+  if (inside.length < 2) return null;
+  const pad = 26;
+  const fitted = fit(inside.map((n) => ({ iata: n.iata, lat: n.lat, lon: n.lon })), ZOOM_BOX, pad);
+  const grow = params.view === "reporting" ? 1.0 : 1.3;
+  const zn = inside.map((n) => ({ ...n, zx: fitted.get(n.iata)!.x, zy: fitted.get(n.iata)!.y, zr: Math.max(3, n.r * grow) }));
+  const at = new Map(zn.map((n) => [n.iata, n]));
+  const ze = edges
+    .filter((e) => at.has(e.source) && at.has(e.target))
+    .map((e) => ({ ...e, zpath: edgePath({ x: at.get(e.source)!.zx, y: at.get(e.source)!.zy }, { x: at.get(e.target)!.zx, y: at.get(e.target)!.zy }), zwidth: e.width }));
+  const xs = inside.map((n) => n.x);
+  const ys = inside.map((n) => n.y);
+  const m = 10;
+  const outline = { x: Math.min(...xs) - m, y: Math.min(...ys) - m, w: Math.max(...xs) - Math.min(...xs) + 2 * m, h: Math.max(...ys) - Math.min(...ys) + 2 * m };
+  const labels = placeLabels(zn.map((n) => ({ iata: n.iata, x: n.zx, y: n.zy, r: n.zr })), new Set(zn.map((n) => n.iata)), ZOOM_BOX);
+  return { name: NORTHEAST.name, ...ZOOM_SIZE, outline, nodes: zn, edges: ze, labels: Object.fromEntries(labels) };
+}
+
 export function buildModel(network: Network, validation: ValidationDetail | null, params: NetworkParams): ViewModel {
   const perAirport = new Map<string, AirportWindow>();
   for (const a of validation?.positions.included.airports_over_window ?? []) perAirport.set(a.airport, a);
   const fromValidation = validation?.positions.included.reporting_airports.airports ?? null;
   const reporting = fromValidation ?? busiest(network.nodes, 30);
   const reportingSet = new Set(reporting);
+  const scale = scaleFor(params.colour);
 
-  const placed = network.nodes.filter((n) => n.location.lat?.value != null && n.location.lon?.value != null);
-  const unplaced = network.nodes
-    .filter((n) => !(n.location.lat?.value != null && n.location.lon?.value != null))
-    .map((n) => ({ iata: n.iata, note: n.location.note ?? "no location" }));
+  const located = (n: NetworkNode) => n.location.lat?.value != null && n.location.lon?.value != null;
+  const placed = network.nodes.filter(located);
+  const unplaced = network.nodes.filter((n) => !located(n)).map((n) => ({ iata: n.iata, note: n.location.note ?? "no location" }));
   const visible = params.view === "reporting" ? placed.filter((n) => reportingSet.has(n.iata)) : placed;
   const { positions, boxes } = project(visible.map((n) => ({ iata: n.iata, lat: n.location.lat!.value!, lon: n.location.lon!.value! })));
 
@@ -429,14 +591,16 @@ export function buildModel(network: Network, validation: ValidationDetail | null
   const nodes: ViewNode[] = visible.map((n) => {
     const p = positions.get(n.iata)!;
     const w = perAirport.get(n.iata)?.excess_departure_delay_minutes_per_scheduled_departure;
-    const d = w?.D ?? UNDEFINED_D;
-    const m = w?.M ?? UNDEFINED_M;
-    const value = params.colour === "D" ? d : m;
+    const d = w?.D ?? UNDEFINED.D;
+    const m = w?.M ?? UNDEFINED.M;
+    const rv = w?.R ?? UNDEFINED.R;
+    const value = params.colour === "D" ? d : params.colour === "M" ? m : rv;
     return {
       iata: n.iata, x: p.x, y: p.y, region: p.region, reporting: reportingSet.has(n.iata),
+      lat: n.location.lat!.value!, lon: n.location.lon!.value!,
       r: rMin + (rMax - rMin) * Math.sqrt((n.scheduled_departures.value ?? 0) / maxSched),
       scheduled: n.scheduled_departures, unknown: n.position_unknown_departures, cancelled: n.cancelled_departures,
-      value, d, m, fill: fillFor(value.value),
+      value, d, m, rv, fill: fillFor(value.value, scale),
     };
   }); // fmt: skip
 
@@ -446,7 +610,7 @@ export function buildModel(network: Network, validation: ValidationDetail | null
     const t = at.get(e.target.replace("airport:", ""));
     return s && t && s !== t && (e.parameters.rotation_links.value ?? 0) > 0;
   });
-  const kept = params.view === "all" ? candidates.filter((e) => (e.parameters.rotation_links.value ?? 0) >= params.threshold) : candidates;
+  const kept = candidates.filter((e) => (e.parameters.rotation_links.value ?? 0) >= params.threshold);
   const maxRot = Math.max(1, ...kept.map((e) => e.parameters.rotation_links.value ?? 0));
   const edges: ViewEdge[] = kept
     .map((e) => {
@@ -455,13 +619,19 @@ export function buildModel(network: Network, validation: ValidationDetail | null
       const rotations = e.parameters.rotation_links.value ?? 0;
       return {
         id: e.id, source, target, rotations, flights: e.parameters.scheduled_flights.value ?? 0,
-        path: edgePath(at.get(source)!, at.get(target)!), width: 0.6 + 3.4 * (rotations / maxRot),
+        path: edgePath(at.get(source)!, at.get(target)!), width: 0.8 + 3.2 * (rotations / maxRot),
       };
     })
     .sort((a, b) => a.rotations - b.rotations || a.id.localeCompare(b.id)); // thick edges drawn last, on top
+
+  const zoom = buildZoom(nodes, edges, params);
+  const zoomed = new Set(zoom?.nodes.map((n) => n.iata) ?? []);
+  // Main-canvas labels: the reporting airports (and the selected one) outside the zoomed area, which has its own labels.
+  const wanted = new Set(nodes.filter((n) => (n.reporting || n.iata === params.airport) && !zoomed.has(n.iata)).map((n) => n.iata));
+  const labels = placeLabels(nodes, wanted, CANVAS_BOX, zoom ? [zoom.outline] : []);
   return {
-    nodes, edges, boxes, unplaced,
+    nodes, edges, boxes, labels: Object.fromEntries(labels), zoom, unplaced,
     reportingSource: fromValidation ? "validation" : "computed",
-    reporting, hiddenBelowThreshold: candidates.length - kept.length, colouredBy: params.colour,
+    reporting, shownBeforeThreshold: candidates.length, hiddenBelowThreshold: candidates.length - kept.length, colouredBy: params.colour,
   }; // fmt: skip
 }

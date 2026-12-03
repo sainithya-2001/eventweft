@@ -4,19 +4,22 @@
  */
 import Link from "next/link";
 
-import { Labelled, LabelledRange } from "@/components/Labelled";
+import { CellValue, ColumnHeader, LabelChip, Labelled } from "@/components/Labelled";
 import { AirportTable, EdgeTable } from "@/components/network/DataTables";
 import { FlightsTable } from "@/components/network/FlightsTable";
 import { NetworkCanvas } from "@/components/network/NetworkCanvas";
 import { ArtifactsMissing, Result } from "@/components/Notice";
 import { chainText, COMPONENTS, toRows } from "@/lib/flights";
-import { formatUtc, formatUtcTime } from "@/lib/format";
+import { formatUtc, formatUtcTime, formatValue } from "@/lib/format";
+import { columnLabelOf } from "@/lib/labels";
 import {
-  BINS,
   buildModel,
+  DEFAULT_THRESHOLD,
   hrefWith,
+  scaleFor,
   UNDEFINED_FILL,
   type AirportDetail,
+  type Colour,
   type Dependency,
   type Evidence,
   type Network,
@@ -27,7 +30,11 @@ import {
 } from "@/lib/network";
 import type { LabelledValue } from "@/lib/types";
 
-const PER_DEPARTURE = "minutes per scheduled departure";
+const COLOUR_TEXT: Record<Colour, { button: string; name: string; label: string }> = {
+  D: { button: "Colour by D", name: "D: observed excess", label: "attributed_data" },
+  M: { button: "Colour by M", name: "M: modelled excess", label: "attributed_model" },
+  R: { button: "Colour by R (not reproduced)", name: "R: observed excess not reproduced", label: "residual" },
+};
 
 function Controls({ params, model }: { params: NetworkParams; model: ViewModel }) {
   return (
@@ -41,50 +48,62 @@ function Controls({ params, model }: { params: NetworkParams; model: ViewModel }
         </Link>
       </div>
       <div className="toggle" role="group" aria-label="Node colour">
-        <Link className="toggle-button" aria-current={params.colour === "D" ? "true" : undefined} href={hrefWith(params, { colour: "D" })}>
-          Colour by D
-        </Link>
-        <Link className="toggle-button" aria-current={params.colour === "M" ? "true" : undefined} href={hrefWith(params, { colour: "M" })}>
-          Colour by M
-        </Link>
+        {(["D", "M", "R"] as const).map((c) => (
+          <Link key={c} className="toggle-button" aria-current={params.colour === c ? "true" : undefined} href={hrefWith(params, { colour: c })}>
+            {COLOUR_TEXT[c].button}
+          </Link>
+        ))}
       </div>
-      {params.view === "all" ? (
-        <form className="threshold" action="/network" method="get">
-          <input type="hidden" name="view" value="all" />
-          {params.colour !== "D" ? <input type="hidden" name="colour" value={params.colour} /> : null}
-          <label>
-            Hide edges with fewer rotation links than{" "}
-            <input type="number" name="threshold" min={1} max={1000} defaultValue={params.threshold} />
-          </label>{" "}
-          <button type="submit">Apply</button>
-          <span className="muted small block">
-            {model.hiddenBelowThreshold} edges hidden below the threshold.
-          </span>
-        </form>
-      ) : null}
+      <form className="threshold" action="/network" method="get">
+        {params.view !== "reporting" ? <input type="hidden" name="view" value={params.view} /> : null}
+        {params.colour !== "D" ? <input type="hidden" name="colour" value={params.colour} /> : null}
+        <label>
+          Show edges with at least{" "}
+          <input type="number" name="threshold" min={1} max={1000} defaultValue={params.threshold} aria-describedby="threshold-note" /> rotation links
+        </label>{" "}
+        <button type="submit">Apply</button>
+        <span id="threshold-note" className="muted small block">
+          {model.edges.length} of {model.shownBeforeThreshold} edges shown; default {DEFAULT_THRESHOLD[params.view]} in this view.
+        </span>
+      </form>
     </div>
   );
 }
 
+/** One header line with the unit and label chip, then a compact colour bar with the bin edges under it. */
 function Legend({ params }: { params: NetworkParams }) {
-  const label = params.colour === "D" ? "attributed_data" : "attributed_model";
-  const name = params.colour === "D" ? "D: observed excess" : "M: modelled excess";
+  const text = COLOUR_TEXT[params.colour];
+  const scale = scaleFor(params.colour);
+  const n = scale.bins.length;
+  const edges = scale.bins.slice(1).map((b) => b.lo!);
   return (
-    <section className="network-legend" aria-labelledby="legend-title">
-      <h3 id="legend-title">Node colour: {name} per scheduled departure, over the summary window</h3>
-      <ul>
-        {BINS.map((b, i) => (
-          <li key={i} data-bin={i}>
-            <span className="swatch" style={{ backgroundColor: b.colour }} aria-hidden="true" />
-            <LabelledRange lo={b.lo} hi={b.hi} label={label} unit={PER_DEPARTURE} />
-          </li>
+    <section className="network-legend" aria-labelledby="legend-title" data-scale={scale.kind}>
+      <h3 id="legend-title" className="legend-header">
+        <span>{text.name} per scheduled departure, summary window</span> <span className="labelled-unit">(min / scheduled departure)</span>{" "}
+        <LabelChip label={text.label} />
+      </h3>
+      <div className="colour-bar" role="img" aria-label={`Colour scale with bin edges at ${edges.map((e) => formatValue(e, "minutes")).join(", ")} minutes per scheduled departure.`}>
+        {scale.bins.map((b, i) => (
+          <span key={i} className="colour-bar-step" data-bin={i} style={{ backgroundColor: b.colour }} />
         ))}
-        <li data-bin="undefined">
-          <span className="swatch swatch-undefined" style={{ backgroundColor: UNDEFINED_FILL }} aria-hidden="true" />
-          <span className="labelled-value labelled-undefined">undefined</span> <span className="muted small">no scheduled departure in the window, or no validation record</span>
-        </li>
-      </ul>
-      <p className="muted small">The bins are the same for D and M, so the two colourings can be compared.</p>
+      </div>
+      <div className="colour-bar-ticks" aria-hidden="true">
+        {edges.map((e, i) => (
+          <span key={i} className="colour-bar-tick" style={{ left: `${((i + 1) / n) * 100}%` }}>
+            {formatValue(e, "minutes")}
+          </span>
+        ))}
+      </div>
+      <p className="legend-undefined small">
+        <span className="swatch swatch-undefined" style={{ backgroundColor: UNDEFINED_FILL }} aria-hidden="true" /> undefined: no scheduled departure in the
+        window, or no validation record
+      </p>
+      <p className="muted small">
+        {scale.kind === "sequential"
+          ? "D and M share this scale, dark to bright, so the two colourings compare directly."
+          : "Diverging, centred on 0. Pink: the model reproduces less excess than observed. Blue-violet: the model gives more."}{" "}
+        Hover or focus an airport for its exact value.
+      </p>
     </section>
   );
 }
@@ -187,16 +206,21 @@ function AirportPanel({ detail, network, params }: { detail: AirportDetail; netw
   );
 }
 
-function SimCell({ v }: { v: { sim_start_utc: string; departure_delay: LabelledValue } | null }) {
-  if (!v) return <span className="muted">not in the run</span>;
-  return (
-    <>
-      <time dateTime={v.sim_start_utc} title={v.sim_start_utc}>{formatUtcTime(v.sim_start_utc)}</time> <Labelled v={v.departure_delay} />
-    </>
-  );
-}
+const UNDEFINED_TIME = <span className="muted">not in the run</span>;
 
 function TailPanel({ detail }: { detail: TailDetail }) {
+  const observed = columnLabelOf(detail.chain.map((f) => f.observed_departure_delay));
+  const base = columnLabelOf(detail.chain.map((f) => f.simulated?.no_outage?.departure_delay));
+  const outage = columnLabelOf(detail.chain.map((f) => f.simulated?.outage?.departure_delay));
+  const comps = columnLabelOf(detail.chain.flatMap((f) => COMPONENTS.map((c) => f.simulated?.outage?.components[c])));
+  const delay = (v: { sim_start_utc: string; departure_delay: LabelledValue } | null | undefined, column: string | undefined) =>
+    v ? (
+      <>
+        <time dateTime={v.sim_start_utc} title={v.sim_start_utc}>{formatUtcTime(v.sim_start_utc)}</time> <CellValue v={v.departure_delay} column={column} />
+      </>
+    ) : (
+      UNDEFINED_TIME
+    );
   return (
     <section className="panel" id="tail" aria-labelledby="tail-title" data-tail-panel={detail.tail}>
       <h2 id="tail-title">Aircraft {detail.tail}: rotation chain, observed against simulated</h2>
@@ -206,10 +230,10 @@ function TailPanel({ detail }: { detail: TailDetail }) {
             <tr>
               <th scope="col">Flight</th>
               <th scope="col">Scheduled departure</th>
-              <th scope="col">Observed departure</th>
-              <th scope="col">Simulated, no ground stop</th>
-              <th scope="col">Simulated, ground stop</th>
-              <th scope="col">Delay components (ground stop)</th>
+              <th scope="col"><ColumnHeader label={observed} unit="minutes">Observed departure, delay</ColumnHeader></th>
+              <th scope="col"><ColumnHeader label={base} unit="minutes">Simulated, no ground stop, delay</ColumnHeader></th>
+              <th scope="col"><ColumnHeader label={outage} unit="minutes">Simulated, ground stop, delay</ColumnHeader></th>
+              <th scope="col"><ColumnHeader label={comps} unit="minutes">Delay components (ground stop)</ColumnHeader></th>
               <th scope="col">Chain status</th>
             </tr>
           </thead>
@@ -225,15 +249,17 @@ function TailPanel({ detail }: { detail: TailDetail }) {
                   <td><time dateTime={f.sched_dep_utc}>{formatUtc(f.sched_dep_utc)}</time></td>
                   <td>
                     {f.actual_dep_utc ? <time dateTime={f.actual_dep_utc}>{formatUtcTime(f.actual_dep_utc)}</time> : <span className="muted">none</span>}{" "}
-                    <Labelled v={f.observed_departure_delay} />
+                    <CellValue v={f.observed_departure_delay} column={observed} />
                   </td>
-                  <td><SimCell v={f.simulated?.no_outage ?? null} /></td>
-                  <td><SimCell v={out} /></td>
+                  <td>{delay(f.simulated?.no_outage, base)}</td>
+                  <td>{delay(out, outage)}</td>
                   <td>
                     {out ? (
                       <ul className="components">
                         {COMPONENTS.map((c) => (
-                          <li key={c}><span className="muted small">{c.replace(/_/g, " ")}</span> {out.components[c] ? <Labelled v={out.components[c]} /> : null}</li>
+                          <li key={c}>
+                            <span className="muted small">{c.replace(/_/g, " ")}</span> {out.components[c] ? <CellValue v={out.components[c]} column={comps} /> : null}
+                          </li>
                         ))}
                       </ul>
                     ) : (
@@ -278,15 +304,20 @@ function airportRows(model: ViewModel, params: NetworkParams) {
     .sort((a, b) => (b.scheduled.value ?? 0) - (a.scheduled.value ?? 0) || a.iata.localeCompare(b.iata))
     .map((n) => ({
       iata: n.iata, href: hrefWith(params, { airport: n.iata, edge: null, tail: null }) + "#details",
-      scheduled: n.scheduled, d: n.d, m: n.m, unknown: n.unknown, cancelled: n.cancelled,
+      scheduled: n.scheduled, d: n.d, m: n.m, r: n.rv, unknown: n.unknown, cancelled: n.cancelled,
     })); // fmt: skip
 }
 
-function edgeRows(model: ViewModel, params: NetworkParams) {
+function edgeRows(model: ViewModel, network: Network, params: NetworkParams) {
+  const byId = new Map(network.edges.map((e) => [e.id, e]));
   return [...model.edges]
     .sort((a, b) => b.rotations - a.rotations || a.id.localeCompare(b.id))
-    .map((e) => ({ id: e.id, href: hrefWith(params, { edge: e.id, airport: null, tail: null }) + "#details", source: e.source, target: e.target, rotations: e.rotations, flights: e.flights }));
+    .map((e) => ({
+      id: e.id, href: hrefWith(params, { edge: e.id, airport: null, tail: null }) + "#details", source: e.source, target: e.target,
+      rotations: byId.get(e.id)!.parameters.rotation_links, flights: byId.get(e.id)!.parameters.scheduled_flights,
+    })); // fmt: skip
 }
+
 function Graph({ network, data, params }: { network: Network; data: NetworkPageData; params: NetworkParams }) {
   const validation = data.validation?.kind === "ok" ? data.validation.data : null;
   const model = buildModel(network, validation, params);
@@ -310,11 +341,7 @@ function Graph({ network, data, params }: { network: Network; data: NetworkPageD
         ) : null}
       </p>
       <AirportTable rows={airportRows(model, params)} initiallyOpen={params.view === "reporting"} />
-      <EdgeTable
-        rows={edgeRows(model, params)}
-        rotationLabel={network.edges[0]?.parameters.rotation_links.label ?? "modelled"}
-        flightLabel={network.edges[0]?.parameters.scheduled_flights.label ?? "observed"}
-      />
+      <EdgeTable rows={edgeRows(model, network, params)} />
     </>
   );
 }

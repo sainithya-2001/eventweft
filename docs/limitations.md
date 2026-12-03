@@ -10,7 +10,8 @@ here as they are found.
   FAA/IATA airport location, West Palm Beach, Florida), used only for a code with no `airportsdata` entry. Over the eleven
   days this affects 1,746 rows (874 flights leaving PBI and 872 arriving). The data-quality report counts them under
   "zone override applied". They are not exclusions. The zone is Eastern Standard Time on the days used, and the
-  override table is in `backend/eventweft/ingest/timezones.py`. See `docs/data.md`.
+  override table is in `backend/eventweft/ingest/timezones.py`. The same entry gives PBI's location (26.6832, −80.0956;
+  source: FAA airport data), used only to place it on the network view; no model value depends on it. See `docs/data.md`.
 - **One row excluded.** One row (2023-01-05, a cancelled OO flight 3402, SFO to PSP, tail N408SY) has no scheduled elapsed
   time, so the adapter cannot place it as a flight. It is kept in `data/normalized/2023-01-05.excluded.parquet` and
   counted in `data_quality.json`. It still breaks its tail's chain: the adapter takes it as a marker, so the next flight

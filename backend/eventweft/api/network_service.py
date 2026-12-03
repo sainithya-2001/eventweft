@@ -17,7 +17,7 @@ from eventweft.api.labels import MODELLED_COMPONENTS, num
 from eventweft.api.runs_service import default_pair
 from eventweft.domains.aviation import Dependency, Entity
 from eventweft.domains.aviation.adapter import AIRCRAFT_ROTATION, AIRPORT_DEPARTURE_CAPACITY, flight_id
-from eventweft.ingest.timezones import airport_location
+from eventweft.ingest.timezones import airport_location, airport_location_source
 from eventweft.validation.flights import delay_seconds, modelled_delay
 
 DATASET_NOTE = "BTS Reporting Carrier On-Time Performance, normalized"
@@ -75,12 +75,16 @@ def _entities(ctx: ApiContext) -> dict[str, list[Entity]]:
 
 
 def _location(iata: str) -> dict[str, Any]:
-    """Where the airport is, for drawing the network. airportsdata only; an airport it does not list has no location."""
+    """Where the airport is, for drawing the network: airportsdata, else the documented override table."""
     found = airport_location(iata)
-    if found is None:
-        return {"lat": None, "lon": None, "source": "airportsdata", "note": "not listed in airportsdata; not placed"}
+    source = airport_location_source(iata)
+    if found is None or source is None:
+        return {"lat": None, "lon": None, "source": None, "note": "not listed in airportsdata or the override table; not placed"}
     lat, lon = found
-    return {"lat": num(lat, "observed", "degrees latitude"), "lon": num(lon, "observed", "degrees longitude"), "source": "airportsdata"}
+    out: dict[str, Any] = {"lat": num(lat, "observed", "degrees latitude"), "lon": num(lon, "observed", "degrees longitude"), "source": source[0]}
+    if source[1]:
+        out["note"] = source[1]
+    return out
 
 
 def network_json(ctx: ApiContext) -> dict[str, Any]:

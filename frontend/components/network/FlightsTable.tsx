@@ -1,28 +1,29 @@
 "use client";
 
 /**
- * An airport's departures, sortable by any column, a page at a time. Simulated values come from the run results; when
- * they are not in this checkout the cells say so.
+ * An airport's departures, sortable by any column, a page at a time. Each numeric column carries its label once, in the
+ * header. Simulated values come from the run results; when they are not in this checkout the cells say so.
  */
 import { useMemo, useState } from "react";
 
-import { Labelled } from "@/components/Labelled";
+import { CellValue, LabelChip } from "@/components/Labelled";
 import { chainText, compareRows, COMPONENTS, value, type FlightRow, type SortKey, type Templates } from "@/lib/flights";
-import { formatUtcTime } from "@/lib/format";
+import { formatUtcTime, unitText } from "@/lib/format";
 
 const PAGE = 50;
 
-const COLUMNS: { key: SortKey; text: string }[] = [
-  { key: "flight", text: "Flight" },
-  { key: "tail", text: "Tail" },
-  { key: "sched", text: "Scheduled departure" },
-  { key: "observed", text: "Observed departure" },
-  { key: "simulated", text: "Simulated departure (ground stop)" },
-  { key: "pre_t0_backlog", text: "Pre-T0 backlog" },
-  { key: "rotation_wait", text: "Rotation wait" },
-  { key: "outage_hold", text: "Outage hold" },
-  { key: "capacity_queue", text: "Capacity queue" },
-  { key: "status", text: "Chain status" },
+type Kind = "observed" | "delay" | "component" | null;
+const COLUMNS: { key: SortKey; text: string; kind: Kind }[] = [
+  { key: "flight", text: "Flight", kind: null },
+  { key: "tail", text: "Tail", kind: null },
+  { key: "sched", text: "Scheduled departure", kind: null },
+  { key: "observed", text: "Observed departure, delay", kind: "observed" },
+  { key: "simulated", text: "Simulated departure (ground stop), delay", kind: "delay" },
+  { key: "pre_t0_backlog", text: "Pre-T0 backlog", kind: "component" },
+  { key: "rotation_wait", text: "Rotation wait", kind: "component" },
+  { key: "outage_hold", text: "Outage hold", kind: "component" },
+  { key: "capacity_queue", text: "Capacity queue", kind: "component" },
+  { key: "status", text: "Chain status", kind: null },
 ];
 
 function Time({ iso }: { iso: string | null }) {
@@ -54,21 +55,32 @@ export function FlightsTable({ rows, templates, tailHref, simulatedAvailable }: 
     setPage(0);
   };
   if (!templates) return <p className="muted">No departures.</p>;
+  const column = (kind: Kind) => (kind ? templates[kind] : null);
   return (
     <div className="flights">
       <div className="table-scroll">
         <table className="flights-table">
-          <caption className="sr-only">Departures. Select a column heading to sort.</caption>
+          <caption className="sr-only">Departures. Select a column heading to sort. Each numeric column states its label in the heading.</caption>
           <thead>
             <tr>
-              {COLUMNS.map((c) => (
-                <th key={c.key} scope="col" aria-sort={c.key === key ? (dir === 1 ? "ascending" : "descending") : "none"}>
-                  <button type="button" className="sort-button" onClick={() => sortBy(c.key)}>
-                    {c.text}
-                    <span aria-hidden="true">{c.key === key ? (dir === 1 ? " \u2191" : " \u2193") : ""}</span>
-                  </button>
-                </th>
-              ))}
+              {COLUMNS.map((c) => {
+                const t = column(c.kind);
+                return (
+                  <th key={c.key} scope="col" aria-sort={c.key === key ? (dir === 1 ? "ascending" : "descending") : "none"} data-column-label={t?.label}>
+                    <button type="button" className="sort-button" onClick={() => sortBy(c.key)}>
+                      {c.text}
+                      {t?.unit ? ` (${unitText(t.unit)})` : ""}
+                      <span aria-hidden="true">{c.key === key ? (dir === 1 ? " \u2191" : " \u2193") : ""}</span>
+                    </button>
+                    {t ? (
+                      <>
+                        {" "}
+                        <LabelChip label={t.label} />
+                      </>
+                    ) : null}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -81,12 +93,12 @@ export function FlightsTable({ rows, templates, tailHref, simulatedAvailable }: 
                 <td>{r.tail && tailHref[r.tail] ? <a href={tailHref[r.tail]}>{r.tail}</a> : <span className="muted">none</span>}</td>
                 <td><Time iso={r.sched} /></td>
                 <td>
-                  <Time iso={r.actual} /> <Labelled v={value(templates.observed, r.observed)} />
+                  <Time iso={r.actual} /> <CellValue v={value(templates.observed, r.observed)} column={templates.observed.label} />
                 </td>
                 <td>
                   {r.sim ? (
                     <>
-                      <Time iso={r.sim.start} /> <Labelled v={value(templates.delay, r.sim.delay)} />
+                      <Time iso={r.sim.start} /> <CellValue v={value(templates.delay, r.sim.delay)} column={templates.delay.label} />
                       {r.sim.fixed ? <span className="block muted small">departed before T0: observed time kept</span> : null}
                     </>
                   ) : (
@@ -94,7 +106,9 @@ export function FlightsTable({ rows, templates, tailHref, simulatedAvailable }: 
                   )}
                 </td>
                 {COMPONENTS.map((c, i) => (
-                  <td key={c}>{r.sim ? <Labelled v={value(templates.component, r.sim.components[i] ?? null)} /> : <span className="muted">{missing}</span>}</td>
+                  <td key={c}>
+                    {r.sim ? <CellValue v={value(templates.component, r.sim.components[i] ?? null)} column={templates.component.label} /> : <span className="muted">{missing}</span>}
+                  </td>
                 ))}
                 <td className="small">
                   {chainText(r)}

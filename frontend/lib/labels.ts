@@ -77,6 +77,18 @@ export function chipSpec(key: string): LabelSpec | undefined {
   return (DERIVED_LABELS as Record<string, LabelSpec>)[key];
 }
 
+/**
+ * The label of a table column: the label its values carry. Taken from the data, never chosen by the view. A value whose
+ * label differs from its column's keeps its own chip (see `CellValue`).
+ */
+export function columnLabelOf(values: ({ label: string } | null | undefined)[]): string | undefined {
+  const counts = new Map<string, number>();
+  for (const v of values) if (v) counts.set(v.label, (counts.get(v.label) ?? 0) + 1);
+  let best: string | undefined;
+  for (const [label, n] of counts) if (best === undefined || n > (counts.get(best) ?? 0)) best = label;
+  return best;
+}
+
 /** Backgrounds the chips sit on. The contrast test checks every label colour against each. */
 export const CHIP_BACKGROUND = "#0b1324";
 export const SURFACES = {

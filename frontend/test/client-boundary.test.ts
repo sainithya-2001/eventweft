@@ -29,6 +29,7 @@ describe("client module boundaries", () => {
       "components/Nav.tsx",
       "components/network/DataTables.tsx",
       "components/network/FlightsTable.tsx",
+      "components/network/NetworkCanvas.tsx",
     ]);
   });
 

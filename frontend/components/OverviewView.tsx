@@ -5,11 +5,12 @@
 import Link from "next/link";
 
 import { BaselineHeadline } from "@/components/BaselineHeadline";
-import { Labelled, LabelLegend } from "@/components/Labelled";
+import { CellValue, ColumnHeader, Labelled, LabelLegend } from "@/components/Labelled";
 import { Result } from "@/components/Notice";
 import { Timeline } from "@/components/Timeline";
 import { formatEastern, formatLongDate, formatShortUtc, formatUtcTime } from "@/lib/format";
 import { baselineOf, neverRecovered, reproducedShare } from "@/lib/headline";
+import { columnLabelOf } from "@/lib/labels";
 import type { ApiResult } from "@/lib/api";
 import type { OverviewData } from "@/lib/overview";
 import { METRIC_NAMES, type Incident, type Source, type ValidationList, type ValidationSummary } from "@/lib/types";
@@ -88,8 +89,18 @@ function IncidentHeader({ incident, validation }: { incident: Incident; validati
   );
 }
 
+const VARIANT_COLUMNS = [
+  { key: "D", text: "D" },
+  { key: "M", text: "M" },
+  { key: "E", text: "E" },
+  { key: "R", text: "R" },
+  { key: "percentage_error", text: "Percentage error" },
+] as const;
+
 function VariantsTable({ records }: { records: ValidationSummary[] }) {
   const metric = "total_excess_departure_delay_minutes";
+  const values = (key: (typeof VARIANT_COLUMNS)[number]["key"]) => records.map((r) => r.positions.included.headline[metric][key]);
+  const columns = VARIANT_COLUMNS.map((c) => ({ ...c, label: columnLabelOf(values(c.key)), unit: values(c.key).find((v) => v.unit)?.unit }));
   return (
     <table className="variants">
       <caption>
@@ -98,11 +109,11 @@ function VariantsTable({ records }: { records: ValidationSummary[] }) {
       <thead>
         <tr>
           <th scope="col">Variant</th>
-          <th scope="col">D</th>
-          <th scope="col">M</th>
-          <th scope="col">E</th>
-          <th scope="col">R</th>
-          <th scope="col">Percentage error</th>
+          {columns.map((c) => (
+            <th scope="col" key={c.key}>
+              <ColumnHeader label={c.label} unit={c.unit}>{c.text}</ColumnHeader>
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -114,11 +125,9 @@ function VariantsTable({ records }: { records: ValidationSummary[] }) {
                 <span className="variant-name">{r.variant}</span>
                 {r.description ? <span className="muted small block">{r.description}</span> : null}
               </th>
-              <td><Labelled v={h.D} hideUnit /></td>
-              <td><Labelled v={h.M} hideUnit /></td>
-              <td><Labelled v={h.E} hideUnit /></td>
-              <td><Labelled v={h.R} hideUnit /></td>
-              <td><Labelled v={h.percentage_error} /></td>
+              {columns.map((c) => (
+                <td key={c.key}><CellValue v={h[c.key]} column={c.label} /></td>
+              ))}
             </tr>
           );
         })}
@@ -126,7 +135,6 @@ function VariantsTable({ records }: { records: ValidationSummary[] }) {
     </table>
   );
 }
-
 function Headline({ validation }: { validation: ValidationList }) {
   const baseline = baselineOf(validation.records);
   if (!baseline) {

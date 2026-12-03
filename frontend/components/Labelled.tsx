@@ -70,6 +70,42 @@ export function LabelledRange({ lo, hi, label, unit }: { lo: number | null; hi: 
   );
 }
 
+/**
+ * Tables carry the label once, in the column header: `ColumnHeader` shows the heading, the unit and the chip, and each
+ * `CellValue` shows only its number. A cell whose value has a different label from its column keeps its own chip, so a
+ * table never hides a label. Single-value displays (banner, headline, inspector, hover card) use `Labelled`.
+ */
+export function ColumnHeader({ children, label, unit }: { children: ReactNode; label: string | undefined; unit?: string }) {
+  const u = unitText(unit);
+  return (
+    <span className="column-header" data-column-label={label}>
+      <span>{children}</span>
+      {u ? <span className="labelled-unit"> ({u})</span> : null}
+      {label ? (
+        <>
+          {" "}
+          <LabelChip label={label} />
+        </>
+      ) : null}
+    </span>
+  );
+}
+
+export function CellValue({ v, column }: { v: LabelledValue; column: string | undefined }) {
+  const undefinedValue = v.value === null;
+  return (
+    <span className="labelled cell-value" data-label={v.label}>
+      <span className={undefinedValue ? "labelled-value labelled-undefined" : "labelled-value"}>{formatValue(v.value, v.unit)}</span>
+      {v.label !== column ? (
+        <>
+          {" "}
+          <LabelChip label={v.label} />
+        </>
+      ) : null}
+    </span>
+  );
+}
+
 /** A non-numeric value that still belongs to a labelled quantity, such as the peak hour of D. */
 export function LabelledText({ label, children }: { label: LabelKey | string; children: ReactNode }) {
   return (

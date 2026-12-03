@@ -65,6 +65,8 @@ def _airports() -> dict[str, dict[str, str]]:
 class ZoneOverride:
     zone: str  # IANA zone
     source_note: str  # one line saying where the zone comes from
+    location: tuple[float, float] | None = None  # (latitude, longitude) in degrees, for drawing the network only
+    location_note: str | None = None  # one line saying where the location comes from
 
 
 # Airports that BTS reports but airportsdata does not list at all. An entry here is used only for a code that has no
@@ -73,6 +75,8 @@ ZONE_OVERRIDES: dict[str, ZoneOverride] = {
     "PBI": ZoneOverride(
         "America/New_York",
         "FAA/IATA airport location: Palm Beach International, West Palm Beach, Florida (Eastern time).",
+        location=(26.6832, -80.0956),
+        location_note="FAA airport data: Palm Beach International, West Palm Beach, Florida.",
     ),
 }
 
@@ -94,15 +98,24 @@ def airport_timezone(iata: str) -> str | None:
 
 
 def airport_location(iata: str) -> tuple[float, float] | None:
-    """(latitude, longitude) in degrees from airportsdata, or None when it has no entry. The zone override table holds
-    zones only, so an overridden airport has no location."""
+    """(latitude, longitude) in degrees: airportsdata when it has the code, else the override table, else None.
+    The location is used only to draw the network; no model value depends on it."""
     entry = _entry(iata)
     if entry is None:
-        return None
+        override = ZONE_OVERRIDES.get(iata.strip().upper())
+        return override.location if override else None
     try:
         return float(entry["lat"]), float(entry["lon"])
     except (KeyError, TypeError, ValueError):
         return None
+
+
+def airport_location_source(iata: str) -> tuple[str, str | None] | None:
+    """Where `airport_location` answers from: ("airportsdata", None) or ("override", its note); None when it has no answer."""
+    if _entry(iata) is not None:
+        return ("airportsdata", None) if airport_location(iata) else None
+    override = ZONE_OVERRIDES.get(iata.strip().upper())
+    return ("override", override.location_note) if override and override.location else None
 
 
 def zone_override_applied(iata: str) -> bool:

@@ -13,6 +13,7 @@ import type { ValidationList } from "@/lib/types";
 import artifactsMissing from "./fixtures/api/artifacts_missing.json";
 import sources from "./fixtures/api/sources.json";
 import validation from "./fixtures/api/validation.json";
+import { unlabelledValues } from "./label-rules";
 import { BASE, json, recordedFetcher } from "./recorded";
 
 async function renderOverview(override: Record<string, Response> = {}): Promise<OverviewData> {
@@ -215,6 +216,17 @@ describe("Incident Overview from the recorded API", () => {
     const s2 = rows.find((r) => r.getAttribute("data-variant") === "ground_stop_S2")!;
     expect(s2).toHaveTextContent("\u221237.1%");
     expect(screen.getByText(/Fixed order; not ranked/)).toBeInTheDocument();
+    const table = document.querySelector<HTMLElement>("table.variants")!;
+    const columns = [...table.querySelectorAll("thead [data-column-label]")].map((h) => h.getAttribute("data-column-label"));
+    expect(columns).toEqual(["attributed_data", "attributed_model", "residual", "residual", "residual"]);
+    expect(table.querySelectorAll("tbody .chip")).toHaveLength(0); // the chip once per column, not per cell
+  });
+
+  it("keeps every number labelled, per value in single displays and per column in tables", async () => {
+    await renderOverview();
+    expect(unlabelledValues(document.body)).toEqual([]);
+    // the headline keeps a chip on every value
+    for (const el of document.querySelectorAll(".baseline .labelled")) expect(el.querySelector(".chip")).not.toBeNull();
   });
 
   it("links to the other three views", async () => {

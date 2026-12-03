@@ -186,6 +186,17 @@ def test_the_override_table_is_documented_and_valid() -> None:
     assert "West Palm Beach, Florida" in ZONE_OVERRIDES["PBI"].source_note
 
 
+def test_the_override_table_places_pbi_for_the_network() -> None:
+    from eventweft.ingest.timezones import airport_location, airport_location_source
+
+    assert airport_location("PBI") == (26.6832, -80.0956)
+    assert airport_location_source("PBI") == ("override", "FAA airport data: Palm Beach International, West Palm Beach, Florida.")
+    lat, lon = airport_location("ATL")  # type: ignore[misc]
+    assert round(lat, 2) == 33.64 and round(lon, 2) == -84.43
+    assert airport_location_source("ATL") == ("airportsdata", None)
+    assert airport_location("ZZZ") is None and airport_location_source("ZZZ") is None
+
+
 def test_the_override_answers_for_a_code_airportsdata_lacks(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(timezones, "_airports", lambda: {"JFK": {"tz": "America/New_York"}})
     assert airport_timezone("PBI") == "America/New_York" and zone_override_applied("PBI")

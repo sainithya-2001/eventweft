@@ -9,6 +9,7 @@ import type { Claim, Incident } from "@/lib/types";
 import artifactsMissing from "./fixtures/api/artifacts_missing.json";
 import claimsFixture from "./fixtures/api/claims.json";
 import incidentFixture from "./fixtures/api/incident.json";
+import { unlabelledValues } from "./label-rules";
 import { BASE, json, recordedFetcher } from "./recorded";
 
 const CLAIMS = claimsFixture.body as Claim[];
@@ -43,6 +44,7 @@ describe("claims", () => {
       }
     }
     expect(claimCard("C02")).toHaveTextContent("Uncertainty: Stated to the minute");
+    expect(unlabelledValues(document.body)).toEqual([]);
     expect(claimCard("C08")).toHaveTextContent("no time stated");
   });
 

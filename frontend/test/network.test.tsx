@@ -6,16 +6,21 @@ import { NetworkView } from "@/components/network/NetworkView";
 import { compareRows, toRows } from "@/lib/flights";
 import { contrastRatio } from "@/lib/labels";
 import {
-  BINS,
   binOf,
   buildModel,
+  CANVAS,
+  DEFAULT_THRESHOLD,
   DEFAULTS,
+  DIVERGING,
   fillFor,
   hrefWith,
+  inNortheast,
   loadNetworkPage,
   parseParams,
+  placeLabels,
   project,
   regionOf,
+  SEQUENTIAL,
   type AirportDetail,
   type Network,
   type NetworkParams,
@@ -23,6 +28,7 @@ import {
 } from "@/lib/network";
 
 import artifactsMissing from "./fixtures/api/artifacts_missing.json";
+import { unlabelledValues } from "./label-rules";
 import { BASE, fresh, full, json, recordedFetcher, type Recording } from "./recorded";
 
 const NETWORK = fresh.network.body as Network;
@@ -30,13 +36,17 @@ const DETAIL = fresh.validationDetail.body as ValidationDetail;
 const AIRPORT = "AUS";
 const TAIL = (full.tail.body as { tail: string }).tail;
 const CANVAS_BG = "#060a14";
+const REPORTING = new Set(DETAIL.positions.included.reporting_airports.airports!);
 const PLACED = new Set(NETWORK.nodes.filter((n) => n.location.lat).map((n) => n.iata));
-/** Edges between two placed airports with at least `min` rotation links, counted straight from the recorded network. */
-const drawable = (min: number) =>
-  NETWORK.edges.filter((e) => PLACED.has(e.source.slice(8)) && PLACED.has(e.target.slice(8)) && (e.parameters.rotation_links.value ?? 0) >= min).length;
 
+/** Edges between two shown airports with at least `min` rotation links, counted straight from the recorded network. */
+function drawable(min: number, among: Set<string> = PLACED): number {
+  return NETWORK.edges.filter((e) => among.has(e.source.slice(8)) && among.has(e.target.slice(8)) && (e.parameters.rotation_links.value ?? 0) >= min).length;
+}
+
+/** View state as the URL parser gives it: a view without an explicit threshold gets that view's default. */
 function params(change: Partial<NetworkParams> = {}): NetworkParams {
-  return { ...DEFAULTS, ...change };
+  return { ...DEFAULTS, threshold: DEFAULT_THRESHOLD[change.view ?? "reporting"], ...change };
 }
 
 async function renderNetwork(change: Partial<NetworkParams> = {}, override: Record<string, Response | Recording> = {}) {
@@ -49,16 +59,28 @@ async function renderNetwork(change: Partial<NetworkParams> = {}, override: Reco
 const nodeLinks = () => [...document.querySelectorAll<SVGAElement>("a[data-node]")];
 const edgePaths = () => [...document.querySelectorAll<SVGPathElement>("path[data-edge]")];
 
+/** CIE L* of a colour, for checking that scale steps are clearly separated in lightness. */
+function lightness(hex: string): number {
+  const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255)) as [number, number, number];
+  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return y > 216 / 24389 ? 116 * Math.cbrt(y) - 16 : (24389 / 27) * y;
+}
+
 describe("URL state", () => {
-  it("parses and writes the view state, leaving defaults out", () => {
+  it("parses and writes the view state, with a default threshold per view", () => {
     expect(parseParams({})).toEqual(DEFAULTS);
-    const p = parseParams({ view: "all", colour: "M", threshold: "12", airport: "atl", edge: "flow:ATL>DFW", tail: "n216nn" });
-    expect(p).toEqual({ view: "all", colour: "M", threshold: 12, airport: "ATL", edge: "flow:ATL>DFW", tail: "N216NN" });
-    expect(parseParams({ threshold: "-3", airport: "<script>", edge: "nope" })).toEqual(DEFAULTS);
+    expect(DEFAULTS.threshold).toBe(DEFAULT_THRESHOLD.reporting);
+    expect(DEFAULT_THRESHOLD).toEqual({ reporting: 10, all: 5 });
+    expect(parseParams({ view: "all" }).threshold).toBe(5);
+    const p = parseParams({ view: "all", colour: "R", threshold: "12", airport: "atl", edge: "flow:ATL>DFW", tail: "n216nn" });
+    expect(p).toEqual({ view: "all", colour: "R", threshold: 12, airport: "ATL", edge: "flow:ATL>DFW", tail: "N216NN" });
+    expect(parseParams({ threshold: "-3", airport: "<script>", edge: "nope", colour: "X" })).toEqual(DEFAULTS);
     expect(hrefWith(DEFAULTS)).toBe("/network");
-    const href = hrefWith(p);
-    expect(parseParams(Object.fromEntries(new URL(href, "http://x").searchParams))).toEqual(p);
-    expect(hrefWith(params({ threshold: 9 }))).toBe("/network"); // the threshold applies to the all-airports view only
+    expect(parseParams(Object.fromEntries(new URL(hrefWith(p), "http://x").searchParams))).toEqual(p);
+    expect(hrefWith(params({ threshold: 4 }))).toBe("/network?threshold=4"); // the reporting view has a threshold too
+    expect(hrefWith(params({ threshold: 4 }), { view: "all" })).toBe("/network?view=all"); // switching view resets it
+    expect(hrefWith(params(), { colour: "R" })).toBe("/network?colour=R");
   });
 });
 
@@ -88,126 +110,255 @@ describe("layout", () => {
     expect(positions.get("SEA")!.x).toBeLessThan(positions.get("BOS")!.x);
     expect(positions.get("MSP")!.y).toBeLessThan(positions.get("MIA")!.y);
   });
+
+  it("places PBI from the override table, next to its Florida neighbours", () => {
+    const pbi = NETWORK.nodes.find((n) => n.iata === "PBI")!;
+    expect(pbi.location).toEqual({
+      lat: { value: 26.6832, label: "observed", unit: "degrees latitude" },
+      lon: { value: -80.0956, label: "observed", unit: "degrees longitude" },
+      source: "override",
+      note: "FAA airport data: Palm Beach International, West Palm Beach, Florida.",
+    });
+    const model = buildModel(NETWORK, DETAIL, params({ view: "all", threshold: 1 }));
+    expect(model.unplaced).toEqual([]);
+    const at = new Map(model.nodes.map((n) => [n.iata, n]));
+    expect(Math.hypot(at.get("PBI")!.x - at.get("FLL")!.x, at.get("PBI")!.y - at.get("FLL")!.y)).toBeLessThan(20);
+    expect(model.edges.some((e) => e.source === "PBI" || e.target === "PBI")).toBe(true); // placed with its edges
+  });
+});
+
+describe("labels", () => {
+  const rect = (x: number, y: number, s: string) => ({ x: x - (s.length * 6.8 + 4) / 2, y: y - 6.5, w: s.length * 6.8 + 4, h: 13 });
+  const overlap = (a: ReturnType<typeof rect>, b: ReturnType<typeof rect>) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+  it("places labels without overlapping each other or any airport, inside the canvas", () => {
+    for (const view of ["reporting", "all"] as const) {
+      const model = buildModel(NETWORK, DETAIL, params({ view }));
+      const rects = Object.entries(model.labels).map(([iata, p]) => ({ iata, r: rect(p.x, p.y, iata) }));
+      for (let i = 0; i < rects.length; i++) {
+        const a = rects[i]!.r;
+        expect(a.x).toBeGreaterThanOrEqual(0);
+        expect(a.x + a.w).toBeLessThanOrEqual(CANVAS.width);
+        for (let j = i + 1; j < rects.length; j++) expect(overlap(a, rects[j]!.r), `${rects[i]!.iata} / ${rects[j]!.iata}`).toBe(false);
+        for (const n of model.nodes) {
+          const nx = Math.max(a.x, Math.min(n.x, a.x + a.w));
+          const ny = Math.max(a.y, Math.min(n.y, a.y + a.h));
+          expect((n.x - nx) ** 2 + (n.y - ny) ** 2).toBeGreaterThanOrEqual(n.r * n.r);
+        }
+      }
+    }
+  });
+
+  it("labels every reporting airport, here or in the Northeast inset", () => {
+    const model = buildModel(NETWORK, DETAIL, params());
+    const shown = new Set([...Object.keys(model.labels), ...Object.keys(model.zoom!.labels)]);
+    expect([...REPORTING].filter((a) => !shown.has(a))).toEqual([]);
+    for (const iata of Object.keys(model.zoom!.labels)) expect(model.labels[iata]).toBeUndefined(); // one label per airport
+  });
+
+  it("draws a leader line when a label has to move away, and leaves out a label with no free spot", () => {
+    // the area right around the airport is taken, so the label has to move out, with a leader line
+    const placed = placeLabels([{ iata: "AAA", x: 100, y: 100, r: 5 }], new Set(["AAA"]), { x: 0, y: 0, w: 400, h: 400 }, [{ x: 70, y: 80, w: 60, h: 40 }]);
+    const p = placed.get("AAA")!;
+    expect(p.leader).not.toBeNull();
+    expect(Math.hypot(p.x - 100, p.y - 100)).toBeGreaterThan(25);
+    const near = placeLabels([{ iata: "AAA", x: 100, y: 100, r: 5 }], new Set(["AAA"]), { x: 0, y: 0, w: 400, h: 400 });
+    expect(near.get("AAA")!.leader).toBeNull(); // with room, the label sits next to its airport
+    const none = placeLabels([{ iata: "AAA", x: 5, y: 5, r: 4 }], new Set(["AAA"]), { x: 0, y: 0, w: 10, h: 10 });
+    expect(none.size).toBe(0);
+  });
+
+  it("has a Northeast zoom inset with the corridor's airports", () => {
+    const model = buildModel(NETWORK, DETAIL, params());
+    const zoom = model.zoom!;
+    expect(zoom.name).toBe("Northeast");
+    expect(zoom.nodes.map((n) => n.iata).sort()).toEqual(["BOS", "BWI", "DCA", "EWR", "JFK", "LGA", "PHL"]);
+    for (const n of zoom.nodes) expect(inNortheast(n.lat, n.lon)).toBe(true);
+    expect(zoom.edges.every((e) => zoom.nodes.some((n) => n.iata === e.source) && zoom.nodes.some((n) => n.iata === e.target))).toBe(true);
+  });
 });
 
 describe("the drawn model", () => {
-  it("shows the 30 reporting airports by default, and the rotation edges among them", () => {
+  it("shows the 30 reporting airports and the edges among them with at least 10 rotation links by default", () => {
     const model = buildModel(NETWORK, DETAIL, params());
-    const reporting = DETAIL.positions.included.reporting_airports.airports!;
     expect(model.reportingSource).toBe("validation");
-    expect(model.nodes.map((n) => n.iata).sort()).toEqual([...reporting].sort());
-    expect(model.nodes).toHaveLength(30);
-    expect(model.boxes.map((b) => b.region)).toEqual(["conus"]);
-    const set = new Set(reporting);
-    const expected = NETWORK.edges.filter(
-      (e) => set.has(e.source.slice(8)) && set.has(e.target.slice(8)) && (e.parameters.rotation_links.value ?? 0) > 0,
-    );
-    expect(model.edges).toHaveLength(expected.length);
-    expect(model.edges.length).toBe(770);
+    expect(model.nodes.map((n) => n.iata).sort()).toEqual([...REPORTING].sort());
+    expect(model.edges).toHaveLength(drawable(10, REPORTING));
+    expect(model.edges).toHaveLength(102);
+    expect(model.shownBeforeThreshold).toBe(drawable(1, REPORTING));
+    expect(model.hiddenBelowThreshold).toBe(drawable(1, REPORTING) - drawable(10, REPORTING));
+    expect(buildModel(NETWORK, DETAIL, params({ threshold: 1 })).edges).toHaveLength(770);
     const widths = [...model.edges].sort((a, b) => a.rotations - b.rotations).map((e) => e.width);
-    expect(widths).toEqual([...widths].sort((a, b) => a - b)); // width grows with rotation links
+    expect(widths).toEqual([...widths].sort((a, b) => a - b));
   });
 
-  it("shows every placed airport in the all-airports view, hides edges below the threshold, and lists PBI as not placed", () => {
+  it("shows every airport in the all-airports view and hides edges below that view's threshold", () => {
     const model = buildModel(NETWORK, DETAIL, params({ view: "all", threshold: 5 }));
-    expect(model.nodes).toHaveLength(NETWORK.nodes.length - 1);
-    expect(model.unplaced).toEqual([{ iata: "PBI", note: "not listed in airportsdata; not placed" }]);
+    expect(model.nodes).toHaveLength(NETWORK.nodes.length);
     expect(model.edges.every((e) => e.rotations >= 5)).toBe(true);
     expect(model.edges).toHaveLength(drawable(5));
-    expect(model.edges.some((e) => e.source === "PBI" || e.target === "PBI")).toBe(false); // an unplaced airport draws no edges
     expect(model.hiddenBelowThreshold).toBe(drawable(1) - drawable(5));
-    expect(buildModel(NETWORK, DETAIL, params({ view: "all", threshold: 20 })).edges).toHaveLength(drawable(20));
   });
 
-  it("colours nodes by D or M per scheduled departure from the baseline record, with undefined kept as undefined", () => {
-    const d = buildModel(NETWORK, DETAIL, params());
-    const m = buildModel(NETWORK, DETAIL, params({ colour: "M" }));
+  it("colours by D, M or R per scheduled departure from the baseline record", () => {
     const window = new Map(DETAIL.positions.included.airports_over_window.map((a) => [a.airport, a.excess_departure_delay_minutes_per_scheduled_departure]));
-    for (const n of d.nodes) {
-      expect(n.value).toEqual(window.get(n.iata)!.D);
-      expect(n.value.label).toBe("attributed_data");
-      expect(n.fill).toBe(fillFor(window.get(n.iata)!.D.value));
+    for (const [colour, label, scale] of [["D", "attributed_data", SEQUENTIAL], ["M", "attributed_model", SEQUENTIAL], ["R", "residual", DIVERGING]] as const) {
+      const model = buildModel(NETWORK, DETAIL, params({ colour }));
+      for (const n of model.nodes) {
+        expect(n.value).toEqual(window.get(n.iata)![colour]);
+        expect(n.value.label).toBe(label);
+        expect(n.fill).toBe(fillFor(window.get(n.iata)![colour].value, scale));
+      }
     }
-    for (const n of m.nodes) expect(n.value.label).toBe("attributed_model");
     const none = buildModel(NETWORK, null, params());
     expect(none.reportingSource).toBe("computed");
-    expect(none.nodes.map((n) => n.iata).sort()).toEqual([...DETAIL.positions.included.reporting_airports.airports!].sort()); // same rule
+    expect(none.nodes.map((n) => n.iata).sort()).toEqual([...REPORTING].sort()); // same rule as the config
     expect(none.nodes.every((n) => n.value.value === null)).toBe(true);
   });
 
-  it("bins values on shared, readable colours", () => {
-    expect(binOf(-3)).toBe(0);
-    expect(binOf(0)).toBe(1);
-    expect(binOf(14.99)).toBe(1);
-    expect(binOf(15)).toBe(2);
-    expect(binOf(763)).toBe(5);
-    expect(binOf(null)).toBeNull();
-    for (const b of BINS) expect(contrastRatio(b.colour, CANVAS_BG)).toBeGreaterThanOrEqual(3); // WCAG 1.4.11 for graphics
+  it("uses a sequential scale with clearly separated lightness steps, dark to bright cyan, and no warning colours", () => {
+    const steps = SEQUENTIAL.bins.map((b) => lightness(b.colour));
+    for (let i = 1; i < steps.length; i++) expect(steps[i]! - steps[i - 1]!).toBeGreaterThanOrEqual(10);
+    const hue = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+      const max = Math.max(r, g, b);
+      const d = max - Math.min(r, g, b);
+      const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return (h * 60 + 360) % 360;
+    };
+    for (const b of SEQUENTIAL.bins) {
+      expect(hue(b.colour)).toBeGreaterThan(170); // cyan
+      expect(hue(b.colour)).toBeLessThan(200);
+    }
+    for (const b of [...SEQUENTIAL.bins, ...DIVERGING.bins]) {
+      const h = hue(b.colour);
+      expect(h > 20 && h < 60).toBe(false); // amber stays a warning colour
+      expect(h < 15 || h > 345).toBe(false); // so does red
+    }
+    expect(contrastRatio("#c3ccda", CANVAS_BG)).toBeGreaterThanOrEqual(3); // node outline against the canvas (WCAG 1.4.11)
+  });
+
+  it("uses a diverging scale for R, centred on 0", () => {
+    expect(binOf(0, DIVERGING)).toBe(3);
+    expect(DIVERGING.bins[3]).toMatchObject({ lo: -2, hi: 2 });
+    const below = DIVERGING.bins.slice(0, 3).map((b) => [b.lo, b.hi] as const);
+    const above = DIVERGING.bins.slice(4).map((b) => [b.lo, b.hi] as const);
+    const mirror = (v: number | null) => (v === null ? null : -v);
+    expect(above.map(([lo, hi]) => [mirror(hi), mirror(lo)]).reverse()).toEqual(below.map(([lo, hi]) => [lo, hi])); // symmetric
+    const l = DIVERGING.bins.map((b) => lightness(b.colour));
+    expect(l[3]).toBe(Math.max(...l)); // lightest at the centre, darker towards both ends
+    expect(l[0]!).toBeLessThan(l[2]!);
+    expect(l[6]!).toBeLessThan(l[4]!);
   });
 });
 
 describe("the network view", () => {
-  it("draws the reporting airports as keyboard-reachable links with a full text name", async () => {
+  it("draws the reporting airports as keyboard-reachable links with a full text name, and keeps every number labelled", async () => {
     await renderNetwork();
     const links = nodeLinks();
     expect(links).toHaveLength(30);
     const atl = links.find((a) => a.getAttribute("data-node") === "ATL")!;
     expect(atl.getAttribute("href")).toBe("/network?airport=ATL#details");
     expect(atl).not.toHaveAttribute("tabindex");
-    const name = atl.getAttribute("aria-label")!;
-    expect(name).toMatch(/^ATL: [\d,]+ scheduled departures \(observed\); D [\u2212\d.,]+ min \/ scheduled departure \(attributed \(data\)\); [\d,]+ position-unknown departures \(modelled\)$/);
-    expect(edgePaths()).toHaveLength(770);
-    const edgeLink = edgePaths()[0]!.closest("a")!;
-    expect(edgeLink).toHaveAttribute("tabindex", "-1"); // keyboard users reach edges through the edge table
+    expect(atl.getAttribute("aria-label")).toMatch(
+      /^ATL: [\d,]+ scheduled departures \(observed\); D [\u2212\d.,]+ min \/ scheduled departure \(attributed \(data\)\); [\d,]+ position-unknown departures \(modelled\)$/,
+    );
+    expect(edgePaths()).toHaveLength(102);
+    expect(edgePaths()[0]!.closest("a")).toHaveAttribute("tabindex", "-1");
+    expect(document.querySelectorAll('[data-zoom-node]')).toHaveLength(7);
+    expect(document.querySelector('[data-zoom-node]')).toHaveAttribute("tabindex", "-1");
+    expect(unlabelledValues(document.body)).toEqual([]);
   });
 
-  it("has a legend whose ranges go through the label component, and switches with the colour toggle", async () => {
+  it("draws edges in slate, and the edges of the hovered or selected airport in orange", async () => {
+    await renderNetwork({ airport: "DEN" });
+    const lit = () => edgePaths().filter((p) => p.classList.contains("edge-active")).map((p) => p.getAttribute("data-edge")!);
+    const den = lit();
+    expect(den.length).toBeGreaterThan(0);
+    expect(den.every((id) => id.includes("DEN"))).toBe(true);
+    expect(edgePaths().filter((p) => !p.classList.contains("edge-active")).every((p) => !p.getAttribute("data-edge")!.includes("DEN"))).toBe(true);
+    const ord = nodeLinks().find((a) => a.getAttribute("data-node") === "ORD")!;
+    fireEvent.mouseEnter(ord);
+    expect(lit().every((id) => id.includes("ORD"))).toBe(true);
+    fireEvent.mouseLeave(ord);
+    expect(lit()).toEqual(den); // back to the selected airport
+  });
+
+  it("shows the exact value and its label on hover and on keyboard focus", async () => {
     await renderNetwork();
-    const legend = screen.getByRole("heading", { name: /Node colour: D: observed excess/ }).closest("section")!;
-    expect(legend.querySelectorAll("li[data-bin]")).toHaveLength(BINS.length + 1);
-    expect(within(legend).getAllByText("attributed (data)")).toHaveLength(BINS.length);
-    expect(legend.querySelector('li[data-bin="1"]')).toHaveTextContent("0.00 to under 15.00 min / scheduled departure");
-    expect(legend.querySelector('li[data-bin="0"]')).toHaveTextContent("below 0.00");
-    expect(legend.querySelector('li[data-bin="5"]')).toHaveTextContent("100.00 or more");
+    const atl = nodeLinks().find((a) => a.getAttribute("data-node") === "ATL")!;
+    fireEvent.focus(atl);
+    const card = document.querySelector<HTMLElement>('[data-hover-card="ATL"]')!;
+    const window = DETAIL.positions.included.airports_over_window.find((a) => a.airport === "ATL")!;
+    const d = window.excess_departure_delay_minutes_per_scheduled_departure.D.value!;
+    expect(card).toHaveTextContent(`D: observed excess per scheduled departure ${d.toFixed(2).replace("-", "\u2212")} min / scheduled departure attributed (data)`);
+    expect(within(card).getAllByText("observed")).toHaveLength(1);
+    expect(within(card).getByText("modelled")).toBeInTheDocument();
+    fireEvent.blur(atl);
+    expect(document.querySelector('[data-hover-card="ATL"]')).toBeNull();
+  });
+
+  it("has a one-line legend header with the unit and chip, then a colour bar with bin edges", async () => {
+    await renderNetwork();
+    const legend = document.querySelector<HTMLElement>(".network-legend")!;
+    const header = legend.querySelector(".legend-header")!;
+    expect(header).toHaveTextContent("D: observed excess per scheduled departure, summary window (min / scheduled departure) attributed (data)");
+    expect(legend.querySelectorAll(".chip")).toHaveLength(1); // the chip once, not per bin
+    expect(legend.querySelectorAll(".colour-bar-step")).toHaveLength(SEQUENTIAL.bins.length);
+    expect([...legend.querySelectorAll(".colour-bar-tick")].map((t) => t.textContent)).toEqual(["0", "15", "30", "60", "100"]);
+    expect(legend.querySelector(".colour-bar")!.getAttribute("aria-label")).toContain("0, 15, 30, 60, 100");
     expect(screen.getByRole("link", { name: "Colour by M" })).toHaveAttribute("href", "/network?colour=M");
+    expect(screen.getByRole("link", { name: "Colour by R (not reproduced)" })).toHaveAttribute("href", "/network?colour=R");
     expect(screen.getByRole("link", { name: "Colour by D" })).toHaveAttribute("aria-current", "true");
   });
 
-  it("uses M and its label when coloured by M", async () => {
-    await renderNetwork({ colour: "M" });
-    const legend = screen.getByRole("heading", { name: /Node colour: M: modelled excess/ }).closest("section")!;
-    expect(within(legend).getAllByText("attributed (model)")).toHaveLength(BINS.length);
-    expect(nodeLinks()[0]!.getAttribute("aria-label")).toContain("(attributed (model))");
+  it("colours by R with its own diverging legend and the residual label", async () => {
+    await renderNetwork({ colour: "R" });
+    const legend = document.querySelector<HTMLElement>(".network-legend")!;
+    expect(legend).toHaveAttribute("data-scale", "diverging");
+    expect(legend.querySelector(".legend-header")).toHaveTextContent("R: observed excess not reproduced per scheduled departure");
+    expect(within(legend).getByText("residual")).toBeInTheDocument();
+    expect([...legend.querySelectorAll(".colour-bar-tick")].map((t) => t.textContent)).toEqual(["\u221230", "\u221210", "\u22122", "2", "10", "30"]);
+    expect(legend).toHaveTextContent("centred on 0");
+    expect(nodeLinks()[0]!.getAttribute("aria-label")).toContain("(residual)");
+    expect(unlabelledValues(document.body)).toEqual([]);
   });
 
-  it("offers the same data as text tables, every number labelled", async () => {
+  it("offers the same data as text tables, each column labelled once in its header", async () => {
     await renderNetwork();
-    const rows = [...document.querySelectorAll<HTMLElement>("tr[data-airport-row]")];
-    expect(rows).toHaveLength(30);
-    const atl = rows.find((r) => r.getAttribute("data-airport-row") === "ATL")!;
-    const labels = [...atl.querySelectorAll(".labelled")].map((l) => l.getAttribute("data-label"));
-    expect(labels).toEqual(["observed", "attributed_data", "attributed_model", "modelled", "observed"]);
+    const table = document.querySelector<HTMLElement>(".airports-table")!;
+    const headers = [...table.querySelectorAll("thead [data-column-label]")].map((h) => h.getAttribute("data-column-label"));
+    expect(headers).toEqual(["observed", "attributed_data", "attributed_model", "residual", "modelled", "observed"]);
+    const atl = table.querySelector<HTMLElement>('tr[data-airport-row="ATL"]')!;
+    expect(atl.querySelectorAll(".chip")).toHaveLength(0); // no chip per cell
+    expect([...atl.querySelectorAll(".labelled")].map((l) => l.getAttribute("data-label"))).toEqual(headers);
     expect(within(atl).getByRole("link", { name: "ATL" })).toHaveAttribute("href", "/network?airport=ATL#details");
     expect(document.querySelectorAll("tr[data-edge-row]")).toHaveLength(0); // the edge table renders its rows only when opened
-    const show = screen.getByRole("button", { name: "Show the edges as a table" });
-    expect(show).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(show);
-    expect(screen.getByRole("button", { name: "Hide the edges as a table" })).toHaveAttribute("aria-expanded", "true");
-    expect(document.querySelectorAll("tr[data-edge-row]")).toHaveLength(770);
-    const edgeRow = document.querySelector<HTMLElement>("tr[data-edge-row]")!;
-    expect(within(edgeRow).getByRole("link").getAttribute("href")).toMatch(/^\/network\?edge=flow%3A[A-Z]{3}%3E[A-Z]{3}#details$/);
+    fireEvent.click(screen.getByRole("button", { name: "Show the edges as a table" }));
+    expect(document.querySelectorAll("tr[data-edge-row]")).toHaveLength(102);
+    const edges = document.querySelector<HTMLElement>(".edges-table")!;
+    expect([...edges.querySelectorAll("thead [data-column-label]")].map((h) => h.getAttribute("data-column-label"))).toEqual(["modelled", "observed"]);
+    expect(edges.querySelectorAll("tbody .chip")).toHaveLength(0);
+    expect(unlabelledValues(document.body)).toEqual([]);
   });
 
-  it("shows the all-airports view with the threshold control and the insets", async () => {
+  it("shows the all-airports view with the threshold control, the insets and PBI placed", async () => {
     await renderNetwork({ view: "all" });
-    expect(screen.getByRole("button", { name: "Show the airports as a table" })).toHaveAttribute("aria-expanded", "false"); // closed in this view
-    expect(nodeLinks()).toHaveLength(NETWORK.nodes.length - 1);
+    expect(nodeLinks()).toHaveLength(NETWORK.nodes.length);
     expect(edgePaths()).toHaveLength(drawable(5));
-    expect(screen.getByRole("spinbutton", { name: /Hide edges with fewer rotation links than/ })).toHaveValue(5);
-    expect(document.body).toHaveTextContent("Not placed: PBI (not listed in airportsdata; not placed).");
+    expect(screen.getByRole("spinbutton", { name: /Show edges with at least/ })).toHaveValue(5);
+    expect(screen.getByRole("button", { name: "Show the airports as a table" })).toHaveAttribute("aria-expanded", "false");
+    expect(document.body).not.toHaveTextContent("Not placed");
+    expect(nodeLinks().some((a) => a.getAttribute("data-node") === "PBI")).toBe(true);
     for (const region of ["Alaska", "Hawaii", "Pacific (Guam, Saipan, American Samoa)", "Caribbean (Puerto Rico, US Virgin Islands)"]) {
       expect(document.querySelector(".network-canvas")).toHaveTextContent(region);
     }
+  });
+
+  it("has the threshold control in the reporting view too", async () => {
+    await renderNetwork();
+    expect(screen.getByRole("spinbutton", { name: /Show edges with at least/ })).toHaveValue(10);
+    expect(document.body).toHaveTextContent("102 of 770 edges shown; default 10 in this view.");
   });
 });
 
@@ -224,38 +375,36 @@ describe("the airport drill-down", () => {
     expect(rows).toHaveLength(Math.min(50, detail.departures.length));
     expect(rows[0]).toHaveTextContent("not available");
     expect(panel).toHaveTextContent("Departure capacity dependency");
-    const unknown = detail.departures.filter((f) => f.position_unknown).length;
-    expect(unknown).toBe(detail.counts.position_unknown_departures.value);
+    expect(detail.departures.filter((f) => f.position_unknown).length).toBe(detail.counts.position_unknown_departures.value);
+    expect(unlabelledValues(panel)).toEqual([]);
   });
 
-  it("shows simulated departures and delay components when the run artifacts are present, and sorts", async () => {
+  it("shows simulated departures and delay components, labelled per column, and sorts", async () => {
     await renderNetwork({ airport: AIRPORT }, { [full.airport.url]: full.airport });
     const panel = document.querySelector<HTMLElement>(`[data-airport-panel="${AIRPORT}"]`)!;
     expect(within(panel).queryByRole("status")).not.toBeInTheDocument();
-    const first = panel.querySelector<HTMLElement>("tr[data-flight]")!;
-    const labels = [...first.querySelectorAll(".labelled")].map((l) => l.getAttribute("data-label"));
-    expect(labels).toEqual(["observed", "modelled", "attributed_model", "attributed_model", "attributed_model", "attributed_model"]);
-    const header = within(panel).getByRole("button", { name: "Simulated departure (ground stop)" });
+    const table = panel.querySelector<HTMLElement>(".flights-table")!;
+    const columns = [...table.querySelectorAll("thead th")].map((th) => th.getAttribute("data-column-label"));
+    expect(columns).toEqual([null, null, null, "observed", "modelled", "attributed_model", "attributed_model", "attributed_model", "attributed_model", null]);
+    expect(table.querySelectorAll("tbody .chip")).toHaveLength(0);
+    const first = table.querySelector<HTMLElement>("tr[data-flight]")!;
+    expect([...first.querySelectorAll(".labelled")].map((l) => l.getAttribute("data-label"))).toEqual(["observed", "modelled", "attributed_model", "attributed_model", "attributed_model", "attributed_model"]);
+    expect(unlabelledValues(panel)).toEqual([]);
+    const header = within(panel).getByRole("button", { name: /^Simulated departure \(ground stop\), delay \(min\)/ });
     fireEvent.click(header);
     expect(header.closest("th")).toHaveAttribute("aria-sort", "ascending");
-    const delays = () =>
-      [...panel.querySelectorAll<HTMLElement>("tr[data-flight]")].map((r) => r.querySelectorAll("td")[3]!.querySelector(".labelled-value")?.textContent ?? "");
-    const asc = delays();
     fireEvent.click(header);
     expect(header.closest("th")).toHaveAttribute("aria-sort", "descending");
-    expect(delays()).not.toEqual(asc);
-    const detail = full.airport.body as AirportDetail;
-    const top = [...toRows(detail.departures).rows].sort((a, b) => compareRows(a, b, "simulated", -1))[0]!;
+    const top = [...toRows((full.airport.body as AirportDetail).departures).rows].sort((a, b) => compareRows(a, b, "simulated", -1))[0]!;
     expect(panel.querySelector("tr[data-flight]")).toHaveAttribute("data-flight", top.id);
   });
 
-  it("keeps undefined values last when sorting either way", () => {
+  it("keeps undefined values last when sorting either way, and takes column labels from the API values", () => {
     const { rows, templates } = toRows((full.airport.body as AirportDetail).departures);
     const removed = rows.find((r) => !r.sim)!;
     const kept = rows.find((r) => r.sim)!;
     expect(compareRows(removed, kept, "simulated", 1)).toBeGreaterThan(0);
     expect(compareRows(removed, kept, "simulated", -1)).toBeGreaterThan(0);
-    // the column labels come from the API values, not from the client
     expect(templates).toEqual({
       observed: { label: "observed", unit: "minutes" },
       delay: { label: "modelled", unit: "minutes" },
@@ -265,14 +414,15 @@ describe("the airport drill-down", () => {
 });
 
 describe("the tail chain", () => {
-  it("shows the rotation chain, observed against simulated, when the run artifacts are present", async () => {
+  it("shows the rotation chain, observed against simulated, labelled per column", async () => {
     await renderNetwork({ airport: AIRPORT, tail: TAIL }, { [full.tail.url]: full.tail, [full.airport.url]: full.airport });
     const panel = document.querySelector<HTMLElement>(`[data-tail-panel="${TAIL}"]`)!;
     const chain = (full.tail.body as { chain: unknown[] }).chain;
     expect(panel.querySelectorAll("tr[data-chain-flight]")).toHaveLength(chain.length);
-    const row = panel.querySelector<HTMLElement>("tr[data-chain-flight]")!;
-    expect(row.querySelectorAll("td")).toHaveLength(6);
-    expect([...row.querySelectorAll(".labelled")].map((l) => l.getAttribute("data-label"))).toContain("modelled");
+    const headers = [...panel.querySelectorAll("thead [data-column-label]")].map((h) => h.getAttribute("data-column-label"));
+    expect(headers).toEqual(["observed", "modelled", "modelled", "attributed_model"]);
+    expect(panel.querySelectorAll("tbody .chip")).toHaveLength(0);
+    expect(unlabelledValues(panel)).toEqual([]);
     expect(panel).toHaveTextContent("observed times are BTS; simulated times are modelled");
   });
 
@@ -286,7 +436,7 @@ describe("the tail chain", () => {
 });
 
 describe("the edge inspector", () => {
-  it("shows the edge's type, parameters, classification and evidence", async () => {
+  it("shows the edge's type, parameters, classification and evidence, each value with its own chip", async () => {
     const edge = buildModel(NETWORK, DETAIL, params()).edges.at(-1)!; // the most rotation links
     await renderNetwork({ edge: edge.id });
     const inspector = document.querySelector<HTMLElement>(`[data-inspector="${edge.id}"]`)!;
@@ -295,9 +445,9 @@ describe("the edge inspector", () => {
     expect(inspector).toHaveTextContent("reported");
     const values = [...inspector.querySelectorAll(".labelled")];
     expect(values.map((v) => v.getAttribute("data-label"))).toEqual(["observed", "modelled"]);
+    expect(values.every((v) => v.querySelector(".chip"))).toBe(true); // a single-value display keeps per-value chips
     expect(values[1]).toHaveTextContent(String(edge.rotations));
     expect(inspector).toHaveTextContent("BTS Reporting Carrier On-Time Performance, normalized, 2023-01-11");
-    expect(inspector).toHaveTextContent("SHA-256");
     expect(document.querySelector(`path[data-edge="${edge.id}"]`)).toHaveClass("edge-selected");
   });
 });

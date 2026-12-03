@@ -841,7 +841,7 @@ a.toggle-button[aria-current="true"] {
 
 .network-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 290px;
+  grid-template-columns: minmax(0, 1fr) 300px;
   gap: 1.25rem;
   align-items: start;
 }
@@ -877,8 +877,12 @@ a.toggle-button[aria-current="true"] {
 
 .edge {
   fill: none;
-  stroke: rgba(255, 138, 61, 0.38);
+  stroke: rgba(132, 146, 173, 0.24);
   stroke-linecap: round;
+}
+
+.edge-active {
+  stroke: rgba(255, 138, 61, 0.9);
 }
 
 .edge-hit {
@@ -888,7 +892,7 @@ a.toggle-button[aria-current="true"] {
 }
 
 a:hover > .edge {
-  stroke: rgba(255, 138, 61, 0.9);
+  stroke: rgba(255, 138, 61, 0.75);
 }
 
 .edge-selected {
@@ -1039,4 +1043,116 @@ a:hover > .edge {
 
 .inspector {
   border-color: var(--orange);
+}
+/* --- network polish: canvas row, zoom, labels, hover card, colour bar, column headers ------------------------- */
+
+.canvas-row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 1200px) {
+  .canvas-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.canvas-wrap {
+  position: relative;
+}
+
+.zoom-figure {
+  margin: 0;
+}
+
+.zoom-outline rect {
+  fill: none;
+  stroke: var(--cyan-dim);
+  stroke-dasharray: 4 3;
+}
+
+.leader {
+  stroke: #8b97ad;
+  stroke-width: 0.8;
+}
+
+.hover-card {
+  position: absolute;
+  z-index: 5;
+  min-width: 16rem;
+  max-width: 22rem;
+  pointer-events: none;
+  background: #0b1324;
+  border: 1px solid var(--cyan-dim);
+  border-radius: 4px;
+  padding: 0.5rem 0.7rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  font-size: 0.85rem;
+}
+
+.hover-card p {
+  margin: 0.15rem 0;
+}
+
+.hover-card-title {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.hover-card-name {
+  color: var(--text-muted);
+}
+
+.legend-header {
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+  line-height: 1.6;
+}
+
+.colour-bar {
+  display: flex;
+  height: 0.9rem;
+  border: 1px solid #c3ccda;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.colour-bar-step {
+  flex: 1 1 0;
+}
+
+.colour-bar-ticks {
+  position: relative;
+  height: 1.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text);
+}
+
+.colour-bar-tick {
+  position: absolute;
+  top: 0.1rem;
+  transform: translateX(-50%);
+}
+
+.legend-undefined {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.column-header {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: baseline;
+}
+
+.column-header .labelled-unit {
+  text-transform: none;
+  letter-spacing: 0;
 }
