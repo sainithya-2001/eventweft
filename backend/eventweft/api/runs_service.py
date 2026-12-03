@@ -248,3 +248,70 @@ def default_pair(ctx: ApiContext) -> tuple[str, str]:
     if outage is not None and base is not None:
         return outage.id, base.id
     raise ArtifactsMissing(REGENERATE_RUNS)
+
+
+def verify_run(ctx: ApiContext, run_id: str) -> dict[str, Any]:
+    """Re-run a stored run from its record and its stored initial conditions alone, and compare the bytes of the new
+    result with the stored result (requirement 7.8). Frozen runs are read from data/frozen/runs/, live runs from the
+    runtime store. Nothing is written."""
+    import hashlib
+
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from eventweft.runs.execute import ReplayError, rerun
+    from eventweft.runs.store import StoreError
+
+    with ctx.session() as session:
+        live = session.get(RunRecord, run_id)
+        if live is not None:
+            session.expunge(live)
+    recorded_sha: str | None = None
+    if live is not None:
+        record, store, source = live, ctx.runtime_store, "live"
+    else:
+        frozen = ctx.frozen_record()
+        entry = None
+        for e in (frozen or {}).get("runs", []):
+            for side in ("outage", "no_outage"):
+                if e[side]["run_id"] == run_id:
+                    entry = e[side]
+        if entry is None:
+            raise LookupError(f"unknown run {run_id!r}")
+        recorded_sha = entry["result_sha256"]
+        database = ctx.paths.frozen_dir / "runs" / "runs.sqlite"
+        frozen_store = ctx.frozen_store()
+        if not database.is_file() or frozen_store is None:
+            raise ArtifactsMissing(REGENERATE_RUNS)
+        engine = create_engine(f"sqlite:///{database.as_posix()}")
+        try:
+            with Session(engine) as session:
+                found = session.get(RunRecord, run_id)
+                if found is None:
+                    raise ArtifactsMissing(REGENERATE_RUNS)
+                session.expunge(found)
+        finally:
+            engine.dispose()
+        record, store, source = found, frozen_store, "frozen"
+    try:
+        stored = store.read(record.results_path)
+    except StoreError as error:
+        raise ArtifactsMissing(REGENERATE_RUNS) from error
+    with ctx._lock:  # one re-run at a time: the simulation is CPU-bound
+        try:
+            again = rerun(store, record).to_json().encode("utf-8")
+            problem = None
+        except (ReplayError, StoreError) as error:
+            again, problem = None, str(error)
+    stored_sha = hashlib.sha256(stored).hexdigest()
+    return {
+        "run_id": run_id,
+        "source": source,
+        "engine_version": record.engine_version,
+        "byte_identical": again is not None and again == stored,
+        "stored_result_sha256": stored_sha,
+        "rerun_result_sha256": None if again is None else hashlib.sha256(again).hexdigest(),
+        "recorded_result_sha256": recorded_sha,
+        "matches_frozen_record": None if recorded_sha is None else stored_sha == recorded_sha,
+        "problem": problem,
+    }

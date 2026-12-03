@@ -88,6 +88,7 @@ def test_requests_that_need_run_artifacts_get_a_clear_404(client: TestClient) ->
     tail = ok(client, f"/incidents/{INCIDENT}/network/airport/JFK")["departures"][0]["tail"]
     entry = frozen_entries()[0]
     for response in (
+        client.post(f"/runs/{entry['outage']['run_id']}/verify"),
         client.get(f"/incidents/{INCIDENT}/network/tail/{tail}"),
         client.get(f"/runs/{entry['outage']['run_id']}/states"),
         client.post("/validation", json={"outage_run_id": entry["outage"]["run_id"], "no_outage_run_id": entry["no_outage"]["run_id"]}),
@@ -98,6 +99,8 @@ def test_requests_that_need_run_artifacts_get_a_clear_404(client: TestClient) ->
 
 def test_requests_that_need_full_validation_results_get_a_clear_404(client: TestClient) -> None:
     record = ok(client, "/validation")["records"][0]
+    panels = client.get(f"/validation/{record['record_id']}/panels?airport=ATL")
+    assert panels.status_code == 404 and panels.json()["detail"] == REGENERATE_VALIDATION
     response = client.get(f"/validation/{record['record_id']}/airport-hours?airport=JFK")
     assert response.status_code == 404 and response.json()["detail"] == REGENERATE_VALIDATION
     detail = ok(client, f"/validation/{record['record_id']}")
@@ -342,6 +345,28 @@ def test_with_full_validation_results_the_panels_and_airport_hours_are_served(fu
             for name in METRICS:
                 assert pinned_labels(row[name]) == PINNED
     assert ok(full_client, f"/validation/{record['record_id']}?panels=false")["observed_delay_cause_diagnostic"]["available"] is False
+    panels = ok(full_client, f"/validation/{record['record_id']}/panels?airport=atl")
+    assert panels["title"] == "Approximate mechanism comparison \u2014 not causal proof" and panels["airport"] == "ATL"
+    assert {r["airport"] for r in panels["observed"]["rows"]} == {"ATL"} and {r["airport"] for r in panels["modelled"]["rows"]} == {"ATL"}
+    assert set(panels) == {"record_id", "variant", "airport", "summary_window_utc", "title", "note", "observed", "modelled"}  # nothing computed between them
+    totals = panels["observed"]["network_window_totals"]
+    assert totals["WeatherDelay"]["difference"]["label"] == "not_attributed" and totals["NASDelay"]["difference"]["label"] == "attributed_data"
+    m = panels["modelled"]["network_window_totals"]
+    assert {v["m"]["label"] for v in m.values()} == {"attributed_model"}
+    detail_rows = ok(full_client, f"/validation/{record['record_id']}")["modelled_delay_components"]["rows"]
+    window = panels["summary_window_utc"]
+    expected = sum(r["m"]["outage_hold"]["value"] for r in detail_rows if window["start"] <= r["hour_utc"] < window["end"])
+    assert m["outage_hold"]["m"]["value"] == expected
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not HAVE_RUNS, reason="data/frozen/runs/ is not present")
+def test_a_frozen_run_re_runs_byte_identically(full_client: TestClient) -> None:
+    entry = frozen_entries()[0]
+    body = ok(full_client, f"/runs/{entry['no_outage']['run_id']}") and full_client.post(f"/runs/{entry['no_outage']['run_id']}/verify").json()
+    assert body["byte_identical"] is True and body["source"] == "frozen"
+    assert body["stored_result_sha256"] == body["rerun_result_sha256"] == entry["no_outage"]["result_sha256"]
+    assert body["matches_frozen_record"] is True
 
 
 @pytest.mark.slow

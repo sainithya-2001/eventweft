@@ -8,6 +8,8 @@ present; a request that needs one that is missing gets a 404 that says how to re
 """
 from __future__ import annotations
 
+import hashlib
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -221,6 +223,20 @@ def create_app(context: ApiContext | None = None) -> FastAPI:
     def execute(scenario_id: str) -> dict[str, Any]:
         return runs_service.execute_live(ctx, scenario_id)
 
+    @app.post("/runs/{run_id}/verify")
+    def verify(run_id: str) -> dict[str, Any]:
+        """Re-run from the stored record and compare the bytes with the stored result."""
+        return runs_service.verify_run(ctx, run_id)
+
+    @app.get("/docs/limitations")
+    def limitations_doc() -> dict[str, Any]:
+        """docs/limitations.md as text, for the limitations panel."""
+        path = ctx.paths.docs_dir / "limitations.md"
+        if not path.is_file():
+            raise HTTPException(status_code=404, detail="docs/limitations.md is not present")
+        content = path.read_bytes()
+        return {"path": "docs/limitations.md", "sha256": hashlib.sha256(content).hexdigest(), "markdown": content.decode("utf-8")}
+
     @app.get("/runs/{run_id}/states")
     def states(run_id: str, airport: list[str] | None = Query(default=None)) -> dict[str, Any]:
         if runs_service.run_json(ctx, run_id) is None:
@@ -290,6 +306,13 @@ def create_app(context: ApiContext | None = None) -> FastAPI:
         key = validation_key("airport_hours", record_id, item["results_sha256"], code)
         return send(request, ctx.cached_response(key, lambda: validation_service.airport_hours_json(ctx, item, code)))
 
+    @app.get("/validation/{record_id}/panels")
+    def validation_panels(request: Request, record_id: str, airport: str) -> Response:
+        item = find_record(record_id)
+        code = airport.upper()
+        key = validation_key("panels", record_id, item["results_sha256"], code)
+        return send(request, ctx.cached_response(key, lambda: validation_service.panels_json(ctx, item, code)))
+
     @app.post("/validation", status_code=201)
     def validation_create(body: ValidationRequest) -> dict[str, Any]:
         return validation_service.create_record(ctx, body.outage_run_id, body.no_outage_run_id)
@@ -298,7 +321,6 @@ def create_app(context: ApiContext | None = None) -> FastAPI:
 
 
 def _iso(epoch: int) -> str:
-    from datetime import UTC, datetime
 
     return datetime.fromtimestamp(epoch, tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 

@@ -15,7 +15,12 @@ import {
   fillFor,
   hrefWith,
   inNortheast,
+  LABEL_FONT,
+  labelSize,
   loadNetworkPage,
+  MIN_DISPLAY_WIDTH,
+  MIN_LABEL_PX,
+  ZOOM_SIZE,
   parseParams,
   placeLabels,
   project,
@@ -128,7 +133,26 @@ describe("layout", () => {
 });
 
 describe("labels", () => {
-  const rect = (x: number, y: number, s: string) => ({ x: x - (s.length * 6.8 + 4) / 2, y: y - 6.5, w: s.length * 6.8 + 4, h: 13 });
+  const rect = (x: number, y: number, s: string) => {
+    const { w, h } = labelSize(s, LABEL_FONT.main);
+    return { x: x - w / 2, y: y - h / 2, w, h };
+  };
+
+  it("draws airport codes at least 11 CSS px tall at the smallest display width", async () => {
+    expect((LABEL_FONT.main * MIN_DISPLAY_WIDTH.main) / CANVAS.width).toBeGreaterThanOrEqual(MIN_LABEL_PX);
+    expect((LABEL_FONT.zoom * MIN_DISPLAY_WIDTH.zoom) / ZOOM_SIZE.width).toBeGreaterThanOrEqual(MIN_LABEL_PX);
+    await renderNetwork();
+    const main = document.querySelector<SVGSVGElement>("svg.network-canvas:not(.zoom-canvas)")!;
+    const zoom = document.querySelector<SVGSVGElement>("svg.zoom-canvas")!;
+    expect(main.style.minWidth).toBe(`${MIN_DISPLAY_WIDTH.main}px`);
+    expect(zoom.style.minWidth).toBe(`${MIN_DISPLAY_WIDTH.zoom}px`);
+    const mainLabels = [...main.querySelectorAll<SVGTextElement>("text.node-label")];
+    const zoomLabels = [...zoom.querySelectorAll<SVGTextElement>("text.node-label")];
+    expect(mainLabels.length).toBeGreaterThan(0);
+    expect(zoomLabels.length).toBe(7);
+    for (const t of mainLabels) expect(t.style.fontSize).toBe(`${LABEL_FONT.main}px`);
+    for (const t of zoomLabels) expect(t.style.fontSize).toBe(`${LABEL_FONT.zoom}px`);
+  });
   const overlap = (a: ReturnType<typeof rect>, b: ReturnType<typeof rect>) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
   it("places labels without overlapping each other or any airport, inside the canvas", () => {

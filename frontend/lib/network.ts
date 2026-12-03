@@ -396,8 +396,18 @@ export interface LabelPlacement {
   leader: { x1: number; y1: number; x2: number; y2: number } | null;
 }
 
-const CHAR_W = 6.8;
-const LABEL_H = 13;
+/**
+ * Airport codes are drawn at least 11 CSS px tall. SVG text scales with the canvas, so the font size (in viewBox units)
+ * and the smallest width the canvas is ever displayed at (it scrolls below that) together fix the rendered size.
+ */
+export const MIN_LABEL_PX = 11;
+export const LABEL_FONT = { main: 14, zoom: 13 } as const; // viewBox units
+export const MIN_DISPLAY_WIDTH = { main: 800, zoom: 320 } as const; // CSS px
+
+/** The box a label occupies, in viewBox units: monospace characters about 0.62 em wide, line 1.2 em tall. */
+export function labelSize(text: string, font: number): { w: number; h: number } {
+  return { w: text.length * font * 0.62 + 4, h: font * 1.2 };
+}
 const DIRECTIONS: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
 const GAPS = [3, 12, 22, 34];
 
@@ -428,12 +438,13 @@ export function placeLabels(
   wanted: Set<string>,
   bounds: Rect,
   avoid: Rect[] = [],
+  font: number = LABEL_FONT.main,
 ): Map<string, LabelPlacement> {
   const placed: Rect[] = [...avoid];
   const out = new Map<string, LabelPlacement>();
   const order = nodes.filter((n) => wanted.has(n.iata)).sort((a, b) => b.r - a.r || a.iata.localeCompare(b.iata));
   for (const n of order) {
-    const w = n.iata.length * CHAR_W + 4;
+    const { w, h: LABEL_H } = labelSize(n.iata, font);
     let done = false;
     for (const gap of GAPS) {
       for (const [dx, dy] of DIRECTIONS) {
@@ -567,7 +578,7 @@ function buildZoom(nodes: ViewNode[], edges: ViewEdge[], params: NetworkParams):
   const ys = inside.map((n) => n.y);
   const m = 10;
   const outline = { x: Math.min(...xs) - m, y: Math.min(...ys) - m, w: Math.max(...xs) - Math.min(...xs) + 2 * m, h: Math.max(...ys) - Math.min(...ys) + 2 * m };
-  const labels = placeLabels(zn.map((n) => ({ iata: n.iata, x: n.zx, y: n.zy, r: n.zr })), new Set(zn.map((n) => n.iata)), ZOOM_BOX);
+  const labels = placeLabels(zn.map((n) => ({ iata: n.iata, x: n.zx, y: n.zy, r: n.zr })), new Set(zn.map((n) => n.iata)), ZOOM_BOX, [], LABEL_FONT.zoom);
   return { name: NORTHEAST.name, ...ZOOM_SIZE, outline, nodes: zn, edges: ze, labels: Object.fromEntries(labels) };
 }
 
@@ -628,7 +639,7 @@ export function buildModel(network: Network, validation: ValidationDetail | null
   const zoomed = new Set(zoom?.nodes.map((n) => n.iata) ?? []);
   // Main-canvas labels: the reporting airports (and the selected one) outside the zoomed area, which has its own labels.
   const wanted = new Set(nodes.filter((n) => (n.reporting || n.iata === params.airport) && !zoomed.has(n.iata)).map((n) => n.iata));
-  const labels = placeLabels(nodes, wanted, CANVAS_BOX, zoom ? [zoom.outline] : []);
+  const labels = placeLabels(nodes, wanted, CANVAS_BOX, zoom ? [zoom.outline] : [], LABEL_FONT.main);
   return {
     nodes, edges, boxes, labels: Object.fromEntries(labels), zoom, unplaced,
     reportingSource: fromValidation ? "validation" : "computed",

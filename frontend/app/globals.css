@@ -927,7 +927,6 @@ a:hover > .edge {
 .node-label {
   fill: var(--text);
   font-family: var(--font-mono);
-  font-size: 11px;
   pointer-events: none;
   paint-order: stroke;
   stroke: #060a14;
@@ -1061,6 +1060,7 @@ a:hover > .edge {
 
 .canvas-wrap {
   position: relative;
+  overflow-x: auto;
 }
 
 .zoom-figure {
@@ -1155,4 +1155,236 @@ a:hover > .edge {
 .column-header .labelled-unit {
   text-transform: none;
   letter-spacing: 0;
+}
+/* --- simulation & validation ---------------------------------------------------------------------------------- */
+
+.chart-canvas {
+  width: 100%;
+  height: auto;
+  background: #060a14;
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+}
+
+.chart-canvas:focus-visible {
+  outline: 2px solid var(--cyan);
+}
+
+.hatch {
+  stroke: rgba(163, 175, 196, 0.22);
+  stroke-width: 3;
+}
+
+.summary-window {
+  fill: rgba(47, 224, 245, 0.05);
+}
+
+.window-bracket {
+  stroke: var(--cyan-dim);
+  stroke-width: 2;
+}
+
+.chart-note {
+  fill: var(--text-muted);
+  font-size: 12px;
+  font-family: var(--font-sans);
+}
+
+.tick {
+  fill: var(--text-muted);
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+
+.grid-line {
+  stroke: #141d33;
+}
+
+.zero-line {
+  stroke: #56627a;
+}
+
+.lane rect {
+  fill: rgba(195, 204, 218, 0.85);
+}
+
+.lane-alternative rect {
+  fill: none;
+  stroke: #c3ccda;
+  stroke-dasharray: 5 3;
+  stroke-width: 1.5;
+}
+
+.control-band {
+  fill-opacity: 0.16;
+}
+
+.series {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+.series-overlay {
+  stroke-dasharray: 6 4;
+  stroke-width: 2;
+  opacity: 0.85;
+}
+
+.crosshair {
+  stroke: #c3ccda;
+  stroke-dasharray: 2 3;
+}
+
+.hover-column {
+  fill: transparent;
+}
+
+.chart-card {
+  min-width: 20rem;
+}
+
+.chart-legend,
+.state-legend,
+.inline-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+.legend-line {
+  display: inline-block;
+  width: 1.6rem;
+  height: 3px;
+  vertical-align: middle;
+}
+
+.legend-dashed {
+  background: none !important;
+  border-top: 3px dashed;
+  height: 0;
+}
+
+.legend-band {
+  display: inline-block;
+  width: 1.6rem;
+  height: 0.8rem;
+  opacity: 0.35;
+  vertical-align: middle;
+}
+
+.legend-hatch {
+  display: inline-block;
+  width: 1.6rem;
+  height: 0.8rem;
+  vertical-align: middle;
+  background: repeating-linear-gradient(45deg, rgba(163, 175, 196, 0.35) 0 3px, transparent 3px 7px);
+}
+
+.legend-lane {
+  display: inline-block;
+  width: 1.6rem;
+  height: 0.7rem;
+  background: rgba(195, 204, 218, 0.85);
+  vertical-align: middle;
+}
+
+.legend-lane-dashed {
+  background: none;
+  border: 1.5px dashed #c3ccda;
+}
+
+.queue-line {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 1.6;
+}
+
+.state-figure {
+  margin: 1rem 0;
+}
+
+.decision {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0 0.5rem;
+  border: 1px solid;
+  border-radius: 3px;
+}
+
+.decision-tag-retained {
+  color: var(--text);
+  border-color: var(--text-muted);
+}
+
+.decision-tag-flagged {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.decision-tag-excluded {
+  color: var(--text-muted);
+  border-style: dashed;
+}
+
+.mechanism {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 1.25rem;
+}
+
+.mechanism-panel {
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  background: var(--bg-raised);
+}
+
+.mechanism-panel h3 {
+  margin-top: 0;
+}
+
+.verify button {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--bg-raised);
+  border: 1px solid var(--cyan-dim);
+  border-radius: 3px;
+  padding: 0.2rem 0.6rem;
+  cursor: pointer;
+}
+
+.verify p {
+  margin: 0.3rem 0 0;
+  font-size: 0.82rem;
+}
+
+.verify-yes {
+  color: var(--text);
+}
+
+.verify-no {
+  color: var(--red);
+}
+
+.hash-list {
+  list-style: none;
+  padding: 0;
+  font-size: 0.8rem;
+}
+
+.limitations-doc ul,
+.record-limitations {
+  padding-left: 1.1rem;
+}
+
+.limitations-doc li,
+.record-limitations li {
+  margin: 0.4rem 0;
 }

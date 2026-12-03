@@ -1,0 +1,249 @@
+{
+ "url": "/scenarios",
+ "status": 200,
+ "body": [
+  {
+   "id": "10277576d3cb425187b173223e6271fe",
+   "name": "S_no_outage",
+   "parent_id": null,
+   "source": "frozen",
+   "variant": null,
+   "rate_table": "p95",
+   "ground_stop": {
+    "windows": []
+   },
+   "run_ids": [
+    "691e939514674de28b00e8642674352c"
+   ]
+  },
+  {
+   "id": "b9cae438f5724f82a461ec02acabecce",
+   "name": "S_outage",
+   "parent_id": "10277576d3cb425187b173223e6271fe",
+   "source": "frozen",
+   "variant": "baseline",
+   "rate_table": "p95",
+   "ground_stop": {
+    "windows": [
+     {
+      "start_utc": "2023-01-11T12:15:00Z",
+      "end_utc": "2023-01-11T14:07:00Z",
+      "airports": {
+       "value": 326,
+       "label": "modelled",
+       "unit": "airports"
+      }
+     }
+    ]
+   },
+   "run_ids": [
+    "95721ac845614f69ad200afcaffca127"
+   ]
+  },
+  {
+   "id": "e73fe456894f46d7a5165461f1803334",
+   "name": "S_no_outage [p90]",
+   "parent_id": null,
+   "source": "frozen",
+   "variant": null,
+   "rate_table": "p90",
+   "ground_stop": {
+    "windows": []
+   },
+   "run_ids": [
+    "c1a34559e7f54b0a9011f5fe98d0e5fc"
+   ]
+  },
+  {
+   "id": "e1a9e651fa334522baa5a41af07ca970",
+   "name": "S_outage [rate_p90]",
+   "parent_id": "e73fe456894f46d7a5165461f1803334",
+   "source": "frozen",
+   "variant": "rate_p90",
+   "rate_table": "p90",
+   "ground_stop": {
+    "windows": [
+     {
+      "start_utc": "2023-01-11T12:15:00Z",
+      "end_utc": "2023-01-11T14:07:00Z",
+      "airports": {
+       "value": 326,
+       "label": "modelled",
+       "unit": "airports"
+      }
+     }
+    ]
+   },
+   "run_ids": [
+    "6e61f2cb053d47cfb25af456d3352337"
+   ]
+  },
+  {
+   "id": "bda57184da94453087a87fa5a3971432",
+   "name": "S_no_outage [p99]",
+   "parent_id": null,
+   "source": "frozen",
+   "variant": null,
+   "rate_table": "p99",
+   "ground_stop": {
+    "windows": []
+   },
+   "run_ids": [
+    "e847d33bea634146816d720f1c222bb1"
+   ]
+  },
+  {
+   "id": "604df58bec3343daa509e00f55cf50bd",
+   "name": "S_outage [rate_p99]",
+   "parent_id": "bda57184da94453087a87fa5a3971432",
+   "source": "frozen",
+   "variant": "rate_p99",
+   "rate_table": "p99",
+   "ground_stop": {
+    "windows": [
+     {
+      "start_utc": "2023-01-11T12:15:00Z",
+      "end_utc": "2023-01-11T14:07:00Z",
+      "airports": {
+       "value": 326,
+       "label": "modelled",
+       "unit": "airports"
+      }
+     }
+    ]
+   },
+   "run_ids": [
+    "8e85f84570954930ae20295c2fecf977"
+   ]
+  },
+  {
+   "id": "a826d824582148fd9b74ec86596e367b",
+   "name": "S_no_outage [peak]",
+   "parent_id": null,
+   "source": "frozen",
+   "variant": null,
+   "rate_table": "peak",
+   "ground_stop": {
+    "windows": []
+   },
+   "run_ids": [
+    "27ab9f25c5294b2097196cca9c8b6db6"
+   ]
+  },
+  {
+   "id": "78570d9f6c5d4f1db985b4ff83d2e7ab",
+   "name": "S_outage [rate_peak]",
+   "parent_id": "a826d824582148fd9b74ec86596e367b",
+   "source": "frozen",
+   "variant": "rate_peak",
+   "rate_table": "peak",
+   "ground_stop": {
+    "windows": [
+     {
+      "start_utc": "2023-01-11T12:15:00Z",
+      "end_utc": "2023-01-11T14:07:00Z",
+      "airports": {
+       "value": 326,
+       "label": "modelled",
+       "unit": "airports"
+      }
+     }
+    ]
+   },
+   "run_ids": [
+    "485fa81f67cb446396f7468dd0180b39"
+   ]
+  },
+  {
+   "id": "7af8695a4ecc4eccbd46a571f53f7602",
+   "name": "S_outage [ground_stop_S2]",
+   "parent_id": "10277576d3cb425187b173223e6271fe",
+   "source": "frozen",
+   "variant": "ground_stop_S2",
+   "rate_table": "p95",
+   "ground_stop": {
+    "windows": [
+     {
+      "start_utc": "2023-01-11T12:15:00Z",
+      "end_utc": "2023-01-11T13:50:00Z",
+      "airports": {
+       "value": 326,
+       "label": "modelled",
+       "unit": "airports"
+      }
+     }
+    ]
+   },
+   "run_ids": [
+    "373d6462443440ad84cb86be151f84ef"
+   ]
+  },
+  {
+   "id": "b4b6480a008440e1b8f912ed31b566b3",
+   "name": "S_outage [staggered_ewr_atl]",
+   "parent_id": "10277576d3cb425187b173223e6271fe",
+   "source": "frozen",
+   "variant": "staggered_ewr_atl",
+   "rate_table": "p95",
+   "ground_stop": {
+    "windows": [
+     {
+      "start_utc": "2023-01-11T12:15:00Z",
+      "end_utc": "2023-01-11T13:15:00Z",
+      "airports": {
+       "value": 2,
+       "label": "modelled",
+       "unit": "airports"
+      }
+     },
+     {
+      "start_utc": "2023-01-11T12:15:00Z",
+      "end_utc": "2023-01-11T14:07:00Z",
+      "airports": {
+       "value": 324,
+       "label": "modelled",
+       "unit": "airports"
+      }
+     }
+    ]
+   },
+   "run_ids": [
+    "ec4d9cd9cf1543b196f87d358ae483f5"
+   ]
+  },
+  {
+   "id": "live-s-no-outage",
+   "name": "S_no_outage (live)",
+   "parent_id": null,
+   "source": "live",
+   "variant": null,
+   "rate_table": "selected",
+   "ground_stop": {
+    "windows": []
+   },
+   "run_ids": []
+  },
+  {
+   "id": "live-s-outage",
+   "name": "S_outage (live)",
+   "parent_id": "live-s-no-outage",
+   "source": "live",
+   "variant": null,
+   "rate_table": "selected",
+   "ground_stop": {
+    "windows": [
+     {
+      "start_utc": "2023-01-11T12:15:00Z",
+      "end_utc": "2023-01-11T14:07:00Z",
+      "airports": {
+       "value": 326,
+       "label": "modelled",
+       "unit": "airports"
+      }
+     }
+    ]
+   },
+   "run_ids": []
+  }
+ ]
+}

@@ -13,7 +13,18 @@ import { useState } from "react";
 
 import { Labelled } from "@/components/Labelled";
 import { formatValue, unitText } from "@/lib/format";
-import { CANVAS, hrefWith, REGION_NAMES, type LabelPlacement, type NetworkParams, type ViewEdge, type ViewModel, type ViewNode } from "@/lib/network";
+import {
+  CANVAS,
+  hrefWith,
+  LABEL_FONT,
+  MIN_DISPLAY_WIDTH,
+  REGION_NAMES,
+  type LabelPlacement,
+  type NetworkParams,
+  type ViewEdge,
+  type ViewModel,
+  type ViewNode,
+} from "@/lib/network";
 
 const NAMES = { D: "D: observed excess", M: "M: modelled excess", R: "R: not reproduced" } as const;
 const CHIP_TEXT = { D: "attributed (data)", M: "attributed (model)", R: "residual" } as const;
@@ -33,11 +44,11 @@ interface Hover {
   where: "main" | "zoom";
 }
 
-function Label({ iata, p }: { iata: string; p: LabelPlacement }) {
+function Label({ iata, p, font }: { iata: string; p: LabelPlacement; font: number }) {
   return (
     <g className="node-label-group" data-label-for={iata}>
       {p.leader ? <line className="leader" x1={p.leader.x1} y1={p.leader.y1} x2={p.leader.x2} y2={p.leader.y2} /> : null}
-      <text x={p.x} y={p.y + 4} className="node-label" textAnchor="middle">
+      <text x={p.x} y={p.y + font * 0.35} className="node-label" textAnchor="middle" style={{ fontSize: `${font}px` }}>
         {iata}
       </text>
     </g>
@@ -89,6 +100,7 @@ export function NetworkCanvas({ model, params }: { model: ViewModel; params: Net
         <div className="canvas-wrap">
           <svg
             className="network-canvas"
+            style={{ minWidth: MIN_DISPLAY_WIDTH.main }}
             viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`}
             role="group"
             aria-label={`Airports placed by latitude and longitude. ${model.nodes.length} airports and ${model.edges.length} rotation edges shown. The same data is in the tables below.`}
@@ -145,7 +157,7 @@ export function NetworkCanvas({ model, params }: { model: ViewModel; params: Net
             </g>
             <g className="labels" aria-hidden="true">
               {Object.entries(model.labels).map(([iata, p]) => (
-                <Label key={iata} iata={iata} p={p} />
+                <Label key={iata} iata={iata} p={p} font={LABEL_FONT.main} />
               ))}
             </g>
           </svg>
@@ -160,7 +172,7 @@ export function NetworkCanvas({ model, params }: { model: ViewModel; params: Net
       {zoom ? (
         <figure className="zoom-figure" data-zoom={zoom.name}>
           <div className="canvas-wrap">
-            <svg className="network-canvas zoom-canvas" viewBox={`0 0 ${zoom.width} ${zoom.height}`} aria-hidden="true">
+            <svg className="network-canvas zoom-canvas" style={{ minWidth: MIN_DISPLAY_WIDTH.zoom }} viewBox={`0 0 ${zoom.width} ${zoom.height}`} aria-hidden="true">
               <text x={8} y={14} className="region-name">
                 {zoom.name}, enlarged
               </text>
@@ -188,7 +200,7 @@ export function NetworkCanvas({ model, params }: { model: ViewModel; params: Net
               </g>
               <g className="labels">
                 {Object.entries(zoom.labels).map(([iata, p]) => (
-                  <Label key={iata} iata={iata} p={p} />
+                  <Label key={iata} iata={iata} p={p} font={LABEL_FONT.zoom} />
                 ))}
               </g>
             </svg>

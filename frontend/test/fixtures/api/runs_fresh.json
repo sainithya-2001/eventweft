@@ -1,0 +1,512 @@
+[
+ {
+  "url": "/runs/27ab9f25c5294b2097196cca9c8b6db6",
+  "status": 200,
+  "body": {
+   "id": "27ab9f25c5294b2097196cca9c8b6db6",
+   "scenario": {
+    "id": "a826d824582148fd9b74ec86596e367b",
+    "name": "S_no_outage [peak]"
+   },
+   "source": "frozen",
+   "variant": "rate_peak",
+   "role": "no_outage",
+   "engine_version": "0.1.1",
+   "config_sha256": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
+   "dataset_files": {
+    "value": 16,
+    "label": "observed",
+    "unit": "files"
+   },
+   "dataset_sha256s": {
+    "normalized/2023-01-03.parquet": "fbc7991c20d7e8173fcaa70d39a2596afa32912a1fb1c495fc60b21a76ffa88c",
+    "normalized/2023-01-04.parquet": "1ab92ccf6c22d164ce27c0ab3188bfbc67725ab34ba0205ab56be04be1344d14",
+    "normalized/2023-01-05.excluded.parquet": "b92d416f21bfcfc1ca32082d71139094b84ce048b9462b4948f7e94270cbf8f1",
+    "normalized/2023-01-05.parquet": "d6714ce0fa40ba2907ea9a0c3adece555ed3ea2dd3a9e4c54b99c3630f32c48f",
+    "normalized/2023-01-06.parquet": "4c9c80def53c3ad464cdf0f45af7958d17a4eda2ee52b86ffd7535183602ec4a",
+    "normalized/2023-01-09.parquet": "98dbb9a3af58b48b3edd8c21420da3763b5a7cada950aa66586037c6d82d68cd",
+    "normalized/2023-01-11.parquet": "37bed7579f42133362827eaadb0ee5dff961aa59c235c38f2f19a7d571f58d8f",
+    "normalized/2023-01-18.parquet": "3a9ca56b5260eb079c1ad56eb67bd7b99fee17b38f0cf0252eda7aa0f0e7defb",
+    "normalized/2023-01-25.parquet": "94804bc1e4223653b9d452883c4844b65eb94386c029d8702e6451a5da3776dc",
+    "normalized/2023-02-01.parquet": "d312ee1c9b1b4dae9f456da1e45d2dc4a2530a5584d0f470c9132943c9376cdd",
+    "normalized/2023-02-08.parquet": "f71619838599e4ff74741860f3a952fd593bd4f994f3efedce9c75c14b7576a6",
+    "normalized/2023-02-15.parquet": "d16e7b480bc7094f2b433a5d4b142a25c2c59fbeab8337130ef7897636709750",
+    "normalized/data_quality.json": "c89927c77acd49fe8f65dc3cfb98c4583e329c6139f8838c8e21e5241e3c2944",
+    "normalized/manifest.json": "00e2399dbe5ae7154ac18067b039b21cad959211fe4e3a1b9848cf3a731e918f",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+   },
+   "git_commit": "fdc37cad69e4bc0a81a8cdadaf6e6d02567128d3",
+   "seed": null,
+   "started_at": "2026-12-02T05:34:25Z",
+   "results": {
+    "path": "runs/27ab9f25c5294b2097196cca9c8b6db6/result.json",
+    "sha256": "210042c647fe09c95b7af4d24f24bfbf9921d4a6e8279555c03c551015909e8a",
+    "present": false
+   },
+   "limitations": [],
+   "parameters": null,
+   "model_parameters": [],
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+  }
+ },
+ {
+  "url": "/runs/373d6462443440ad84cb86be151f84ef",
+  "status": 200,
+  "body": {
+   "id": "373d6462443440ad84cb86be151f84ef",
+   "scenario": {
+    "id": "7af8695a4ecc4eccbd46a571f53f7602",
+    "name": "S_outage [ground_stop_S2]"
+   },
+   "source": "frozen",
+   "variant": "ground_stop_S2",
+   "role": "outage",
+   "engine_version": "0.1.1",
+   "config_sha256": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
+   "dataset_files": {
+    "value": 16,
+    "label": "observed",
+    "unit": "files"
+   },
+   "dataset_sha256s": {
+    "normalized/2023-01-03.parquet": "fbc7991c20d7e8173fcaa70d39a2596afa32912a1fb1c495fc60b21a76ffa88c",
+    "normalized/2023-01-04.parquet": "1ab92ccf6c22d164ce27c0ab3188bfbc67725ab34ba0205ab56be04be1344d14",
+    "normalized/2023-01-05.excluded.parquet": "b92d416f21bfcfc1ca32082d71139094b84ce048b9462b4948f7e94270cbf8f1",
+    "normalized/2023-01-05.parquet": "d6714ce0fa40ba2907ea9a0c3adece555ed3ea2dd3a9e4c54b99c3630f32c48f",
+    "normalized/2023-01-06.parquet": "4c9c80def53c3ad464cdf0f45af7958d17a4eda2ee52b86ffd7535183602ec4a",
+    "normalized/2023-01-09.parquet": "98dbb9a3af58b48b3edd8c21420da3763b5a7cada950aa66586037c6d82d68cd",
+    "normalized/2023-01-11.parquet": "37bed7579f42133362827eaadb0ee5dff961aa59c235c38f2f19a7d571f58d8f",
+    "normalized/2023-01-18.parquet": "3a9ca56b5260eb079c1ad56eb67bd7b99fee17b38f0cf0252eda7aa0f0e7defb",
+    "normalized/2023-01-25.parquet": "94804bc1e4223653b9d452883c4844b65eb94386c029d8702e6451a5da3776dc",
+    "normalized/2023-02-01.parquet": "d312ee1c9b1b4dae9f456da1e45d2dc4a2530a5584d0f470c9132943c9376cdd",
+    "normalized/2023-02-08.parquet": "f71619838599e4ff74741860f3a952fd593bd4f994f3efedce9c75c14b7576a6",
+    "normalized/2023-02-15.parquet": "d16e7b480bc7094f2b433a5d4b142a25c2c59fbeab8337130ef7897636709750",
+    "normalized/data_quality.json": "c89927c77acd49fe8f65dc3cfb98c4583e329c6139f8838c8e21e5241e3c2944",
+    "normalized/manifest.json": "00e2399dbe5ae7154ac18067b039b21cad959211fe4e3a1b9848cf3a731e918f",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+   },
+   "git_commit": "fdc37cad69e4bc0a81a8cdadaf6e6d02567128d3",
+   "seed": null,
+   "started_at": "2026-12-02T05:34:25Z",
+   "results": {
+    "path": "runs/373d6462443440ad84cb86be151f84ef/result.json",
+    "sha256": "6ba8a39cc32f4cfdc6b4df222153583bcdc81650af8aaa7a923f281849bf3f00",
+    "present": false
+   },
+   "limitations": [],
+   "parameters": null,
+   "model_parameters": [],
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+  }
+ },
+ {
+  "url": "/runs/485fa81f67cb446396f7468dd0180b39",
+  "status": 200,
+  "body": {
+   "id": "485fa81f67cb446396f7468dd0180b39",
+   "scenario": {
+    "id": "78570d9f6c5d4f1db985b4ff83d2e7ab",
+    "name": "S_outage [rate_peak]"
+   },
+   "source": "frozen",
+   "variant": "rate_peak",
+   "role": "outage",
+   "engine_version": "0.1.1",
+   "config_sha256": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
+   "dataset_files": {
+    "value": 16,
+    "label": "observed",
+    "unit": "files"
+   },
+   "dataset_sha256s": {
+    "normalized/2023-01-03.parquet": "fbc7991c20d7e8173fcaa70d39a2596afa32912a1fb1c495fc60b21a76ffa88c",
+    "normalized/2023-01-04.parquet": "1ab92ccf6c22d164ce27c0ab3188bfbc67725ab34ba0205ab56be04be1344d14",
+    "normalized/2023-01-05.excluded.parquet": "b92d416f21bfcfc1ca32082d71139094b84ce048b9462b4948f7e94270cbf8f1",
+    "normalized/2023-01-05.parquet": "d6714ce0fa40ba2907ea9a0c3adece555ed3ea2dd3a9e4c54b99c3630f32c48f",
+    "normalized/2023-01-06.parquet": "4c9c80def53c3ad464cdf0f45af7958d17a4eda2ee52b86ffd7535183602ec4a",
+    "normalized/2023-01-09.parquet": "98dbb9a3af58b48b3edd8c21420da3763b5a7cada950aa66586037c6d82d68cd",
+    "normalized/2023-01-11.parquet": "37bed7579f42133362827eaadb0ee5dff961aa59c235c38f2f19a7d571f58d8f",
+    "normalized/2023-01-18.parquet": "3a9ca56b5260eb079c1ad56eb67bd7b99fee17b38f0cf0252eda7aa0f0e7defb",
+    "normalized/2023-01-25.parquet": "94804bc1e4223653b9d452883c4844b65eb94386c029d8702e6451a5da3776dc",
+    "normalized/2023-02-01.parquet": "d312ee1c9b1b4dae9f456da1e45d2dc4a2530a5584d0f470c9132943c9376cdd",
+    "normalized/2023-02-08.parquet": "f71619838599e4ff74741860f3a952fd593bd4f994f3efedce9c75c14b7576a6",
+    "normalized/2023-02-15.parquet": "d16e7b480bc7094f2b433a5d4b142a25c2c59fbeab8337130ef7897636709750",
+    "normalized/data_quality.json": "c89927c77acd49fe8f65dc3cfb98c4583e329c6139f8838c8e21e5241e3c2944",
+    "normalized/manifest.json": "00e2399dbe5ae7154ac18067b039b21cad959211fe4e3a1b9848cf3a731e918f",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+   },
+   "git_commit": "fdc37cad69e4bc0a81a8cdadaf6e6d02567128d3",
+   "seed": null,
+   "started_at": "2026-12-02T05:34:25Z",
+   "results": {
+    "path": "runs/485fa81f67cb446396f7468dd0180b39/result.json",
+    "sha256": "de7213cbe61430d22c9e4fb49289eaf0c5fde10f2c674c8d27194b52369e0a95",
+    "present": false
+   },
+   "limitations": [],
+   "parameters": null,
+   "model_parameters": [],
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+  }
+ },
+ {
+  "url": "/runs/691e939514674de28b00e8642674352c",
+  "status": 200,
+  "body": {
+   "id": "691e939514674de28b00e8642674352c",
+   "scenario": {
+    "id": "10277576d3cb425187b173223e6271fe",
+    "name": "S_no_outage"
+   },
+   "source": "frozen",
+   "variant": "baseline",
+   "role": "no_outage",
+   "engine_version": "0.1.1",
+   "config_sha256": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
+   "dataset_files": {
+    "value": 16,
+    "label": "observed",
+    "unit": "files"
+   },
+   "dataset_sha256s": {
+    "normalized/2023-01-03.parquet": "fbc7991c20d7e8173fcaa70d39a2596afa32912a1fb1c495fc60b21a76ffa88c",
+    "normalized/2023-01-04.parquet": "1ab92ccf6c22d164ce27c0ab3188bfbc67725ab34ba0205ab56be04be1344d14",
+    "normalized/2023-01-05.excluded.parquet": "b92d416f21bfcfc1ca32082d71139094b84ce048b9462b4948f7e94270cbf8f1",
+    "normalized/2023-01-05.parquet": "d6714ce0fa40ba2907ea9a0c3adece555ed3ea2dd3a9e4c54b99c3630f32c48f",
+    "normalized/2023-01-06.parquet": "4c9c80def53c3ad464cdf0f45af7958d17a4eda2ee52b86ffd7535183602ec4a",
+    "normalized/2023-01-09.parquet": "98dbb9a3af58b48b3edd8c21420da3763b5a7cada950aa66586037c6d82d68cd",
+    "normalized/2023-01-11.parquet": "37bed7579f42133362827eaadb0ee5dff961aa59c235c38f2f19a7d571f58d8f",
+    "normalized/2023-01-18.parquet": "3a9ca56b5260eb079c1ad56eb67bd7b99fee17b38f0cf0252eda7aa0f0e7defb",
+    "normalized/2023-01-25.parquet": "94804bc1e4223653b9d452883c4844b65eb94386c029d8702e6451a5da3776dc",
+    "normalized/2023-02-01.parquet": "d312ee1c9b1b4dae9f456da1e45d2dc4a2530a5584d0f470c9132943c9376cdd",
+    "normalized/2023-02-08.parquet": "f71619838599e4ff74741860f3a952fd593bd4f994f3efedce9c75c14b7576a6",
+    "normalized/2023-02-15.parquet": "d16e7b480bc7094f2b433a5d4b142a25c2c59fbeab8337130ef7897636709750",
+    "normalized/data_quality.json": "c89927c77acd49fe8f65dc3cfb98c4583e329c6139f8838c8e21e5241e3c2944",
+    "normalized/manifest.json": "00e2399dbe5ae7154ac18067b039b21cad959211fe4e3a1b9848cf3a731e918f",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+   },
+   "git_commit": "fdc37cad69e4bc0a81a8cdadaf6e6d02567128d3",
+   "seed": null,
+   "started_at": "2026-12-02T05:34:25Z",
+   "results": {
+    "path": "runs/691e939514674de28b00e8642674352c/result.json",
+    "sha256": "aff07083bce6c9189a228a3a3fc968e1113d0efd4a2f8514483037de30a4c413",
+    "present": false
+   },
+   "limitations": [],
+   "parameters": null,
+   "model_parameters": [],
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+  }
+ },
+ {
+  "url": "/runs/6e61f2cb053d47cfb25af456d3352337",
+  "status": 200,
+  "body": {
+   "id": "6e61f2cb053d47cfb25af456d3352337",
+   "scenario": {
+    "id": "e1a9e651fa334522baa5a41af07ca970",
+    "name": "S_outage [rate_p90]"
+   },
+   "source": "frozen",
+   "variant": "rate_p90",
+   "role": "outage",
+   "engine_version": "0.1.1",
+   "config_sha256": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
+   "dataset_files": {
+    "value": 16,
+    "label": "observed",
+    "unit": "files"
+   },
+   "dataset_sha256s": {
+    "normalized/2023-01-03.parquet": "fbc7991c20d7e8173fcaa70d39a2596afa32912a1fb1c495fc60b21a76ffa88c",
+    "normalized/2023-01-04.parquet": "1ab92ccf6c22d164ce27c0ab3188bfbc67725ab34ba0205ab56be04be1344d14",
+    "normalized/2023-01-05.excluded.parquet": "b92d416f21bfcfc1ca32082d71139094b84ce048b9462b4948f7e94270cbf8f1",
+    "normalized/2023-01-05.parquet": "d6714ce0fa40ba2907ea9a0c3adece555ed3ea2dd3a9e4c54b99c3630f32c48f",
+    "normalized/2023-01-06.parquet": "4c9c80def53c3ad464cdf0f45af7958d17a4eda2ee52b86ffd7535183602ec4a",
+    "normalized/2023-01-09.parquet": "98dbb9a3af58b48b3edd8c21420da3763b5a7cada950aa66586037c6d82d68cd",
+    "normalized/2023-01-11.parquet": "37bed7579f42133362827eaadb0ee5dff961aa59c235c38f2f19a7d571f58d8f",
+    "normalized/2023-01-18.parquet": "3a9ca56b5260eb079c1ad56eb67bd7b99fee17b38f0cf0252eda7aa0f0e7defb",
+    "normalized/2023-01-25.parquet": "94804bc1e4223653b9d452883c4844b65eb94386c029d8702e6451a5da3776dc",
+    "normalized/2023-02-01.parquet": "d312ee1c9b1b4dae9f456da1e45d2dc4a2530a5584d0f470c9132943c9376cdd",
+    "normalized/2023-02-08.parquet": "f71619838599e4ff74741860f3a952fd593bd4f994f3efedce9c75c14b7576a6",
+    "normalized/2023-02-15.parquet": "d16e7b480bc7094f2b433a5d4b142a25c2c59fbeab8337130ef7897636709750",
+    "normalized/data_quality.json": "c89927c77acd49fe8f65dc3cfb98c4583e329c6139f8838c8e21e5241e3c2944",
+    "normalized/manifest.json": "00e2399dbe5ae7154ac18067b039b21cad959211fe4e3a1b9848cf3a731e918f",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+   },
+   "git_commit": "fdc37cad69e4bc0a81a8cdadaf6e6d02567128d3",
+   "seed": null,
+   "started_at": "2026-12-02T05:34:25Z",
+   "results": {
+    "path": "runs/6e61f2cb053d47cfb25af456d3352337/result.json",
+    "sha256": "7dbc4e9b2deb54c2129a9c9d41eca46ed345d1a57f6663d1c568e74c24fae7a6",
+    "present": false
+   },
+   "limitations": [],
+   "parameters": null,
+   "model_parameters": [],
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+  }
+ },
+ {
+  "url": "/runs/8e85f84570954930ae20295c2fecf977",
+  "status": 200,
+  "body": {
+   "id": "8e85f84570954930ae20295c2fecf977",
+   "scenario": {
+    "id": "604df58bec3343daa509e00f55cf50bd",
+    "name": "S_outage [rate_p99]"
+   },
+   "source": "frozen",
+   "variant": "rate_p99",
+   "role": "outage",
+   "engine_version": "0.1.1",
+   "config_sha256": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
+   "dataset_files": {
+    "value": 16,
+    "label": "observed",
+    "unit": "files"
+   },
+   "dataset_sha256s": {
+    "normalized/2023-01-03.parquet": "fbc7991c20d7e8173fcaa70d39a2596afa32912a1fb1c495fc60b21a76ffa88c",
+    "normalized/2023-01-04.parquet": "1ab92ccf6c22d164ce27c0ab3188bfbc67725ab34ba0205ab56be04be1344d14",
+    "normalized/2023-01-05.excluded.parquet": "b92d416f21bfcfc1ca32082d71139094b84ce048b9462b4948f7e94270cbf8f1",
+    "normalized/2023-01-05.parquet": "d6714ce0fa40ba2907ea9a0c3adece555ed3ea2dd3a9e4c54b99c3630f32c48f",
+    "normalized/2023-01-06.parquet": "4c9c80def53c3ad464cdf0f45af7958d17a4eda2ee52b86ffd7535183602ec4a",
+    "normalized/2023-01-09.parquet": "98dbb9a3af58b48b3edd8c21420da3763b5a7cada950aa66586037c6d82d68cd",
+    "normalized/2023-01-11.parquet": "37bed7579f42133362827eaadb0ee5dff961aa59c235c38f2f19a7d571f58d8f",
+    "normalized/2023-01-18.parquet": "3a9ca56b5260eb079c1ad56eb67bd7b99fee17b38f0cf0252eda7aa0f0e7defb",
+    "normalized/2023-01-25.parquet": "94804bc1e4223653b9d452883c4844b65eb94386c029d8702e6451a5da3776dc",
+    "normalized/2023-02-01.parquet": "d312ee1c9b1b4dae9f456da1e45d2dc4a2530a5584d0f470c9132943c9376cdd",
+    "normalized/2023-02-08.parquet": "f71619838599e4ff74741860f3a952fd593bd4f994f3efedce9c75c14b7576a6",
+    "normalized/2023-02-15.parquet": "d16e7b480bc7094f2b433a5d4b142a25c2c59fbeab8337130ef7897636709750",
+    "normalized/data_quality.json": "c89927c77acd49fe8f65dc3cfb98c4583e329c6139f8838c8e21e5241e3c2944",
+    "normalized/manifest.json": "00e2399dbe5ae7154ac18067b039b21cad959211fe4e3a1b9848cf3a731e918f",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+   },
+   "git_commit": "fdc37cad69e4bc0a81a8cdadaf6e6d02567128d3",
+   "seed": null,
+   "started_at": "2026-12-02T05:34:25Z",
+   "results": {
+    "path": "runs/8e85f84570954930ae20295c2fecf977/result.json",
+    "sha256": "0ddea7c4f2e4f7cf353bac984f99a4a57ca82b086402443ded190d1074ccecf3",
+    "present": false
+   },
+   "limitations": [],
+   "parameters": null,
+   "model_parameters": [],
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+  }
+ },
+ {
+  "url": "/runs/95721ac845614f69ad200afcaffca127",
+  "status": 200,
+  "body": {
+   "id": "95721ac845614f69ad200afcaffca127",
+   "scenario": {
+    "id": "b9cae438f5724f82a461ec02acabecce",
+    "name": "S_outage"
+   },
+   "source": "frozen",
+   "variant": "baseline",
+   "role": "outage",
+   "engine_version": "0.1.1",
+   "config_sha256": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
+   "dataset_files": {
+    "value": 16,
+    "label": "observed",
+    "unit": "files"
+   },
+   "dataset_sha256s": {
+    "normalized/2023-01-03.parquet": "fbc7991c20d7e8173fcaa70d39a2596afa32912a1fb1c495fc60b21a76ffa88c",
+    "normalized/2023-01-04.parquet": "1ab92ccf6c22d164ce27c0ab3188bfbc67725ab34ba0205ab56be04be1344d14",
+    "normalized/2023-01-05.excluded.parquet": "b92d416f21bfcfc1ca32082d71139094b84ce048b9462b4948f7e94270cbf8f1",
+    "normalized/2023-01-05.parquet": "d6714ce0fa40ba2907ea9a0c3adece555ed3ea2dd3a9e4c54b99c3630f32c48f",
+    "normalized/2023-01-06.parquet": "4c9c80def53c3ad464cdf0f45af7958d17a4eda2ee52b86ffd7535183602ec4a",
+    "normalized/2023-01-09.parquet": "98dbb9a3af58b48b3edd8c21420da3763b5a7cada950aa66586037c6d82d68cd",
+    "normalized/2023-01-11.parquet": "37bed7579f42133362827eaadb0ee5dff961aa59c235c38f2f19a7d571f58d8f",
+    "normalized/2023-01-18.parquet": "3a9ca56b5260eb079c1ad56eb67bd7b99fee17b38f0cf0252eda7aa0f0e7defb",
+    "normalized/2023-01-25.parquet": "94804bc1e4223653b9d452883c4844b65eb94386c029d8702e6451a5da3776dc",
+    "normalized/2023-02-01.parquet": "d312ee1c9b1b4dae9f456da1e45d2dc4a2530a5584d0f470c9132943c9376cdd",
+    "normalized/2023-02-08.parquet": "f71619838599e4ff74741860f3a952fd593bd4f994f3efedce9c75c14b7576a6",
+    "normalized/2023-02-15.parquet": "d16e7b480bc7094f2b433a5d4b142a25c2c59fbeab8337130ef7897636709750",
+    "normalized/data_quality.json": "c89927c77acd49fe8f65dc3cfb98c4583e329c6139f8838c8e21e5241e3c2944",
+    "normalized/manifest.json": "00e2399dbe5ae7154ac18067b039b21cad959211fe4e3a1b9848cf3a731e918f",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+   },
+   "git_commit": "fdc37cad69e4bc0a81a8cdadaf6e6d02567128d3",
+   "seed": null,
+   "started_at": "2026-12-02T05:34:25Z",
+   "results": {
+    "path": "runs/95721ac845614f69ad200afcaffca127/result.json",
+    "sha256": "61bcb1ea8c5a59745131971fba8fab230d1e879511eaece7a32eb47246b689ae",
+    "present": false
+   },
+   "limitations": [],
+   "parameters": null,
+   "model_parameters": [],
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+  }
+ },
+ {
+  "url": "/runs/c1a34559e7f54b0a9011f5fe98d0e5fc",
+  "status": 200,
+  "body": {
+   "id": "c1a34559e7f54b0a9011f5fe98d0e5fc",
+   "scenario": {
+    "id": "e73fe456894f46d7a5165461f1803334",
+    "name": "S_no_outage [p90]"
+   },
+   "source": "frozen",
+   "variant": "rate_p90",
+   "role": "no_outage",
+   "engine_version": "0.1.1",
+   "config_sha256": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
+   "dataset_files": {
+    "value": 16,
+    "label": "observed",
+    "unit": "files"
+   },
+   "dataset_sha256s": {
+    "normalized/2023-01-03.parquet": "fbc7991c20d7e8173fcaa70d39a2596afa32912a1fb1c495fc60b21a76ffa88c",
+    "normalized/2023-01-04.parquet": "1ab92ccf6c22d164ce27c0ab3188bfbc67725ab34ba0205ab56be04be1344d14",
+    "normalized/2023-01-05.excluded.parquet": "b92d416f21bfcfc1ca32082d71139094b84ce048b9462b4948f7e94270cbf8f1",
+    "normalized/2023-01-05.parquet": "d6714ce0fa40ba2907ea9a0c3adece555ed3ea2dd3a9e4c54b99c3630f32c48f",
+    "normalized/2023-01-06.parquet": "4c9c80def53c3ad464cdf0f45af7958d17a4eda2ee52b86ffd7535183602ec4a",
+    "normalized/2023-01-09.parquet": "98dbb9a3af58b48b3edd8c21420da3763b5a7cada950aa66586037c6d82d68cd",
+    "normalized/2023-01-11.parquet": "37bed7579f42133362827eaadb0ee5dff961aa59c235c38f2f19a7d571f58d8f",
+    "normalized/2023-01-18.parquet": "3a9ca56b5260eb079c1ad56eb67bd7b99fee17b38f0cf0252eda7aa0f0e7defb",
+    "normalized/2023-01-25.parquet": "94804bc1e4223653b9d452883c4844b65eb94386c029d8702e6451a5da3776dc",
+    "normalized/2023-02-01.parquet": "d312ee1c9b1b4dae9f456da1e45d2dc4a2530a5584d0f470c9132943c9376cdd",
+    "normalized/2023-02-08.parquet": "f71619838599e4ff74741860f3a952fd593bd4f994f3efedce9c75c14b7576a6",
+    "normalized/2023-02-15.parquet": "d16e7b480bc7094f2b433a5d4b142a25c2c59fbeab8337130ef7897636709750",
+    "normalized/data_quality.json": "c89927c77acd49fe8f65dc3cfb98c4583e329c6139f8838c8e21e5241e3c2944",
+    "normalized/manifest.json": "00e2399dbe5ae7154ac18067b039b21cad959211fe4e3a1b9848cf3a731e918f",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+   },
+   "git_commit": "fdc37cad69e4bc0a81a8cdadaf6e6d02567128d3",
+   "seed": null,
+   "started_at": "2026-12-02T05:34:25Z",
+   "results": {
+    "path": "runs/c1a34559e7f54b0a9011f5fe98d0e5fc/result.json",
+    "sha256": "9286538dd0d6cc00a4ebe0c8d7ecb68524a39be1fe4984d20f5a43bb7bc82422",
+    "present": false
+   },
+   "limitations": [],
+   "parameters": null,
+   "model_parameters": [],
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+  }
+ },
+ {
+  "url": "/runs/e847d33bea634146816d720f1c222bb1",
+  "status": 200,
+  "body": {
+   "id": "e847d33bea634146816d720f1c222bb1",
+   "scenario": {
+    "id": "bda57184da94453087a87fa5a3971432",
+    "name": "S_no_outage [p99]"
+   },
+   "source": "frozen",
+   "variant": "rate_p99",
+   "role": "no_outage",
+   "engine_version": "0.1.1",
+   "config_sha256": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
+   "dataset_files": {
+    "value": 16,
+    "label": "observed",
+    "unit": "files"
+   },
+   "dataset_sha256s": {
+    "normalized/2023-01-03.parquet": "fbc7991c20d7e8173fcaa70d39a2596afa32912a1fb1c495fc60b21a76ffa88c",
+    "normalized/2023-01-04.parquet": "1ab92ccf6c22d164ce27c0ab3188bfbc67725ab34ba0205ab56be04be1344d14",
+    "normalized/2023-01-05.excluded.parquet": "b92d416f21bfcfc1ca32082d71139094b84ce048b9462b4948f7e94270cbf8f1",
+    "normalized/2023-01-05.parquet": "d6714ce0fa40ba2907ea9a0c3adece555ed3ea2dd3a9e4c54b99c3630f32c48f",
+    "normalized/2023-01-06.parquet": "4c9c80def53c3ad464cdf0f45af7958d17a4eda2ee52b86ffd7535183602ec4a",
+    "normalized/2023-01-09.parquet": "98dbb9a3af58b48b3edd8c21420da3763b5a7cada950aa66586037c6d82d68cd",
+    "normalized/2023-01-11.parquet": "37bed7579f42133362827eaadb0ee5dff961aa59c235c38f2f19a7d571f58d8f",
+    "normalized/2023-01-18.parquet": "3a9ca56b5260eb079c1ad56eb67bd7b99fee17b38f0cf0252eda7aa0f0e7defb",
+    "normalized/2023-01-25.parquet": "94804bc1e4223653b9d452883c4844b65eb94386c029d8702e6451a5da3776dc",
+    "normalized/2023-02-01.parquet": "d312ee1c9b1b4dae9f456da1e45d2dc4a2530a5584d0f470c9132943c9376cdd",
+    "normalized/2023-02-08.parquet": "f71619838599e4ff74741860f3a952fd593bd4f994f3efedce9c75c14b7576a6",
+    "normalized/2023-02-15.parquet": "d16e7b480bc7094f2b433a5d4b142a25c2c59fbeab8337130ef7897636709750",
+    "normalized/data_quality.json": "c89927c77acd49fe8f65dc3cfb98c4583e329c6139f8838c8e21e5241e3c2944",
+    "normalized/manifest.json": "00e2399dbe5ae7154ac18067b039b21cad959211fe4e3a1b9848cf3a731e918f",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+   },
+   "git_commit": "fdc37cad69e4bc0a81a8cdadaf6e6d02567128d3",
+   "seed": null,
+   "started_at": "2026-12-02T05:34:25Z",
+   "results": {
+    "path": "runs/e847d33bea634146816d720f1c222bb1/result.json",
+    "sha256": "b1d92a8451e4c4c49ba82ad17fc5bd7e21bd4250fd8557c08a4fc50185064cff",
+    "present": false
+   },
+   "limitations": [],
+   "parameters": null,
+   "model_parameters": [],
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+  }
+ },
+ {
+  "url": "/runs/ec4d9cd9cf1543b196f87d358ae483f5",
+  "status": 200,
+  "body": {
+   "id": "ec4d9cd9cf1543b196f87d358ae483f5",
+   "scenario": {
+    "id": "b4b6480a008440e1b8f912ed31b566b3",
+    "name": "S_outage [staggered_ewr_atl]"
+   },
+   "source": "frozen",
+   "variant": "staggered_ewr_atl",
+   "role": "outage",
+   "engine_version": "0.1.1",
+   "config_sha256": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
+   "dataset_files": {
+    "value": 16,
+    "label": "observed",
+    "unit": "files"
+   },
+   "dataset_sha256s": {
+    "normalized/2023-01-03.parquet": "fbc7991c20d7e8173fcaa70d39a2596afa32912a1fb1c495fc60b21a76ffa88c",
+    "normalized/2023-01-04.parquet": "1ab92ccf6c22d164ce27c0ab3188bfbc67725ab34ba0205ab56be04be1344d14",
+    "normalized/2023-01-05.excluded.parquet": "b92d416f21bfcfc1ca32082d71139094b84ce048b9462b4948f7e94270cbf8f1",
+    "normalized/2023-01-05.parquet": "d6714ce0fa40ba2907ea9a0c3adece555ed3ea2dd3a9e4c54b99c3630f32c48f",
+    "normalized/2023-01-06.parquet": "4c9c80def53c3ad464cdf0f45af7958d17a4eda2ee52b86ffd7535183602ec4a",
+    "normalized/2023-01-09.parquet": "98dbb9a3af58b48b3edd8c21420da3763b5a7cada950aa66586037c6d82d68cd",
+    "normalized/2023-01-11.parquet": "37bed7579f42133362827eaadb0ee5dff961aa59c235c38f2f19a7d571f58d8f",
+    "normalized/2023-01-18.parquet": "3a9ca56b5260eb079c1ad56eb67bd7b99fee17b38f0cf0252eda7aa0f0e7defb",
+    "normalized/2023-01-25.parquet": "94804bc1e4223653b9d452883c4844b65eb94386c029d8702e6451a5da3776dc",
+    "normalized/2023-02-01.parquet": "d312ee1c9b1b4dae9f456da1e45d2dc4a2530a5584d0f470c9132943c9376cdd",
+    "normalized/2023-02-08.parquet": "f71619838599e4ff74741860f3a952fd593bd4f994f3efedce9c75c14b7576a6",
+    "normalized/2023-02-15.parquet": "d16e7b480bc7094f2b433a5d4b142a25c2c59fbeab8337130ef7897636709750",
+    "normalized/data_quality.json": "c89927c77acd49fe8f65dc3cfb98c4583e329c6139f8838c8e21e5241e3c2944",
+    "normalized/manifest.json": "00e2399dbe5ae7154ac18067b039b21cad959211fe4e3a1b9848cf3a731e918f",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip": "327924faa362d360747e9e4cf37f461c877441916321754f1789fadd61fd403a",
+    "raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_2.zip": "bfa6eb7bebb53f10603110aa11bdebf00a89f51d870b331f6565181bb943ddbf"
+   },
+   "git_commit": "fdc37cad69e4bc0a81a8cdadaf6e6d02567128d3",
+   "seed": null,
+   "started_at": "2026-12-02T05:34:25Z",
+   "results": {
+    "path": "runs/ec4d9cd9cf1543b196f87d358ae483f5/result.json",
+    "sha256": "dd9a78635fe3d8de138b8d6e80ece2ff15be24ef758e8deb5d2fa4d88d689386",
+    "present": false
+   },
+   "limitations": [],
+   "parameters": null,
+   "model_parameters": [],
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+  }
+ }
+]

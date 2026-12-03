@@ -230,6 +230,21 @@ def test_with_runs_the_airport_drill_down_carries_simulated_departures(client: T
     assert dl501["simulated"] == {"no_outage": None, "outage": None}
 
 
+def test_a_live_run_re_runs_byte_identically(client: TestClient, runs: dict[str, str]) -> None:
+    body = client.post(f"/runs/{runs['outage']}/verify").json()
+    assert body["byte_identical"] is True and body["source"] == "live" and body["problem"] is None
+    assert body["rerun_result_sha256"] == body["stored_result_sha256"] and len(body["stored_result_sha256"]) == 64
+    assert body["recorded_result_sha256"] is None and body["matches_frozen_record"] is None
+    assert bare_numbers(body) == []
+    assert client.post("/runs/nope/verify").status_code == 404
+
+
+def test_the_limitations_document_is_served(client: TestClient) -> None:
+    doc = client.get("/docs/limitations").json()
+    assert doc["path"] == "docs/limitations.md" and doc["markdown"].startswith("# Limitations")
+    assert len(doc["sha256"]) == 64
+
+
 def test_resource_states_with_queue_lengths(client: TestClient, runs: dict[str, str]) -> None:
     body = ok(client, f"/runs/{runs['outage']}/states?airport=ORD")
     assert body["t0_utc"] == at("12:30") and [a["airport"] for a in body["airports"]] == ["ORD"]

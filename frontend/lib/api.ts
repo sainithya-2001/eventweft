@@ -31,9 +31,17 @@ function detailOf(body: unknown): string | null {
 }
 
 export async function apiGet<T>(path: string, fetcher: Fetcher = fetch, base: string = apiBaseUrl()): Promise<ApiResult<T>> {
+  return apiRequest<T>("GET", path, fetcher, base);
+}
+
+export async function apiPost<T>(path: string, fetcher: Fetcher = fetch, base: string = apiBaseUrl()): Promise<ApiResult<T>> {
+  return apiRequest<T>("POST", path, fetcher, base);
+}
+
+async function apiRequest<T>(method: "GET" | "POST", path: string, fetcher: Fetcher, base: string): Promise<ApiResult<T>> {
   let response: Response;
   try {
-    response = await fetcher(`${base}${path}`, { cache: "no-store", headers: { Accept: "application/json" } });
+    response = await fetcher(`${base}${path}`, { method, cache: "no-store", headers: { Accept: "application/json" } });
   } catch {
     return { kind: "error", path, status: null, detail: `The API is not reachable at ${base}.` };
   }

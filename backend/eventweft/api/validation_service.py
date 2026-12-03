@@ -429,3 +429,49 @@ def create_record(ctx: ApiContext, outage_run_id: str, no_outage_run_id: str) ->
         session.commit()
     item = next(i for i in record_index(ctx) if i["record_id"] == stored["id"])
     return summary_item(ctx, item)
+
+def _in_window(hour: str, window: Mapping[str, str]) -> bool:
+    return window["start"] <= hour < window["end"]
+
+
+def panels_json(ctx: ApiContext, item: Mapping[str, Any], airport: str) -> dict[str, Any]:
+    """The two panels of design 8.3 for one airport, each with its own totals over the summary window.
+
+    The observed panel is arrival-side (rows of the destination airport, actual arrival hour); the modelled panel is
+    departure-side (rows of the origin airport, scheduled departure hour). Each total is a sum within one panel. Nothing
+    is computed between the two panels."""
+    results, detail = load_results(ctx, item)
+    if detail != "full":
+        raise ArtifactsMissing(REGENERATE_VALIDATION)
+    window = results["summary_window_utc"]
+    observed = results["observed_delay_cause_diagnostic"]
+    modelled = results["modelled_delay_components"]
+    cause_names = list(CAUSE_LABELS)
+    totals: dict[str, dict[str, float]] = {c: {"incident": 0.0, "control_mean": 0.0, "difference": 0.0} for c in cause_names}
+    for r in observed["rows"]:
+        if _in_window(r["hour_utc"], window):
+            for c in cause_names:
+                for k in ("incident", "control_mean", "difference"):
+                    totals[c][k] += float(r["causes"][c][k])
+    m_totals: dict[str, dict[str, int]] = {c: {"baseline": 0, "outage": 0, "m": 0} for c in MODELLED_COMPONENTS}
+    for r in modelled["rows"]:
+        if _in_window(r["hour_utc"], window):
+            for c in MODELLED_COMPONENTS:
+                for part in ("baseline", "outage", "m"):
+                    m_totals[c][part] += int(r[part][c])
+    observed_out = observed_panel_json({**observed, "rows": [r for r in observed["rows"] if r["airport"] == airport]})
+    modelled_out = modelled_panel_json({**modelled, "rows": [r for r in modelled["rows"] if r["airport"] == airport]})
+    observed_out["network_window_totals"] = {
+        c: {k: num(v, CAUSE_LABELS[c], "minutes") for k, v in totals[c].items()} for c in cause_names
+    }
+    observed_out["airport_side"] = "destination airport, actual arrival hour"
+    modelled_out["network_window_totals"] = {
+        c: {k: num(v, "attributed_model", "seconds") for k, v in m_totals[c].items()} for c in MODELLED_COMPONENTS
+    }
+    modelled_out["airport_side"] = "origin airport, scheduled departure hour"
+    return {
+        "record_id": item["record_id"], "variant": item["variant"], "airport": airport, "summary_window_utc": window,
+        "title": "Approximate mechanism comparison \u2014 not causal proof",
+        "note": "Two separate panels. They share no axis, and no number is computed between them.",
+        "observed": observed_out, "modelled": modelled_out,
+    }  # fmt: skip

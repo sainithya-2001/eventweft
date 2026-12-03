@@ -1,0 +1,8 @@
+{
+ "url": "/validation/b99cd7d7e5a748e9a65927278e6bb430/panels?airport=ATL",
+ "status": 404,
+ "body": {
+  "detail": "full validation results not present; regenerate with python -m eventweft.validation.run",
+  "artifacts_missing": true
+ }
+}

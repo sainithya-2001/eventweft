@@ -86,6 +86,7 @@ class Paths:
     frozen_dir: Path = REPO_ROOT / "data" / "frozen"
     bundle_dir: Path = REPO_ROOT / "results" / "validation_2023"
     validation_dir: Path = REPO_ROOT / "data" / "validation"
+    docs_dir: Path = REPO_ROOT / "docs"
     runtime_dir: Path = field(default_factory=lambda: Path(os.environ.get("EVENTWEFT_RUNTIME_DIR", REPO_ROOT / "backend" / ".runtime")))
     database_url: str | None = field(default_factory=lambda: os.environ.get("DATABASE_URL"))
 

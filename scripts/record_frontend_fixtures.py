@@ -66,6 +66,29 @@ def main() -> None:
     tail = sorted(counts, key=lambda t: (-counts[t], t))[0]
     record(full, "tail_full", f"/incidents/{INCIDENT}/network/tail/{tail}")
     record(fresh, "artifacts_missing", f"/incidents/{INCIDENT}/network/tail/{tail}", status=404)
+
+    # Simulation & Validation
+    s2 = next(r for r in listing["records"] if r["variant"] == "ground_stop_S2")
+    record(fresh, "validation_detail_s2", f"/validation/{s2['record_id']}?panels=false", compress=True)
+    record(full, "panels_full", f"/validation/{baseline['record_id']}/panels?airport=ATL", compress=True)
+    record(fresh, "panels_missing", f"/validation/{baseline['record_id']}/panels?airport=ATL", status=404)
+    record(fresh, "limitations", "/docs/limitations")
+    scenarios = record(fresh, "scenarios", "/scenarios")
+    run_ids = sorted({rid for s in scenarios if s["source"] == "frozen" for rid in s["run_ids"]})
+    runs = []
+    for rid in run_ids:
+        r = fresh.get(f"/runs/{rid}")
+        assert r.status_code == 200
+        runs.append({"url": f"/runs/{rid}", "status": 200, "body": r.json()})
+    (OUT / "runs_fresh.json").write_text(json.dumps(runs, indent=1) + "\n", encoding="utf-8")
+    for name, rid in (("run_full_outage", baseline["outage_run_id"]), ("run_full_no_outage", baseline["no_outage_run_id"])):
+        record(full, name, f"/runs/{rid}")
+    record(full, "states_outage", f"/runs/{baseline['outage_run_id']}/states?airport=ATL")
+    record(full, "states_no_outage", f"/runs/{baseline['no_outage_run_id']}/states?airport=ATL")
+    record(fresh, "states_missing", f"/runs/{baseline['outage_run_id']}/states?airport=ATL", status=404)
+    verify = full.post(f"/runs/{baseline['no_outage_run_id']}/verify")
+    assert verify.status_code == 200 and verify.json()["byte_identical"] is True
+    write("verify_full", f"/runs/{baseline['no_outage_run_id']}/verify", 200, verify.json())
     print(sorted(p.name for p in OUT.iterdir()), "tail", tail)
 
 

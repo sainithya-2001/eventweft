@@ -1,0 +1,8 @@
+{
+ "url": "/runs/95721ac845614f69ad200afcaffca127/states?airport=ATL",
+ "status": 404,
+ "body": {
+  "detail": "run artifacts not present; regenerate with python -m eventweft.runs.baseline",
+  "artifacts_missing": true
+ }
+}

@@ -94,12 +94,12 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - [x] 13.3 PostgreSQL triggers that reject UPDATE and DELETE on Scenario, RunRecord, ModelParameter and ValidationRecord, with a test that raw SQL edits fail.
   - _Requirements: 10.1, 12.1–12.3_
 
-- [ ] 14. Frontend
+- [x] 14. Frontend
   - [x] 14.1 App shell, theme tokens, and the label colour system.
   - [x] 14.2 Incident Overview view.
   - [x] 14.3 Evidence and Timeline view, showing ground-stop candidates with their wording and precision.
   - [x] 14.4 Dependency Network view with airport → flight → tail drill-down, the edge inspector, and `position_unknown` flags.
-  - [ ] 14.5 Simulation and Validation view: run controls for each scenario, run records, airport states over time, M/D series with control band, total excess departure delay minutes and excess departure delay minutes per scheduled departure, with the six cohort counts beside each, sensitivity variants, control-day decisions, the observed delay-cause diagnostic and separate modelled components, cohort counts, and the limitations panel.
+  - [x] 14.5 Simulation and Validation view: run controls for each scenario, run records, airport states over time, M/D series with control band, total excess departure delay minutes and excess departure delay minutes per scheduled departure, with the six cohort counts beside each, sensitivity variants, control-day decisions, the observed delay-cause diagnostic and separate modelled components, cohort counts, and the limitations panel.
   - _Requirements: 10.1–10.3, 11.1–11.7_
 
 - [ ] 15. Documentation and release check

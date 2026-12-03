@@ -1,0 +1,1027 @@
+{
+ "url": "/runs/95721ac845614f69ad200afcaffca127/states?airport=ATL",
+ "status": 200,
+ "body": {
+  "run_id": "95721ac845614f69ad200afcaffca127",
+  "t0_utc": "2023-01-11T12:15:00Z",
+  "airports": [
+   {
+    "airport": "ATL",
+    "label": "modelled",
+    "samples": [
+     {
+      "time_utc": "2023-01-11T12:15:00Z",
+      "state": "disrupted",
+      "queue_length": {
+       "value": 31,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T12:30:00Z",
+      "state": "disrupted",
+      "queue_length": {
+       "value": 42,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T12:45:00Z",
+      "state": "disrupted",
+      "queue_length": {
+       "value": 47,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T13:00:00Z",
+      "state": "disrupted",
+      "queue_length": {
+       "value": 55,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T13:15:00Z",
+      "state": "disrupted",
+      "queue_length": {
+       "value": 70,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T13:30:00Z",
+      "state": "disrupted",
+      "queue_length": {
+       "value": 83,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T13:45:00Z",
+      "state": "disrupted",
+      "queue_length": {
+       "value": 95,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T14:00:00Z",
+      "state": "disrupted",
+      "queue_length": {
+       "value": 112,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T14:15:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 114,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T14:30:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 104,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T14:45:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 100,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T15:00:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 106,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T15:15:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 99,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T15:30:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 86,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T15:45:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 72,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T16:00:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 66,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T16:15:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 57,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T16:30:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 48,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T16:45:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 36,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T17:00:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 25,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T17:15:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 11,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T17:30:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 1,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T17:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T18:00:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 2,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T18:15:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 2,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T18:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T18:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T19:00:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 4,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T19:15:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 3,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T19:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T19:45:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 1,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T20:00:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 2,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T20:15:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 1,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T20:30:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 7,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T20:45:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 1,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T21:00:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 1,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T21:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T21:30:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 3,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T21:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T22:00:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 3,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T22:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T22:30:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 1,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T22:45:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 2,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T23:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T23:15:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 3,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T23:30:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 2,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-11T23:45:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 1,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T00:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T00:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T00:30:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 4,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T00:45:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 1,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T01:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T01:15:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 1,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T01:30:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 2,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T01:45:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 5,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T02:00:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 10,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T02:15:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 4,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T02:30:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 3,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T02:45:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 4,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T03:00:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 8,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T03:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T03:30:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 4,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T03:45:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 10,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T04:00:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 14,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T04:15:00Z",
+      "state": "recovering",
+      "queue_length": {
+       "value": 4,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T04:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T04:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T05:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T05:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T05:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T05:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T06:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T06:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T06:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T06:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T07:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T07:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T07:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T07:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T08:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T08:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T08:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T08:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T09:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T09:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T09:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T09:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T10:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T10:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T10:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T10:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T11:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T11:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T11:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T11:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T12:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T12:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T12:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T12:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T13:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T13:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T13:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T13:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T14:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T14:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T14:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T14:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T15:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T15:15:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T15:30:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T15:45:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     },
+     {
+      "time_utc": "2023-01-12T16:00:00Z",
+      "state": "restored",
+      "queue_length": {
+       "value": 0,
+       "label": "modelled",
+       "unit": "flights"
+      }
+     }
+    ],
+    "recovery_times_utc": [
+     "2023-01-11T17:45:00Z"
+    ]
+   }
+  ]
+ }
+}
