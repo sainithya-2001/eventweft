@@ -1,0 +1,19 @@
+# Files whose exact bytes are hashed or compared. Git must never convert their line ends (core.autocrlf), or a checkout
+# no longer matches the hash recorded for it. Binary files (parquet, gzip) are left alone by git already.
+#
+#   data/normalized/*.json     manifest.json is hashed into the frozen record; data_quality.json's hash is in the manifest
+#   data/frozen/*.json         the frozen record (run ids and every recorded SHA-256)
+#   data/config/*.yaml         the frozen replay config; calibrate.py reads its bytes, the API cache key hashes them
+#   data/seed/*.yaml           the evidence seed
+#   results/**                 the validation bundle; manifest.json hashes every file in it, README.md and the CSVs too
+#   docs/limitations.md        served by GET /docs/limitations with the SHA-256 of its bytes, and stored in the snapshot
+#   frontend/public/snapshot/**  the static snapshot; manifest.json hashes every stored file
+#   frontend/**/fixtures/**    recorded API responses, compared with what the API serves
+data/normalized/*.json -text
+data/frozen/*.json -text
+data/config/*.yaml -text
+data/seed/*.yaml -text
+results/** -text
+docs/limitations.md -text
+frontend/public/snapshot/** -text
+frontend/**/fixtures/** -text

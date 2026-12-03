@@ -103,12 +103,20 @@ def test_a_changed_normalized_file_is_refused(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("line_end", [b"\n", b"\r\n"])
 def test_a_json_file_with_other_line_ends_is_accepted_and_reported(tmp_path: Path, line_end: bytes) -> None:
+    """Every normalized JSON file rewritten with one kind of line end: a note for exactly the files whose bytes then
+    differ from the frozen record, whichever files those are on this checkout."""
     normalized = normalized_copy(tmp_path)
-    manifest = normalized / "manifest.json"
-    manifest.write_bytes(manifest.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", line_end))
-    exact = _sha(manifest) == RECORD["dataset_sha256s"]["normalized/manifest.json"]
-    notes = check_inputs(RECORD, normalized_dir=normalized)
-    assert notes == ([] if exact else ["normalized/manifest.json: matches the frozen record after line-end normalization"])
+    for path in sorted(normalized.glob("*.json")):
+        path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", line_end))
+    expected = [
+        f"{name}: matches the frozen record after line-end normalization"
+        for name, sha in sorted(RECORD["dataset_sha256s"].items())
+        if name.startswith("normalized/") and name.endswith(".json") and _sha(normalized / name.removeprefix("normalized/")) != sha
+    ]
+    assert check_inputs(RECORD, normalized_dir=normalized) == expected
+    # The record holds both kinds (manifest.json was hashed with CRLF line ends, data_quality.json with LF), so each
+    # rewrite leaves at least one file differing and the acceptance path is exercised every time.
+    assert expected
 
 
 def test_a_bundle_that_differs_from_its_records_is_refused(tmp_path: Path) -> None:

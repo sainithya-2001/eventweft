@@ -471,7 +471,7 @@ describe("limitations", () => {
     await renderPage();
     const s = section("limitations");
     const doc = s.querySelector<HTMLElement>('[data-doc="docs/limitations.md"]')!;
-    expect([...doc.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Data", "Validation window", "Calibration"]);
+    expect([...doc.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Data", "Validation window", "Calibration", "Model"]);
     expect(doc.querySelector("li strong")).toHaveTextContent("Airport time zone override (PBI).");
     expect(doc).toHaveTextContent("Excess delay before 12:00Z is outside the modelled window.");
     const kinds = [...s.querySelectorAll<HTMLElement>(".record-limitations li")].map((l) => l.getAttribute("data-kind"));

@@ -9,8 +9,8 @@
  "encoding": "gzip; sha256 and bytes are of the stored .json.gz files",
  "files": {
   "docs/limitations.json.gz": {
-   "bytes": 2646,
-   "sha256": "48f72a099f53fb689b3cde86c36a76274c6ab6ecb62c26fb34234137b233964d",
+   "bytes": 4819,
+   "sha256": "cfd3dfb5dcbfc2cc79a16a7ee0bc863d449f05ac11edd91f959558c8d28c5364",
    "url": "/docs/limitations"
   },
   "incidents/faa-notam-2023-01-11.json.gz": {
@@ -41117,6 +41117,6 @@
  "frozen_config_sha256": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
  "incident_id": "faa-notam-2023-01-11",
  "snapshot": "eventweft",
- "total_bytes": 13057687,
+ "total_bytes": 13059860,
  "url_to_file": "path without the leading slash, then '~' and the query string if any, then '.json.gz'"
 }

@@ -31,7 +31,7 @@ def write(name: str, url: str, status: int, body: Any, compress: bool = False) -
     if compress:
         (OUT / f"{name}.json.gz").write_bytes(gzip.compress(text.encode("utf-8"), compresslevel=9, mtime=0))
     else:
-        (OUT / f"{name}.json").write_text(text, encoding="utf-8")
+        (OUT / f"{name}.json").write_text(text, encoding="utf-8", newline="\n")
 
 
 def record(client: TestClient, name: str, url: str, compress: bool = False, status: int = 200) -> Any:
@@ -80,7 +80,7 @@ def main() -> None:
         r = fresh.get(f"/runs/{rid}")
         assert r.status_code == 200
         runs.append({"url": f"/runs/{rid}", "status": 200, "body": r.json()})
-    (OUT / "runs_fresh.json").write_text(json.dumps(runs, indent=1) + "\n", encoding="utf-8")
+    (OUT / "runs_fresh.json").write_text(json.dumps(runs, indent=1) + "\n", encoding="utf-8", newline="\n")
     for name, rid in (("run_full_outage", baseline["outage_run_id"]), ("run_full_no_outage", baseline["no_outage_run_id"])):
         record(full, name, f"/runs/{rid}")
     record(full, "states_outage", f"/runs/{baseline['outage_run_id']}/states?airport=ATL")

@@ -1,6 +1,8 @@
-# EVENTWEFT v0.1 — 2023 NOTAM replay configuration (TEMPLATE, NOT FROZEN)
+# EVENTWEFT v0.1 — 2023 NOTAM replay configuration (FROZEN)
 # Every replay parameter lives here. Code must not hard-code any of these values.
-# Fill the TODOs, run calibration, review, then freeze (see design.md §7).
+# Frozen in data/frozen/baseline_2023.json, config hash 954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a
+# (SHA-256 of the canonicalized YAML; comments are not part of it). Do not edit values: any change needs
+# data/frozen/OVERRIDE.md and is reported as post-freeze. Method and results: docs/methodology.md.
 
 config_version: 1
 incident_id: faa-notam-2023-01-11

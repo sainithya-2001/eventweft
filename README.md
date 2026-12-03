@@ -32,7 +32,7 @@ frontend/       Next.js + React + TypeScript app
 data/           config/ (the frozen replay YAML), frozen/ (baseline_2023.json), normalized/, seed/; raw/, frozen/runs/ and validation/ are gitignored
 results/        validation_2023/: the committed validation results bundle and its manifest
 scripts/        check_test_selection.py, record_frontend_fixtures.py, export_static_snapshot.py
-docs/           data.md, limitations.md, product-spec.md
+docs/           data.md, methodology.md, limitations.md, product-spec.md
 deploy/         vercel/ (static snapshot, the primary deployment), huggingface/ (Docker Space)
 .kiro/          specs, steering, hooks (never gitignored)
 ```
