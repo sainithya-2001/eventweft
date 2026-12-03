@@ -1346,6 +1346,7 @@ rect.lane-alt-staggered-ewr-atl {
 }
 
 .mechanism-panel {
+  min-width: 0; /* a grid item: let its wide tables scroll instead of widening the page */
   border: 1px solid var(--panel-edge);
   border-radius: 6px;
   padding: 1rem 1.25rem;

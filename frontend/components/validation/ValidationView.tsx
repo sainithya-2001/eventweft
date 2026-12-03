@@ -424,6 +424,7 @@ function Mechanism({ panels }: { panels: Panels }) {
           <p className="small"><LabelChip label="observed" /> arrival side: {o.airport_side}.</p>
           <ul className="small">{o.notes.map((n) => <li key={n}>{n}</li>)}</ul>
           <h4>Network, over the summary window</h4>
+          <div className="table-scroll">
           <table className="panel-table">
             <thead>
               <tr>
@@ -442,6 +443,7 @@ function Mechanism({ panels }: { panels: Panels }) {
               ))}
             </tbody>
           </table>
+          </div>
           <h4>{panels.airport} by actual arrival hour (Jan 11 − control mean)</h4>
           {o.rows.length ? (
             <div className="table-scroll">
@@ -470,6 +472,7 @@ function Mechanism({ panels }: { panels: Panels }) {
           <h3 id="modelled-title">{m.title}</h3>
           <p className="small"><LabelChip label="modelled" /> departure side: {m.airport_side}. {m.note}</p>
           <h4>Network, over the summary window</h4>
+          <div className="table-scroll">
           <table className="panel-table">
             <thead>
               <tr>
@@ -488,6 +491,7 @@ function Mechanism({ panels }: { panels: Panels }) {
               ))}
             </tbody>
           </table>
+          </div>
           <h4>{panels.airport} by scheduled departure hour (M)</h4>
           {m.rows.length ? (
             <div className="table-scroll">

@@ -8,9 +8,11 @@ The first incident is the January 11, 2023 FAA NOTAM outage and nationwide groun
 
 ## Live demo
 
-**URL:** `https://<project>.vercel.app` (placeholder until the Vercel project is created)
+**URL:** https://eventweft.vercel.app
 
-The demo is a static snapshot. `scripts/export_static_snapshot.py` writes every API response the frontend uses to `frontend/public/snapshot/`: 8,221 gzip-compressed JSON files, 15.0 MB with the manifest. `manifest.json` lists the SHA-256 of every stored file and the frozen config hash (`954b296d…`). With `EVENTWEFT_DATA_MODE=snapshot` the frontend reads those files and makes no API call. In the demo, the run records show each run's stored result hash and whether it matches the frozen record; a live re-run needs the API (see Backend and Frontend below, or Docker). Deployment steps: `deploy/vercel/DEPLOY.md`.
+This is the static snapshot of the frozen v0.1 backtest. The live re-run needs the local API; see "Reproduce the backtest" below.
+
+The demo is a static snapshot. `scripts/export_static_snapshot.py` writes every API response the frontend uses to `frontend/public/snapshot/`: 8,221 gzip-compressed JSON files, 15.0 MB with the manifest. `manifest.json` lists the SHA-256 of every stored file and the frozen config hash (`954b296d…`). With `EVENTWEFT_DATA_MODE=snapshot` the frontend reads those files and makes no API call. In the demo, the run records show each run's stored result hash and whether it matches the frozen record; a live re-run needs the local API (see "Reproduce the backtest", and Backend and Frontend below, or Docker). Deployment steps: `deploy/vercel/DEPLOY.md`.
 
 ## Reproduce the backtest
 
