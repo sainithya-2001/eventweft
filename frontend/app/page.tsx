@@ -1,10 +1,11 @@
 import { OverviewView } from "@/components/OverviewView";
 import { loadOverview } from "@/lib/overview";
+import { renderAtRequestTimeInApiMode } from "@/lib/render-mode";
+import { pageFetcher } from "@/lib/snapshot";
 
-// Always read the API at request time: nothing is fetched while building.
-export const dynamic = "force-dynamic";
-
+// API mode reads the API at request time; snapshot mode (EVENTWEFT_DATA_MODE=snapshot) is prerendered from public/snapshot.
 export default async function OverviewPage() {
-  const data = await loadOverview();
+  await renderAtRequestTimeInApiMode();
+  const data = await loadOverview(pageFetcher());
   return <OverviewView data={data} />;
 }

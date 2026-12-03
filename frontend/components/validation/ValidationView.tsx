@@ -11,6 +11,7 @@ import { PeakRow, RecoveryRow } from "@/components/HourRows";
 import { CellValue, ColumnHeader, LabelChip } from "@/components/Labelled";
 import { ArtifactsMissing, Result } from "@/components/Notice";
 import { SeriesChart } from "@/components/validation/SeriesChart";
+import { StoredVerification } from "@/components/validation/StoredVerification";
 import { VerifyButton } from "@/components/validation/VerifyButton";
 import type { ApiResult } from "@/lib/api";
 import { formatLongDate, formatUtc, formatUtcTime } from "@/lib/format";
@@ -518,7 +519,9 @@ function Mechanism({ panels }: { panels: Panels }) {
 
 // --- run records -------------------------------------------------------------------------------------------------------
 
-function RunRecords({ runs, verify }: { runs: ApiResult<RunRecord>[]; verify: (runId: string) => Promise<ApiResult<VerifyResult>> }) {
+type Verify = (runId: string) => Promise<ApiResult<VerifyResult>>;
+
+function RunRecords({ runs, verify, stored }: { runs: ApiResult<RunRecord>[]; verify?: Verify; stored: ValidationPageData["stored"] }) {
   const ok = runs.filter((r): r is { kind: "ok"; data: RunRecord } => r.kind === "ok").map((r) => r.data);
   const failed = runs.filter((r) => r.kind !== "ok");
   const missing = ok.find((r) => !r.results.present);
@@ -542,7 +545,7 @@ function RunRecords({ runs, verify }: { runs: ApiResult<RunRecord>[]; verify: (r
               <th scope="col"><ColumnHeader label={fileLabel} unit="files">Datasets</ColumnHeader></th>
               <th scope="col">Seed</th>
               <th scope="col">Result SHA-256</th>
-              <th scope="col">Re-run and verify</th>
+              <th scope="col">{stored ? "Verification (stored)" : "Re-run and verify"}</th>
             </tr>
           </thead>
           <tbody>
@@ -557,7 +560,15 @@ function RunRecords({ runs, verify }: { runs: ApiResult<RunRecord>[]; verify: (r
                 <td><CellValue v={r.dataset_files} column={fileLabel} /></td>
                 <td>{r.seed === null ? "none (deterministic)" : String(r.seed)}</td>
                 <td><code title={r.results.sha256 ?? undefined}>{r.results.sha256 ? `${r.results.sha256.slice(0, 12)}…` : "not recorded"}</code></td>
-                <td>{r.results.present ? <VerifyButton runId={r.id} verify={verify} /> : <span className="muted small">run artifacts not present</span>}</td>
+                <td>
+                  {!r.results.present ? (
+                    <span className="muted small">run artifacts not present</span>
+                  ) : stored ? (
+                    <StoredVerification runId={r.id} result={stored[r.id] ?? null} />
+                  ) : verify ? (
+                    <VerifyButton runId={r.id} verify={verify} />
+                  ) : null}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -631,7 +642,8 @@ function RecordLimitations({ detail }: { detail: Detail }) {
 
 // --- the page ---------------------------------------------------------------------------------------------------------------
 
-export function ValidationView({ data, params, verify }: { data: ValidationPageData; params: ValidationParams; verify: (runId: string) => Promise<ApiResult<VerifyResult>> }) {
+/** `verify` re-runs through the API; leave it out in snapshot mode, where `data.stored` holds the stored answers. */
+export function ValidationView({ data, params, verify }: { data: ValidationPageData; params: ValidationParams; verify?: Verify }) {
   const list = data.list.kind === "ok" ? data.list.data : null;
   const baseline = data.baseline?.kind === "ok" ? data.baseline.data : null;
   const selected = data.selected?.kind === "ok" ? data.selected.data : baseline;
@@ -671,7 +683,7 @@ export function ValidationView({ data, params, verify }: { data: ValidationPageD
       </Section>
 
       <Section id="runs" title="Run records">
-        <Result result={data.scenarios} ok={() => <RunRecords runs={data.runs} verify={verify} />} />
+        <Result result={data.scenarios} ok={() => <RunRecords runs={data.runs} verify={verify} stored={data.stored} />} />
       </Section>
 
       <Section id="limitations" title="Limitations">

@@ -1,0 +1,2 @@
+# The static snapshot is hashed byte for byte by its manifest; never convert line ends.
+public/snapshot/** -text

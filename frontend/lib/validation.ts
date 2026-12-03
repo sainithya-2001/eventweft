@@ -215,9 +215,22 @@ export interface ValidationPageData {
   runs: ApiResult<RunRecord>[];
   scenarios: ApiResult<Scenario[]>;
   limitations: ApiResult<LimitationsDoc>;
+  /** Snapshot mode only: the re-run-and-verify answer stored for each frozen run when the snapshot was exported. */
+  stored: Record<string, ApiResult<VerifyResult>> | null;
 }
 
-export async function loadValidationPage(params: ValidationParams, fetcher: Fetcher = fetch, base: string = apiBaseUrl(), incidentId: string = INCIDENT_ID): Promise<ValidationPageData> {
+export interface LoadOptions {
+  /** Read each frozen run's stored verify answer (GET /runs/{id}/verify from the snapshot) instead of offering a re-run. */
+  storedVerification?: boolean;
+}
+
+export async function loadValidationPage(
+  params: ValidationParams,
+  fetcher: Fetcher = fetch,
+  base: string = apiBaseUrl(),
+  incidentId: string = INCIDENT_ID,
+  options: LoadOptions = {},
+): Promise<ValidationPageData> {
   const id = encodeURIComponent(incidentId);
   const get = <T,>(path: string) => apiGet<T>(path, fetcher, base);
   const [list, incident, sources, scenarios, limitations] = await Promise.all([
@@ -250,7 +263,13 @@ export async function loadValidationPage(params: ValidationParams, fetcher: Fetc
   }
   const runIds = scenarios.kind === "ok" ? [...new Set(scenarios.data.flatMap((s) => s.run_ids))] : [];
   const runs = await Promise.all(runIds.map((rid) => get<RunRecord>(`/runs/${encodeURIComponent(rid)}`)));
-  return { list, incident, sources, baseline, selected, panels, states, runs, scenarios, limitations };
+  let stored: ValidationPageData["stored"] = null;
+  if (options.storedVerification) {
+    const frozen = runs.flatMap((r) => (r.kind === "ok" && r.data.source === "frozen" && r.data.results.present ? [r.data.id] : []));
+    const answers = await Promise.all(frozen.map((rid) => get<VerifyResult>(`/runs/${encodeURIComponent(rid)}/verify`)));
+    stored = Object.fromEntries(frozen.map((rid, i) => [rid, answers[i]!]));
+  }
+  return { list, incident, sources, baseline, selected, panels, states, runs, scenarios, limitations, stored };
 }
 
 // --- the hourly series ---------------------------------------------------------------------------------------------

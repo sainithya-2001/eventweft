@@ -7,8 +7,8 @@ export function ArtifactsMissing({ detail, path }: { detail: string; path: strin
   const { message, command } = regenerateCommand(detail);
   return (
     <div className="notice notice-missing" role="status">
-      <p className="notice-title">Not in this checkout</p>
-      <p>{message || detail}.</p>
+      <p className="notice-title">{/^not in the static snapshot/i.test(detail) ? "Not in the static snapshot" : "Not in this checkout"}</p>
+      <p>{(message || detail).replace(/([^.])$/, "$1.")}</p>
       {command ? (
         <p>
           Regenerate with <code className="command">{command}</code>

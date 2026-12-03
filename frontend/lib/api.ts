@@ -10,6 +10,10 @@
 
 export const DEFAULT_API_URL = "http://localhost:8000";
 
+/** Snapshot mode (lib/snapshot.ts): the start of a "not in the snapshot" detail, and the line shown in place of a re-run. */
+export const SNAPSHOT_MISSING = "not in the static snapshot";
+export const LIVE_RERUN_LINE = "Live re-run requires the API — see the README to run locally.";
+
 export type ApiResult<T> =
   | { kind: "ok"; data: T }
   | { kind: "missing"; path: string; detail: string }
@@ -53,7 +57,8 @@ async function apiRequest<T>(method: "GET" | "POST", path: string, fetcher: Fetc
   }
   if (response.ok) return { kind: "ok", data: body as T };
   const detail = detailOf(body) ?? `HTTP ${response.status}`;
-  if (response.status === 404 && body && typeof body === "object" && (body as { artifacts_missing?: unknown }).artifacts_missing === true) {
+  const flags = body && typeof body === "object" ? (body as { artifacts_missing?: unknown; snapshot_missing?: unknown }) : {};
+  if (response.status === 404 && (flags.artifacts_missing === true || flags.snapshot_missing === true)) {
     return { kind: "missing", path, detail };
   }
   return { kind: "error", path, status: response.status, detail };

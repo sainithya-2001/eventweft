@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Footer } from "@/components/Footer";
 import { Nav } from "@/components/Nav";
 import { apiBaseUrl } from "@/lib/api";
+import { sourceText } from "@/lib/snapshot";
 
 import "./globals.css";
-
-// The footer shows the API URL of the running server, so nothing is fixed at build time.
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "EVENTWEFT",
@@ -34,12 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main id="main" className="shell-main">
           {children}
         </main>
-        <footer className="shell-footer">
-          <div className="shell-footer-inner">
-            Every number carries a label: observed, modelled, attributed (model), attributed (data), not attributed, or residual. API:{" "}
-            <code>{apiBaseUrl()}</code>
-          </div>
-        </footer>
+        <Footer source={sourceText(apiBaseUrl())} />
       </body>
     </html>
   );

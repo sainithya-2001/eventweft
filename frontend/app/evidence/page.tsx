@@ -1,10 +1,12 @@
 import { EvidenceView } from "@/components/EvidenceView";
 import { loadEvidence } from "@/lib/evidence";
+import { renderAtRequestTimeInApiMode } from "@/lib/render-mode";
+import { pageFetcher } from "@/lib/snapshot";
 
-export const dynamic = "force-dynamic";
 export const metadata = { title: "Evidence & Timeline | EVENTWEFT" };
 
 export default async function EvidencePage() {
-  const data = await loadEvidence();
+  await renderAtRequestTimeInApiMode();
+  const data = await loadEvidence(pageFetcher());
   return <EvidenceView data={data} />;
 }

@@ -2,18 +2,36 @@
 
 Evidence-grounded incident investigation and cascading consequence simulation.
 
-**Status: v0.1 in progress. Only the project scaffold exists.** The engine, data ingestion, evidence layer, validation, API routes, and interface views are built in the later tasks of `.kiro/specs/eventweft-v0-1/tasks.md`. Nothing here yet replays the incident.
+**Status: v0.1 complete. The frozen model reproduces 80% of the observed excess departure delay after the January 11, 2023 FAA ground stop, and the backtest rebuilds hash-identical from a fresh clone. See Live demo and Reproduce the backtest below.**
 
 The first incident is the January 11, 2023 FAA NOTAM outage and nationwide ground stop. The product description is in `docs/product-spec.md`; requirements, design, and tasks are in `.kiro/specs/eventweft-v0-1/`.
+
+## Live demo
+
+**URL:** `https://<project>.vercel.app` (placeholder until the Vercel project is created)
+
+The demo is a static snapshot. `scripts/export_static_snapshot.py` writes every API response the frontend uses to `frontend/public/snapshot/`: 8,221 gzip-compressed JSON files, 15.0 MB with the manifest. `manifest.json` lists the SHA-256 of every stored file and the frozen config hash (`954b296d…`). With `EVENTWEFT_DATA_MODE=snapshot` the frontend reads those files and makes no API call. In the demo, the run records show each run's stored result hash and whether it matches the frozen record; a live re-run needs the API (see Backend and Frontend below, or Docker). Deployment steps: `deploy/vercel/DEPLOY.md`.
+
+## Reproduce the backtest
+
+From `backend/`, with its virtual environment (see Backend):
+
+```
+python -m eventweft.runs.regenerate
+```
+
+This rebuilds `data/frozen/runs/` (10 runs) and `data/validation/` (6 validation records) from `data/frozen/baseline_2023.json`. It exits non-zero unless every run result matches the record's SHA-256 and every validation results file matches `results/validation_2023/manifest.json`. It never writes `data/config/` or the frozen record. Verified hash-identical on a fresh Linux clone (about 2 minutes) and on Windows (about 6 minutes).
 
 ## Layout
 
 ```
 backend/        Python package (engine, domains/aviation, ingest, evidence, runs, validation, api) and tests
 frontend/       Next.js + React + TypeScript app
-data/           config/ (replay YAML template), normalized/, seed/; raw/ is gitignored
-results/        run outputs and run records
-scripts/        check_test_selection.py
+data/           config/ (the frozen replay YAML), frozen/ (baseline_2023.json), normalized/, seed/; raw/, frozen/runs/ and validation/ are gitignored
+results/        validation_2023/: the committed validation results bundle and its manifest
+scripts/        check_test_selection.py, record_frontend_fixtures.py, export_static_snapshot.py
+docs/           data.md, limitations.md, product-spec.md
+deploy/         vercel/ (static snapshot, the primary deployment), huggingface/ (Docker Space)
 .kiro/          specs, steering, hooks (never gitignored)
 ```
 
@@ -45,7 +63,7 @@ HYPOTHESIS_PROFILE=full pytest      # `full` profile, used at checkpoints and re
 - Profiles `fast` (25 examples, derandomized) and `full` (500 examples) are registered in `backend/tests/conftest.py`. `HYPOTHESIS_PROFILE` is the only selector; an unknown name stops the run, and `--hypothesis-profile` is rejected.
 - Run without `-q` at checkpoints: pytest hides the report header, which names the active profile, when `-q` is given.
 - Every test needs an area marker (`engine`, `adapter`, `runs`, `validation`, `synthetic`, `evidence`, `ingest`, `config`). Select with `-m`, for example `pytest -m engine`. Unregistered markers and unmarked tests fail the run.
-- `python scripts/check_test_selection.py` runs each hook's `-m` filter with `--collect-only` and fails if one selects zero tests. It is expected to fail until each area has tests (engine tests arrive in Task 3, evidence and ingest tests in Tasks 8 and 9).
+- `python scripts/check_test_selection.py` runs each hook's `-m` filter with `--collect-only` and fails if one selects zero tests.
 
 ## Frontend
 
@@ -53,11 +71,11 @@ HYPOTHESIS_PROFILE=full pytest      # `full` profile, used at checkpoints and re
 cd frontend
 npm ci
 npm run dev        # http://localhost:3000; start the API on port 8000 first
-npm test           # Vitest: the label component and the Overview from recorded API responses
+npm test           # Vitest: the four views from recorded API responses, and the pages in API and snapshot mode
 npm run lint
 npm run typecheck
 ```
-Pages fetch from the API on the server, using `EVENTWEFT_API_URL`, else `NEXT_PUBLIC_API_URL`, else `http://localhost:8000`. When the API reports a missing regenerable artifact (`artifacts_missing`), the page shows the regenerate command in place of that section. The test fixtures in `frontend/test/fixtures/api/` are recorded by `scripts/record_frontend_fixtures.py` (run from `backend/`), from an API serving committed files only and, for the simulated views, one with `data/frozen/runs/` present. Large responses are stored gzip-compressed.
+Pages fetch from the API on the server, using `EVENTWEFT_API_URL`, else `NEXT_PUBLIC_API_URL`, else `http://localhost:8000`. When the API reports a missing regenerable artifact (`artifacts_missing`), the page shows the regenerate command in place of that section. The test fixtures in `frontend/test/fixtures/api/` are recorded by `scripts/record_frontend_fixtures.py` (run from `backend/`), from an API serving committed files only and, for the simulated views, one with `data/frozen/runs/` present. Large responses are stored gzip-compressed. With `EVENTWEFT_DATA_MODE=snapshot` the pages read `frontend/public/snapshot/` instead of the API (see Live demo).
 
 ## Docker
 
@@ -74,7 +92,7 @@ BTS on-time performance files are not included, and `data/raw/` is never committ
 
 ## Known limits
 
-See Requirement 14 in `.kiro/specs/eventweft-v0-1/requirements.md`. `docs/limitations.md` is written in Task 15.
+See [`docs/limitations.md`](docs/limitations.md), which the Simulation & Validation view also shows, and Requirement 14 in `.kiro/specs/eventweft-v0-1/requirements.md`.
 
 ## License
 
