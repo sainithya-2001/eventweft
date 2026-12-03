@@ -47,7 +47,7 @@
    "limitations": [],
    "parameters": null,
    "model_parameters": [],
-   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.regenerate"
   }
  },
  {
@@ -98,7 +98,7 @@
    "limitations": [],
    "parameters": null,
    "model_parameters": [],
-   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.regenerate"
   }
  },
  {
@@ -149,7 +149,7 @@
    "limitations": [],
    "parameters": null,
    "model_parameters": [],
-   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.regenerate"
   }
  },
  {
@@ -200,7 +200,7 @@
    "limitations": [],
    "parameters": null,
    "model_parameters": [],
-   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.regenerate"
   }
  },
  {
@@ -251,7 +251,7 @@
    "limitations": [],
    "parameters": null,
    "model_parameters": [],
-   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.regenerate"
   }
  },
  {
@@ -302,7 +302,7 @@
    "limitations": [],
    "parameters": null,
    "model_parameters": [],
-   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.regenerate"
   }
  },
  {
@@ -353,7 +353,7 @@
    "limitations": [],
    "parameters": null,
    "model_parameters": [],
-   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.regenerate"
   }
  },
  {
@@ -404,7 +404,7 @@
    "limitations": [],
    "parameters": null,
    "model_parameters": [],
-   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.regenerate"
   }
  },
  {
@@ -455,7 +455,7 @@
    "limitations": [],
    "parameters": null,
    "model_parameters": [],
-   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.regenerate"
   }
  },
  {
@@ -506,7 +506,7 @@
    "limitations": [],
    "parameters": null,
    "model_parameters": [],
-   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+   "artifacts_note": "run artifacts not present; regenerate with python -m eventweft.runs.regenerate"
   }
  }
 ]

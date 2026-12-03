@@ -242,7 +242,7 @@ describe("missing artifacts and API failures", () => {
     await renderOverview({ "/validation": json(404, artifactsMissing.body) });
     const notice = screen.getByRole("status");
     expect(notice).toHaveTextContent("run artifacts not present");
-    expect(within(notice).getByText("python -m eventweft.runs.baseline").tagName).toBe("CODE");
+    expect(within(notice).getByText("python -m eventweft.runs.regenerate").tagName).toBe("CODE");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByTestId("result-banner")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("FAA NOTAM outage"); // the other sections still render
@@ -274,9 +274,9 @@ describe("missing artifacts and API failures", () => {
   });
 
   it("splits the regenerate command out of the detail", () => {
-    expect(regenerateCommand("run artifacts not present; regenerate with python -m eventweft.runs.baseline")).toEqual({
+    expect(regenerateCommand("run artifacts not present; regenerate with python -m eventweft.runs.regenerate")).toEqual({
       message: "run artifacts not present",
-      command: "python -m eventweft.runs.baseline",
+      command: "python -m eventweft.runs.regenerate",
     });
     expect(regenerateCommand("something else")).toEqual({ message: "something else", command: null });
   });

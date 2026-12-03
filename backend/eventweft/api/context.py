@@ -9,7 +9,7 @@ A fresh clone has only committed files, and the API serves every view from them:
 
 Two optional, regenerable directories are used when they exist and are never required:
 
-    data/frozen/runs/                  full run results: tail chains and resource states (`python -m eventweft.runs.baseline`)
+    data/frozen/runs/                  full run results: tail chains and resource states (`python -m eventweft.runs.regenerate`)
     data/validation/                   full validation results with every airport-hour (`python -m eventweft.validation.run`)
 
 Anything a request needs from a missing optional directory is answered with `ArtifactsMissing`, which the routes turn into
@@ -47,7 +47,7 @@ from eventweft.runs.records import RunRecord, Scenario, ValidationRecord
 from eventweft.runs.scenarios import create_scenario, ground_stop_overrides
 from eventweft.runs.store import ArtifactStore, StoreError
 
-REGENERATE_RUNS = "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+REGENERATE_RUNS = "run artifacts not present; regenerate with python -m eventweft.runs.regenerate"
 REGENERATE_VALIDATION = "full validation results not present; regenerate with python -m eventweft.validation.run"
 INCIDENT_TITLES = {"faa-notam-2023-01-11": "FAA NOTAM outage and nationwide ground stop, January 11, 2023"}
 LIVE_NO_OUTAGE_ID = "live-s-no-outage"

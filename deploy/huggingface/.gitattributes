@@ -1,0 +1,2 @@
+# start.sh runs under bash in the container; keep LF in every checkout so it can be uploaded as is.
+* text eol=lf

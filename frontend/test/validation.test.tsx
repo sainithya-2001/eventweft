@@ -337,7 +337,7 @@ describe("airport states", () => {
     await renderPage();
     const notices = within(section("states")).getAllByRole("status");
     expect(notices).toHaveLength(2);
-    expect(within(notices[0]!).getByText("python -m eventweft.runs.baseline").tagName).toBe("CODE");
+    expect(within(notices[0]!).getByText("python -m eventweft.runs.regenerate").tagName).toBe("CODE");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -425,7 +425,7 @@ describe("run records", () => {
     expect(row).toHaveTextContent("none (deterministic)");
     expect(row).toHaveTextContent("run artifacts not present");
     expect(within(s).queryAllByRole("button", { name: "Re-run and verify" })).toHaveLength(0);
-    expect(within(s).getAllByRole("status")[0]).toHaveTextContent("python -m eventweft.runs.baseline");
+    expect(within(s).getAllByRole("status")[0]).toHaveTextContent("python -m eventweft.runs.regenerate");
     expect(s).toHaveTextContent(`Dataset SHA-256s (the same for all ${fresh.runs.length} runs)`);
     expect(s).toHaveTextContent("normalized/2023-01-11.parquet");
     expect(unlabelledValues(s)).toEqual([]);
@@ -456,7 +456,7 @@ describe("run records", () => {
 
   it("shows the regenerate instruction when the API answers that the run artifacts are gone", async () => {
     const missing = vi.fn(async (): Promise<ApiResult<VerifyResult>> => ({
-      kind: "missing", path: `/runs/${base.outage_run_id}/verify`, detail: "run artifacts not present; regenerate with python -m eventweft.runs.baseline",
+      kind: "missing", path: `/runs/${base.outage_run_id}/verify`, detail: "run artifacts not present; regenerate with python -m eventweft.runs.regenerate",
     })); // fmt: skip
     await renderPage({}, withFull(), missing);
     const row = section("runs").querySelector<HTMLElement>(`tr[data-run="${base.outage_run_id}"]`)!;

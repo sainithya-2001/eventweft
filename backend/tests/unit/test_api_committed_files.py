@@ -94,7 +94,7 @@ def test_requests_that_need_run_artifacts_get_a_clear_404(client: TestClient) ->
         client.post("/validation", json={"outage_run_id": entry["outage"]["run_id"], "no_outage_run_id": entry["no_outage"]["run_id"]}),
     ):
         assert response.status_code == 404
-        assert response.json() == {"detail": "run artifacts not present; regenerate with python -m eventweft.runs.baseline", "artifacts_missing": True}
+        assert response.json() == {"detail": "run artifacts not present; regenerate with python -m eventweft.runs.regenerate", "artifacts_missing": True}
 
 
 def test_requests_that_need_full_validation_results_get_a_clear_404(client: TestClient) -> None:

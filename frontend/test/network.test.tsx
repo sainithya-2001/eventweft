@@ -394,7 +394,7 @@ describe("the airport drill-down", () => {
     expect(panel.querySelector('[data-field="position-unknown"] .labelled')).toHaveAttribute("data-label", "modelled");
     expect(panel.querySelector('[data-field="position-unknown"]')).toHaveTextContent(String(detail.counts.position_unknown_departures.value));
     expect(within(panel).getByRole("status")).toHaveTextContent("run artifacts not present");
-    expect(within(within(panel).getByRole("status")).getByText("python -m eventweft.runs.baseline").tagName).toBe("CODE");
+    expect(within(within(panel).getByRole("status")).getByText("python -m eventweft.runs.regenerate").tagName).toBe("CODE");
     const rows = panel.querySelectorAll("tr[data-flight]");
     expect(rows).toHaveLength(Math.min(50, detail.departures.length));
     expect(rows[0]).toHaveTextContent("not available");
@@ -454,7 +454,7 @@ describe("the tail chain", () => {
     await renderNetwork({ airport: AIRPORT, tail: TAIL }, { [`/incidents/faa-notam-2023-01-11/network/tail/${TAIL}`]: json(404, artifactsMissing.body) });
     const section = screen.getByRole("region", { name: `Aircraft ${TAIL}` });
     expect(within(section).getByRole("status")).toHaveTextContent("run artifacts not present");
-    expect(within(section).getByText("python -m eventweft.runs.baseline").tagName).toBe("CODE");
+    expect(within(section).getByText("python -m eventweft.runs.regenerate").tagName).toBe("CODE");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

@@ -194,7 +194,7 @@ describe("missing data", () => {
   it("shows the regenerate instruction in place of a section, and the rest of the view", async () => {
     await renderEvidence({ "/incidents/faa-notam-2023-01-11/timeline": json(404, artifactsMissing.body) });
     const notice = screen.getByRole("status");
-    expect(within(notice).getByText("python -m eventweft.runs.baseline").tagName).toBe("CODE");
+    expect(within(notice).getByText("python -m eventweft.runs.regenerate").tagName).toBe("CODE");
     expect(shownClaims()).toHaveLength(CLAIMS.length);
   });
 });

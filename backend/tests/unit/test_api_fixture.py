@@ -149,7 +149,7 @@ def test_without_run_results_the_tail_and_state_endpoints_say_how_to_regenerate(
     response = client.get(f"/incidents/{INCIDENT}/network/tail/N101AA")
     assert response.status_code == 404 and response.json()["detail"] == REGENERATE_RUNS
     assert response.json()["artifacts_missing"] is True
-    assert REGENERATE_RUNS == "run artifacts not present; regenerate with python -m eventweft.runs.baseline"
+    assert REGENERATE_RUNS == "run artifacts not present; regenerate with python -m eventweft.runs.regenerate"
     assert client.get("/runs/nope/states").status_code == 404
     assert client.get(f"/incidents/{INCIDENT}/network/tail/NOPE").status_code == 404  # an unknown tail is a different 404
 
