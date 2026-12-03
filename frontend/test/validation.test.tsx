@@ -5,7 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 import { ValidationView } from "@/components/validation/ValidationView";
 import type { ApiResult } from "@/lib/api";
 import type { ValidationList } from "@/lib/types";
+import { labelSize } from "@/lib/network";
 import {
+  CHART,
   DEFAULTS,
   groundStopLanes,
   hrefWith,
@@ -108,14 +110,112 @@ describe("the hero chart", () => {
     const chart = section("series").querySelector<SVGSVGElement>("svg.chart-canvas")!;
     for (const s of ["D", "M", "band"]) expect(chart.querySelector(`[data-series="${s}"]`)?.getAttribute("d")).toMatch(/^M/);
     expect(chart.querySelector('[data-series="overlay"]')).toBeNull();
-    expect(chart.querySelector('[data-region="summary-window"]')).toHaveTextContent("summary window 12:00Z to 2023-01-12 04:00Z");
-    expect(chart.querySelector('[data-region="before-window"]')).toHaveTextContent("before the summary window: outside the model");
-    const lanes = [...chart.querySelectorAll<SVGGElement>("[data-lane]")];
+    expect(chart.querySelector('[data-region="summary-window"]')).not.toBeNull();
+    expect(chart.querySelector('[data-region="before-window"]')).not.toBeNull();
+    const lanes = [...chart.querySelectorAll<SVGRectElement>("rect[data-lane]")];
     expect(lanes.map((l) => [l.getAttribute("data-lane"), l.classList.contains("lane-selected")])).toEqual([
       ["baseline", true], ["ground_stop_S2", false], ["staggered_ewr_atl", false],
     ]); // fmt: skip
-    expect(lanes[2]).toHaveTextContent("staggered_ewr_atl: ATL, EWR released early: 12:15Z to 13:15Z");
+    // the window and ground-stop names are in the legend under the chart, not on the canvas
+    const legend = section("series").querySelector<HTMLElement>(".chart-legend-windows")!;
+    expect(legend.querySelector('[data-legend="summary-window"]')).toHaveTextContent("Summary window: 12:00Z to 2023-01-12 04:00Z");
+    expect(legend.querySelector('[data-legend="before-window"]')).toHaveTextContent("Before the summary window: outside the model");
+    expect(legend.querySelector('[data-legend="no-data"]')).toHaveTextContent("No hourly row in the record: 00:00Z to 04:00Z, drawn as a gap, not as zero");
+    expect([...legend.querySelectorAll("[data-legend-lane]")].map((l) => l.textContent!.trim())).toEqual([
+      "Row 1 above the plot: Selected ground stop (S1), 12:15Z to 14:07Z",
+      "Row 2 above the plot (dashed): ground_stop_S2, 12:15Z to 13:50Z",
+      "Row 3 above the plot (dashed): staggered_ewr_atl: ATL, EWR released early, 12:15Z to 13:15Z",
+    ]);
     expect(chart.querySelectorAll("rect.hover-column")).toHaveLength(BASELINE.positions.included.hourly_network.length);
+  });
+
+  it("puts every hour, the windows and the ground stops on one continuous UTC axis", async () => {
+    await renderPage();
+    const chart = section("series").querySelector<SVGSVGElement>("svg.chart-canvas")!;
+    const rows = BASELINE.positions.included.hourly_network;
+    // the axis runs from the first recorded hour to the end of the last, whatever hours are missing in between
+    const t0 = Date.parse(rows[0]!.hour_utc);
+    const t1 = Date.parse(rows.at(-1)!.hour_utc) + 3_600_000;
+    expect(Date.parse(chart.getAttribute("data-t0")!)).toBe(t0);
+    expect(Date.parse(chart.getAttribute("data-t1")!)).toBe(t1);
+    const X = (iso: string) => CHART.left + ((Date.parse(iso) - t0) / (t1 - t0)) * (CHART.W - CHART.left - CHART.right);
+    const num = (el: Element | null, a: string) => Number(el!.getAttribute(a));
+    const right = (el: Element | null) => num(el, "x") + num(el, "width");
+
+    // the hours of 2023-01-11 00Z to 03Z have no rows; they keep their width and are drawn as a gap
+    expect(rows.some((r) => r.hour_utc === "2023-01-11T02:00:00Z")).toBe(false);
+    const gap = chart.querySelector('[data-region="no-data"]')!;
+    expect(num(gap, "x")).toBeCloseTo(X("2023-01-11T00:00:00Z"), 3);
+    expect(right(gap)).toBeCloseTo(X("2023-01-11T04:00:00Z"), 3);
+
+    // ticks at real three-hour intervals, evenly spaced, including the ones inside the gap
+    const ticks = [...chart.querySelectorAll("text[data-tick]")];
+    const times = ticks.map((t) => Date.parse(t.getAttribute("data-tick")!));
+    expect(times.every((t) => t % (3 * 3_600_000) === 0)).toBe(true);
+    expect(times.slice(1).map((t, i) => t - times[i]!)).toEqual(Array(times.length - 1).fill(3 * 3_600_000));
+    expect(ticks.map((t) => t.getAttribute("data-tick"))).toEqual(expect.arrayContaining(["2023-01-11T00:00:00Z", "2023-01-11T03:00:00Z"]));
+    const tickX = (iso: string) => num(chart.querySelector(`text[data-tick="${iso}"]`), "x");
+    expect(tickX("2023-01-11T12:00:00Z")).toBeCloseTo(X("2023-01-11T12:00:00Z"), 3);
+    expect(tickX("2023-01-12T03:00:00Z")).toBeCloseTo(X("2023-01-12T03:00:00Z"), 3);
+
+    // the summary window, the hatch before it and the ground stops on the same scale
+    const window = chart.querySelector('[data-region="summary-window"] rect')!;
+    expect(num(window, "x")).toBeCloseTo(X("2023-01-11T12:00:00Z"), 3);
+    expect(right(window)).toBeCloseTo(X("2023-01-12T04:00:00Z"), 3);
+    const hatch = chart.querySelector('[data-region="before-window"]')!;
+    expect(num(hatch, "x")).toBe(CHART.left);
+    expect(right(hatch)).toBeCloseTo(X("2023-01-11T12:00:00Z"), 3);
+    const s1 = chart.querySelector('rect[data-lane="baseline"]')!;
+    expect(num(s1, "x")).toBeCloseTo(X("2023-01-11T12:15:00Z"), 3);
+    expect(right(s1)).toBeCloseTo(X("2023-01-11T14:07:00Z"), 3);
+    expect(right(chart.querySelector('rect[data-lane="ground_stop_S2"]'))).toBeCloseTo(X("2023-01-11T13:50:00Z"), 3);
+    expect(right(chart.querySelector('rect[data-lane="staggered_ewr_atl"]'))).toBeCloseTo(X("2023-01-11T13:15:00Z"), 3);
+
+    // each hourly value sits at the middle of its hour; the D peak (12:00Z) is inside the window, not in the hatch
+    const vertices = [...chart.querySelector('[data-series="D"]')!.getAttribute("d")!.matchAll(/[ML]([\d.]+),([\d.]+)/g)].map((m) => ({ x: Number(m[1]), y: Number(m[2]) }));
+    expect(vertices).toHaveLength(rows.filter((r) => r.total_excess_departure_delay_minutes.D.value !== null).length);
+    const peak = vertices.reduce((a, b) => (b.y < a.y ? b : a));
+    const peakRow = rows.reduce((a, b) => (b.total_excess_departure_delay_minutes.D.value! > a.total_excess_departure_delay_minutes.D.value! ? b : a));
+    expect(peakRow.hour_utc).toBe("2023-01-11T12:00:00Z");
+    expect(peak.x).toBeCloseTo(X("2023-01-11T12:30:00Z"), 0);
+    expect(peak.x).toBeGreaterThan(right(hatch));
+    expect(peak.x).toBeGreaterThan(num(window, "x"));
+    expect(peak.x).toBeLessThan(right(window));
+    // no vertex is drawn inside the gap, and the line is broken there
+    expect(vertices.filter((v) => v.x > num(gap, "x") && v.x < right(gap))).toEqual([]);
+    expect(chart.querySelector('[data-series="D"]')!.getAttribute("d")!.match(/M/g)!.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("has no two text labels in the chart overlapping", async () => {
+    for (const change of [{}, { variant: "ground_stop_S2", metric: "per_departure" as const }]) {
+      document.body.innerHTML = "";
+      await renderPage(change);
+      const texts = [...section("series").querySelectorAll<SVGTextElement>("svg.chart-canvas text")];
+      expect(texts.length).toBeGreaterThan(10);
+      const boxes = texts.map((t) => {
+        const font = Number(t.getAttribute("font-size"));
+        expect(font).toBeGreaterThanOrEqual(CHART.font);
+        const { w, h } = labelSize(t.textContent ?? "", font);
+        const x = Number(t.getAttribute("x"));
+        const y = Number(t.getAttribute("y"));
+        const anchor = t.getAttribute("text-anchor") ?? "start";
+        const x0 = anchor === "middle" ? x - w / 2 : anchor === "end" ? x - w : x;
+        return { text: t.textContent, x0, x1: x0 + w, y0: y - h * 0.8, y1: y + h * 0.2 };
+      });
+      const overlaps: string[] = [];
+      boxes.forEach((a, i) =>
+        boxes.slice(i + 1).forEach((b) => {
+          if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) overlaps.push(`${a.text} / ${b.text}`);
+        }),
+      );
+      expect(overlaps).toEqual([]);
+      // and everything stays on the canvas
+      for (const b of boxes) {
+        expect(b.x0).toBeGreaterThanOrEqual(0);
+        expect(b.x1).toBeLessThanOrEqual(CHART.W);
+        expect(b.y1).toBeLessThanOrEqual(CHART.H);
+      }
+    }
   });
 
   it("shows every value of an hour through the label component on hover", async () => {
@@ -169,7 +269,10 @@ describe("the hero chart", () => {
   it("has the series as a text table, every column labelled once", async () => {
     await renderPage({ variant: "ground_stop_S2" });
     const table = section("series").querySelector<HTMLElement>("table.series-table")!;
-    expect(table.querySelectorAll("tbody tr")).toHaveLength(BASELINE.positions.included.hourly_network.length);
+    expect(table.querySelectorAll("tbody tr[data-series-row]")).toHaveLength(BASELINE.positions.included.hourly_network.length);
+    const gaps = [...table.querySelectorAll("tbody tr[data-series-gap]")];
+    expect(gaps.map((g) => g.textContent)).toEqual(["2023-01-11 00:00Z to 04:00ZNo hourly row in the record; drawn as a gap, not as zero."]);
+    expect(gaps[0]!.nextElementSibling).toHaveAttribute("data-series-row", "2023-01-11T04:00:00Z");
     const labels = [...table.querySelectorAll("thead [data-column-label]")].map((h) => h.getAttribute("data-column-label"));
     expect(labels).toEqual(["observed", "observed", "observed", "observed", "attributed_data", "attributed_model", "attributed_model"]);
     expect(table.querySelectorAll("tbody .chip")).toHaveLength(0);
@@ -190,7 +293,11 @@ describe("totals", () => {
     expect([...table.querySelectorAll("thead [data-column-label]")].map((h) => h.getAttribute("data-column-label"))).toEqual([
       "observed", "observed", "attributed_data", "attributed_model", "residual", "residual", "residual",
     ]); // fmt: skip
-    expect(section("totals").querySelector('[data-hour="recovery"]')).toHaveTextContent(NOT_RECOVERED);
+    // nothing recovered within the window, so the recovery row is one line, as on the Overview
+    const recovery = section("totals").querySelector('[data-hour="recovery"]')!;
+    expect(Object.values(S2.positions.included.recovery_hour_utc).every((v) => v === NOT_RECOVERED)).toBe(true);
+    expect(recovery.textContent).toBe("Recovery hourNot recovered within summary window (observed and modelled, total and per departure)");
+    expect(recovery.querySelectorAll(".hour-item")).toHaveLength(1);
   });
 
   it("puts the six cohort counts beside the totals, for the incident and each control day", async () => {

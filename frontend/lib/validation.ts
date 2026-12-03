@@ -295,6 +295,66 @@ export function seriesOf(baseline: Detail, overlay: Detail | null, params: Valid
   });
 }
 
+// --- the chart's continuous UTC time axis -------------------------------------------------------------------------
+
+const HOUR_MS = 3_600_000;
+
+/** The hero chart's geometry in viewBox units. Tick labels are 14 units on a 1000-unit canvas at least 800px wide. */
+export const CHART = { W: 1000, H: 400, left: 84, right: 18, top: 14, bottom: 46, laneH: 12, laneGap: 6, font: 14 } as const;
+
+export interface TimeScale {
+  t0: number;
+  t1: number;
+  /** The pixel x of a UTC instant (ISO string or epoch milliseconds). */
+  x: (t: string | number) => number;
+  /** The pixel x where an hourly value is drawn: the middle of its hour. */
+  hourX: (hour: string) => number;
+}
+
+const ms = (t: string | number) => (typeof t === "number" ? t : new Date(t).getTime());
+
+/**
+ * A linear UTC scale from the first hour (or the window start, if earlier) to the end of the last hour (or the window
+ * or lane end, if later). Hours without a row keep their real width.
+ */
+export function timeScale(points: SeriesPoint[], window: { start: string; end: string }, lanes: Lane[] = []): TimeScale {
+  const starts = [...points.map((p) => ms(p.hour)), ms(window.start), ...lanes.map((l) => ms(l.start))];
+  const ends = [...points.map((p) => ms(p.hour) + HOUR_MS), ms(window.end), ...lanes.map((l) => ms(l.end))];
+  const t0 = Math.floor(Math.min(...starts) / HOUR_MS) * HOUR_MS;
+  const t1 = Math.ceil(Math.max(...ends) / HOUR_MS) * HOUR_MS;
+  const width = CHART.W - CHART.left - CHART.right;
+  const x = (t: string | number) => CHART.left + ((ms(t) - t0) / Math.max(1, t1 - t0)) * width;
+  return { t0, t1, x, hourX: (hour) => x(ms(hour) + HOUR_MS / 2) };
+}
+
+/** Every UTC hour divisible by three within the scale, as ISO strings. */
+export function hourTicks(scale: TimeScale): string[] {
+  const out: string[] = [];
+  for (let t = Math.ceil(scale.t0 / (3 * HOUR_MS)) * 3 * HOUR_MS; t <= scale.t1; t += 3 * HOUR_MS) out.push(new Date(t).toISOString().replace(".000Z", "Z"));
+  return out;
+}
+
+/** The points split wherever consecutive rows are more than one hour apart. */
+export function contiguousRuns(points: SeriesPoint[]): SeriesPoint[][] {
+  const runs: SeriesPoint[][] = [];
+  points.forEach((p, i) => {
+    if (i > 0 && ms(p.hour) - ms(points[i - 1]!.hour) === HOUR_MS) runs.at(-1)!.push(p);
+    else runs.push([p]);
+  });
+  return runs;
+}
+
+/** The stretches of whole hours that have no row in the record, between the first and last row. */
+export function hourGaps(points: SeriesPoint[]): { start: string; end: string; hours: number }[] {
+  const iso = (t: number) => new Date(t).toISOString().replace(".000Z", "Z");
+  const runs = contiguousRuns(points);
+  return runs.slice(1).map((run, i) => {
+    const start = ms(runs[i]!.at(-1)!.hour) + HOUR_MS;
+    const end = ms(run[0]!.hour);
+    return { start: iso(start), end: iso(end), hours: (end - start) / HOUR_MS };
+  });
+}
+
 // --- ground-stop lanes ---------------------------------------------------------------------------------------------
 
 export interface Lane {

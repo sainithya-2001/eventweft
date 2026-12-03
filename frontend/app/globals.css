@@ -1192,7 +1192,6 @@ a:hover > .edge {
 
 .tick {
   fill: var(--text-muted);
-  font-size: 12px;
   font-family: var(--font-mono);
 }
 
@@ -1204,11 +1203,11 @@ a:hover > .edge {
   stroke: #56627a;
 }
 
-.lane rect {
+rect.lane {
   fill: rgba(195, 204, 218, 0.85);
 }
 
-.lane-alternative rect {
+rect.lane-alternative {
   fill: none;
   stroke: #c3ccda;
   stroke-dasharray: 5 3;
@@ -1387,4 +1386,38 @@ a:hover > .edge {
 .limitations-doc li,
 .record-limitations li {
   margin: 0.4rem 0;
+}
+
+/* hero chart: the summary window edges, hours with no row, and their legend swatches */
+.window-edge {
+  stroke: var(--cyan-dim);
+  stroke-width: 1.5;
+}
+
+.no-data {
+  fill: rgba(6, 10, 20, 0.9);
+  stroke: #2a3550;
+  stroke-dasharray: 3 3;
+}
+
+.chart-legend-windows {
+  margin-top: 0.4rem;
+}
+
+.legend-window {
+  display: inline-block;
+  width: 1.6rem;
+  height: 0.8rem;
+  vertical-align: middle;
+  background: rgba(47, 224, 245, 0.12);
+  border-left: 2px solid var(--cyan-dim);
+  border-right: 2px solid var(--cyan-dim);
+}
+
+.legend-gap {
+  display: inline-block;
+  width: 1.6rem;
+  height: 0.8rem;
+  vertical-align: middle;
+  border: 1px dashed #56627a;
 }

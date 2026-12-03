@@ -5,9 +5,10 @@
  * E, R and the percentage error sit beside D and M in the same type; a recovery that did not happen is written out.
  */
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
-import { CellValue, ColumnHeader, LabelChip, LabelledText } from "@/components/Labelled";
+import { PeakRow, RecoveryRow } from "@/components/HourRows";
+import { CellValue, ColumnHeader, LabelChip } from "@/components/Labelled";
 import { ArtifactsMissing, Result } from "@/components/Notice";
 import { SeriesChart } from "@/components/validation/SeriesChart";
 import { VerifyButton } from "@/components/validation/VerifyButton";
@@ -18,6 +19,7 @@ import type { LabelledValue, Source, ValidationList } from "@/lib/types";
 import {
   groundStopLanes,
   groupOf,
+  hourGaps,
   hrefWith,
   NORM,
   parseInline,
@@ -80,6 +82,7 @@ function SeriesTable({ points, overlayName }: { points: SeriesPoint[]; overlayNa
   ];
   const labels = cols.map((c) => columnLabelOf(points.map(c.pick)));
   const unit = points[0]?.D.unit;
+  const gapBefore = new Map(hourGaps(points).map((g) => [g.end, g]));
   return (
     <details className="text-alternative">
       <summary>The hourly series as a table</summary>
@@ -97,16 +100,27 @@ function SeriesTable({ points, overlayName }: { points: SeriesPoint[]; overlayNa
             </tr>
           </thead>
           <tbody>
-            {points.map((p) => (
-              <tr key={p.hour} data-series-row={p.hour}>
-                <th scope="row">{formatUtc(p.hour)}</th>
-                <td>{p.inWindow ? "inside" : "outside"}</td>
-                {cols.map((c, i) => {
-                  const v = c.pick(p);
-                  return <td key={c.text}>{v ? <CellValue v={v} column={labels[i]} /> : null}</td>;
-                })}
-              </tr>
-            ))}
+            {points.map((p) => {
+              const gap = gapBefore.get(p.hour);
+              return (
+                <Fragment key={p.hour}>
+                  {gap ? (
+                    <tr data-series-gap={gap.start}>
+                      <th scope="row">{formatUtc(gap.start)} to {formatUtcTime(p.hour)}</th>
+                      <td colSpan={cols.length + 1} className="muted">No hourly row in the record; drawn as a gap, not as zero.</td>
+                    </tr>
+                  ) : null}
+                  <tr data-series-row={p.hour}>
+                    <th scope="row">{formatUtc(p.hour)}</th>
+                    <td>{p.inWindow ? "inside" : "outside"}</td>
+                    {cols.map((c, i) => {
+                      const v = c.pick(p);
+                      return <td key={c.text}>{v ? <CellValue v={v} column={labels[i]} /> : null}</td>;
+                    })}
+                  </tr>
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -198,13 +212,6 @@ function Totals({ detail, params }: { detail: Detail; params: ValidationParams }
     { key: NORM, text: "excess departure delay minutes per scheduled departure (min / scheduled departure)" },
   ] as const;
   const labels = TOTAL_FIELDS.map((f) => columnLabelOf(groups.map((g) => totals[g.key][f.key])));
-  const hours = [
-    { key: "D_raw", text: "D total", label: "attributed_data" },
-    { key: "D_per_departure", text: "D per departure", label: "attributed_data" },
-    { key: "M_raw", text: "M total", label: "attributed_model" },
-    { key: "M_per_departure", text: "M per departure", label: "attributed_model" },
-  ] as const;
-  const hourText = (v: string) => (/^\d{4}-/.test(v) ? formatUtcTime(v) : v);
   return (
     <>
       <p className="muted small">
@@ -234,22 +241,8 @@ function Totals({ detail, params }: { detail: Detail; params: ValidationParams }
           </tbody>
         </table>
       </div>
-      <div className="hour-row" data-hour="peak">
-        <span className="hour-row-title">Peak hour (UTC)</span>
-        {hours.map((h) => (
-          <span className="hour-item" key={h.key}>
-            <span className="hour-name">{h.text}</span> <LabelledText label={h.label}>{hourText(block.peak_hour_utc[h.key])}</LabelledText>
-          </span>
-        ))}
-      </div>
-      <div className="hour-row" data-hour="recovery">
-        <span className="hour-row-title">Recovery hour</span>
-        {hours.map((h) => (
-          <span className="hour-item" key={h.key}>
-            <span className="hour-name">{h.text}</span> <LabelledText label={h.label}>{hourText(block.recovery_hour_utc[h.key])}</LabelledText>
-          </span>
-        ))}
-      </div>
+      <PeakRow hours={block.peak_hour_utc} />
+      <RecoveryRow hours={block.recovery_hour_utc} />
       <CountsTable counts={totals.counts} />
     </>
   );
