@@ -96,7 +96,7 @@ The steering file `.kiro/steering/investigation-answers.md` tells the agent to a
 
 The [Evidence Desk](https://github.com/sainithya-2001/eventweft-evidence-desk) is a separate repository: a [Kiro Crew](https://kiro.dev/docs/crew/apps/) app that keeps this investigation's evidence current. It reads `data/seed/evidence.yaml` and never writes to this repository.
 
-1. A daily scout (daily at 06:00, or on demand) reads the Desk's watch list, which is seeded with the 7 sources in `evidence.yaml`. It uses this repository's MCP tools read-only (`list_claims`, `get_claim`, `get_ground_stop_candidates`, `find_conflicts`) to compare each draft with the existing claims and the ground-stop candidates, then queues it as a proposal in `evidence.yaml`'s claim format.
+1. A scout (daily at 06:00, or on demand) reads the Desk's watch list, which is seeded with the 7 sources in `evidence.yaml`. It uses this repository's MCP tools read-only (`list_claims`, `get_claim`, `get_ground_stop_candidates`, `find_conflicts`) to compare each draft with the existing claims and the ground-stop candidates, then queues it as a proposal in `evidence.yaml`'s claim format.
 2. A person approves, edits or rejects each proposal. A rejection needs a reason.
 3. Approved claims export as `evidence.patch`. You check it with `git apply --check` and apply it to `data/seed/evidence.yaml`.
 
