@@ -51,7 +51,7 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - [x] 7.3 Property tests: a child scenario leaves parent records byte-identical; re-running from a stored run record reproduces identical results; every run record holds the engine version and full parameter set.
   - _Requirements: 6.1, 7.5–7.8, 13.1_
 
-- [ ] **Checkpoint A** — Tasks 1–7 pass with `HYPOTHESIS_PROFILE=full`, and the test header in the log shows `full`. `scripts/check_test_selection.py` passes for the engine hook. Record in the Kiro notes what the synthetic tests caught.
+- [x] **Checkpoint A** — Tasks 1–7 pass with `HYPOTHESIS_PROFILE=full`, and the test header in the log shows `full`. `scripts/check_test_selection.py` passes for the engine hook. Record in the Kiro notes what the synthetic tests caught.
 
 ## Phase 2 — Real data, evidence, and validation
 

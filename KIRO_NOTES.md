@@ -103,6 +103,24 @@ tests. The `and not slow` clauses were added in `69a1e7f`, when the freeze tests
 
 ## Where the guardrails caught real problems
 
+**Checkpoint A (tasks 1–7).** The history shows no bug caught by the synthetic scenarios or the property tests. The
+commits that added them (`9b9092f`, `2aea79e`, `f61f142`) and the follow-up `d9c145c` change only tests and
+`tasks.md`, and no later commit changes engine or adapter code in response to them. What they pin:
+- `test_worked_vector_from_design_5_2a` and the same-instant rules: shock end and request at one instant, a zero-gap
+  release competing at once, equal keys broken by id (`9b9092f`);
+- a non-aviation model run with `domains` unimportable, plus a vocabulary scan with a planted-term self-check
+  (`9b9092f`);
+- the engine properties: byte-identical results under shuffled input, the delay parts tiling the delay interval, no
+  rate resource above its rate in any 60-minute window, and grants to the lowest queue key (`2aea79e`, `f61f142`);
+- the adapter's chain rules (`5796012`), and re-runs from stored records (`f6219fe`);
+- the T0 boundary in `d9c145c`. A flight departing exactly at T0 is simulated, queued at T0 and held by the stop, with
+  1,800 s of `pre_t0_backlog` and 1,800 s of `outage_hold`. A flight departing one second earlier is a fixed outcome.
+
+Writing the engine itself (`1e78b7e`) corrected two spec rules: the grant key now starts with the resource id, and
+`operational` allows a non-empty queue (requirement 6.10). No separate Checkpoint A run is recorded in git. Its
+conditions (tasks 1–7 under `HYPOTHESIS_PROFILE=full`, and the engine hook's selection check) are met by the 15.2
+full-profile runs (`a0f5ac2`).
+
 **Percentile collapse in the first calibration rule.** Kiro caught a percentile-collapse bug in the first version of
 the departure-rate rule during task 10, before it was committed. The corrected rule landed in `fdc37ca`:
 - design §6 now counts only hours with at least one departure, and states "There is no peak floor on the percentile
