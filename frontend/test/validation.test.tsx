@@ -25,6 +25,10 @@ import {
 import { unlabelledValues } from "./label-rules";
 import { BASE, fresh, full, recordedFetcher, type Recording } from "./recorded";
 
+// These tests render whole pages and read thousands of snapshot files: on a busy machine they can pass 5 s, vitest's default.
+// The longer limit is for this file only; the global timeout is unchanged (vitest.config.mts).
+vi.setConfig({ testTimeout: 30_000 });
+
 const LIST = fresh.validation.body as ValidationList;
 const BASELINE = fresh.validationDetail.body as Detail;
 const S2 = fresh.validationDetailS2.body as Detail;

@@ -20,6 +20,10 @@ import { readManifest, snapshotFetcher, snapshotFile, sourceText } from "@/lib/s
 import { unlabelledValues } from "./label-rules";
 import { BASE, full, recordedFetcher } from "./recorded";
 
+// These tests render whole pages and read thousands of snapshot files: on a busy machine they can pass 5 s, vitest's default.
+// The longer limit is for this file only; the global timeout is unchanged (vitest.config.mts).
+vi.setConfig({ testTimeout: 30_000 });
+
 const connection = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock("next/server", () => ({ connection }));
 

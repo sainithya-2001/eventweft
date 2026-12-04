@@ -40,6 +40,10 @@ import artifactsMissing from "./fixtures/api/artifacts_missing.json";
 import { unlabelledValues } from "./label-rules";
 import { BASE, fresh, full, json, recordedFetcher, type Recording } from "./recorded";
 
+// These tests render whole pages and read thousands of snapshot files: on a busy machine they can pass 5 s, vitest's default.
+// The longer limit is for this file only; the global timeout is unchanged (vitest.config.mts).
+vi.setConfig({ testTimeout: 30_000 });
+
 const NETWORK = fresh.network.body as Network;
 const DETAIL = fresh.validationDetail.body as ValidationDetail;
 const AIRPORT = "AUS";
