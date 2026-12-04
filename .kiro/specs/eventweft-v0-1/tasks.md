@@ -103,8 +103,8 @@ Work one task at a time. Checkpoint A must pass before any real BTS data is used
   - _Requirements: 10.1–10.3, 11.1–11.7_
   - _Note: launching new or modified scenarios is deferred to Butterfly Lab (post-v0.1)._
 
-- [ ] 15. Documentation and release check
+- [x] 15. Documentation and release check
   - [x] 15.1 `docs/methodology.md` (attribution, R vs E, validation, freezing, sensitivity) and `docs/limitations.md` (including the throughput-proxy bias and `position_unknown` handling).
   - [x] 15.2 Run the `full` test suite (`HYPOTHESIS_PROFILE=full`) and `scripts/check_test_selection.py` from a clean clone; confirm the app loads the preloaded investigation with no login.
-  - [ ] 15.3 Record what worked and what failed with Kiro during v0.1 for the write-up.
+  - [x] 15.3 Record what worked and what failed with Kiro during v0.1 for the write-up.
   - _Requirements: 11.7, 14.1, 14.2_

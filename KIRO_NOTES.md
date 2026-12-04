@@ -3,7 +3,7 @@
 A factual log for the Kiroween judges. Every statement points to a commit, a file in `.kiro/`, or a document in the
 repository. Commit hashes are short hashes on `main`. The history has 43 commits from 2026-11-18 to 2026-12-03.
 
-> [NITHYA: why spec-first instead of vibe coding]
+I went with spec-first because EVENTWEFT deals with a real incident, and I needed to be able to back up every number on the site with a source, a run, or a frozen record. With vibe coding, I would've had to keep reminding myself (and the AI) about rules like labeling every number or never tuning the model on the incident day. I didn't want those safeguards depending on how well I worded each prompt. By putting them into the requirements, steering files, and hooks, Kiro could follow them throughout development, and the tests would check them every time I saved. It also made it easier to handle changes properly. For example, when I realized rerunning new scenarios was outside the scope, I updated requirement 11.6 first and then changed the code to match.
 
 ## Setup
 
@@ -99,7 +99,7 @@ tests. The `and not slow` clauses were added in `69a1e7f`, when the freeze tests
 15. **Documentation and release check.** `docs/methodology.md`, the Model section of `docs/limitations.md`, and the
     `.gitattributes` fix (`b6a1575`); the fresh-clone release check and the ingest line-end fix (`a0f5ac2`).
 
-> [NITHYA: the decision I'm most glad I made]
+> The decision I'm happiest with was freezing the configuration before I looked at the validation results. When the results came in, the p90 departure rates actually matched January 11 better than the p95 baseline, with errors of −10.6% versus −19.6%. It would've been tempting to switch to p90 because the numbers looked better. But that would mean choosing the parameter based on how well it explained the very incident I was trying to analyze. At that point, the 80% figure wouldn't really mean what it was supposed to mean anymore. So I stuck with p95 and showed the different variants side by side. It doesn't make the results look quite as impressive, but I think it's the more honest approach. Having the frozen hash also gives me proof that the configuration wasn't changed after seeing the results.
 
 ## Where the guardrails caught real problems
 
@@ -170,7 +170,7 @@ and no `OVERRIDE.md` was needed.
 - **PostgreSQL never ran locally.** Its 24 trigger tests are skipped in every recorded run
   (`backend/tests/unit/test_pg_triggers.py` needs `TEST_DATABASE_URL`).
 
-> [NITHYA: what I'd do differently]
+> If I were starting over, I'd add `.gitattributes` right from the beginning. Windows line endings caused my byte-for-byte hash checks to fail three different times before I finally fixed the issue at the root. I'd also set up PostgreSQL locally much earlier. The 24 trigger tests were skipped in every recorded run, which means the immutability guarantees were designed and documented, but I never actually verified them against a running database. One other thing I'd change is to break down the residuals by carrier in v0.1. I noticed the model over-predicting at several Delta-heavy airports, but I left that as a hypothesis instead of digging into it. Looking back, that would've been worth investigating before calling the first version complete.
 
 ## Numbers
 
