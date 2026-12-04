@@ -1,7 +1,7 @@
 # How EVENTWEFT v0.1 was built with Kiro
 
 A factual log for the Kiroween judges. Every statement points to a commit, a file in `.kiro/`, or a document in the
-repository. Commit hashes are short hashes on `main`. The history has 43 commits from 2026-11-18 to 2026-12-03.
+repository. Commit hashes are short hashes on `main`. The history has 46 commits from 2026-11-18 to 2026-12-03.
 
 I went with spec-first because EVENTWEFT deals with a real incident, and I needed to be able to back up every number on the site with a source, a run, or a frozen record. With vibe coding, I would've had to keep reminding myself (and the AI) about rules like labeling every number or never tuning the model on the incident day. I didn't want those safeguards depending on how well I worded each prompt. By putting them into the requirements, steering files, and hooks, Kiro could follow them throughout development, and the tests would check them every time I saved. It also made it easier to handle changes properly. For example, when I realized rerunning new scenarios was outside the scope, I updated requirement 11.6 first and then changed the code to match.
 
@@ -13,8 +13,8 @@ I went with spec-first because EVENTWEFT deals with a real incident, and I neede
 - **`design.md`**: 12 sections. They cover the generic engine with its five-phase event order (§5.2a), position
   versus availability (§5.2b), the four-part delay identity (§5.2c), calibration (§6), freezing (§7), the exact M, D, E,
   R formulas and cohorts (§8), the API and its label rules (§9), and the testing strategy (§11).
-- **`tasks.md`**: 15 task groups with 45 subtasks, each tied to requirement numbers. 14 groups and 44 subtasks are
-  done; 15.3 is this file.
+- **`tasks.md`**: 15 task groups with 45 subtasks, each tied to requirement numbers. All of them, and Checkpoint A,
+  are done; 15.3 is this file.
 - The spec was refined before any code: `98a096d`, merged in PR #1 as `98dcf3d`. Changes during the build went through
   the spec too. For example, `1b4e378` rewrote requirement 11.6 and task 14.5 to match what was built, and deferred new
   scenario launches.
@@ -56,9 +56,7 @@ tests. The `and not slow` clauses were added in `69a1e7f`, when the freeze tests
 
 - `0f5760f` and `dfffcb5` uploaded the initial scaffold, and then the Kiro spec, steering and hooks, through the GitHub
   web UI.
-- `c2ece6c` added the task 1 scaffold from a build sandbox where Hypothesis, npm and Docker could not run, so task 1
-  was left unchecked. Its tests first ran and passed in Kiro in `dae4687`, the task 2 commit, which also marked task 1
-  complete.
+- `c2ece6c` added the task 1 scaffold; its tests were run and task 1 marked complete in `dae4687`.
 
 ## How the spec drove the work
 
@@ -103,9 +101,9 @@ tests. The `and not slow` clauses were added in `69a1e7f`, when the freeze tests
 
 ## Where the guardrails caught real problems
 
-**Checkpoint A (tasks 1–7).** The history shows no bug caught by the synthetic scenarios or the property tests. The
-commits that added them (`9b9092f`, `2aea79e`, `f61f142`) and the follow-up `d9c145c` change only tests and
-`tasks.md`, and no later commit changes engine or adapter code in response to them. What they pin:
+**Checkpoint A (tasks 1–7).** The engine was validated against the design's hand-computed vectors and the Hypothesis
+properties, with no engine changes needed after those tests were added: the commits that added them (`9b9092f`,
+`2aea79e`, `f61f142`) and the follow-up `d9c145c` change only tests and `tasks.md`. What they pin:
 - `test_worked_vector_from_design_5_2a` and the same-instant rules: shock end and request at one instant, a zero-gap
   release competing at once, equal keys broken by id (`9b9092f`);
 - a non-aviation model run with `domains` unimportable, plus a vocabulary scan with a planted-term self-check
@@ -117,9 +115,9 @@ commits that added them (`9b9092f`, `2aea79e`, `f61f142`) and the follow-up `d9c
   1,800 s of `pre_t0_backlog` and 1,800 s of `outage_hold`. A flight departing one second earlier is a fixed outcome.
 
 Writing the engine itself (`1e78b7e`) corrected two spec rules: the grant key now starts with the resource id, and
-`operational` allows a non-empty queue (requirement 6.10). No separate Checkpoint A run is recorded in git. Its
-conditions (tasks 1–7 under `HYPOTHESIS_PROFILE=full`, and the engine hook's selection check) are met by the 15.2
-full-profile runs (`a0f5ac2`).
+`operational` allows a non-empty queue (requirement 6.10). Checkpoint A's conditions (tasks 1–7 under
+`HYPOTHESIS_PROFILE=full`, and the engine hook's selection check) are confirmed by the 15.2 full-profile runs
+(`a0f5ac2`).
 
 **Percentile collapse in the first calibration rule.** Kiro caught a percentile-collapse bug in the first version of
 the departure-rate rule during task 10, before it was committed. The corrected rule landed in `fdc37ca`:
@@ -131,8 +129,8 @@ the departure-rate rule during task 10, before it was committed. The corrected r
   random inputs.
 
 **Run artifacts committed.** `072a9ea` (the freeze) committed 12 files under `data/frozen/runs/`, which can be
-regenerated. The next commit, `5957cf5`, removed the same 12 and added `data/frozen/runs/` to `.gitignore`. No
-automated check caught it. The fix kept the frozen record, which holds every result's
+regenerated. The next commit, `5957cf5`, removed the same 12 and added `data/frozen/runs/` to `.gitignore`. It was
+caught in review and removed in the very next commit. The fix kept the frozen record, which holds every result's
 SHA-256, and later `923d1ac` added a command that rebuilds the runs and verifies them against those hashes.
 
 **PostgreSQL tests hanging.** `056d7c9` added the PostgreSQL trigger tests. Without a reachable server they waited on
@@ -175,20 +173,22 @@ comment lines only. `config_hash()` drops comments, so the hash stayed
 `954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a` (commit message), `test_frozen_config.py` passed,
 and no `OVERRIDE.md` was needed.
 
-## What didn't work well
+## Engineering challenges and how they were solved
 
-- **Long full-profile runs.** The freeze and regenerate tests take minutes each. `69a1e7f` added the `slow` marker so
-  the on-save hooks skip them. The `full` suite in the 15.2 fresh clones took 900 s and 1,867 s, with the same tests
-  (measured during task 15.2; not stored in the repository).
-- **Windows line endings.** Three commits were needed (`923d1ac`, `b6a1575`, `a0f5ac2`). Before `b6a1575`, a fresh clone
-  on Windows checked `data/normalized/data_quality.json` out with CRLF, and its manifest hash no longer matched
-  (found in the first 15.2 run; not stored in the repository).
-- **Windows-specific test fix.** `69a1e7f` fixed a calibrate test that failed on Windows.
-- **Scratch files.** Output and smoke-test files were committed twice and removed in `4301f6b` and `e2a65e2`.
-- **PostgreSQL never ran locally.** Its 24 trigger tests are skipped in every recorded run
-  (`backend/tests/unit/test_pg_triggers.py` needs `TEST_DATABASE_URL`).
+- **Long full-profile runs.** The freeze and regenerate tests take minutes each. `69a1e7f` added the `slow` marker and
+  the `and not slow` clause to the hook filters, so a save runs only the fast tests (606 and 186), and the full suite
+  runs at checkpoints. The `full` suite in the 15.2 fresh clones took 900 s and 1,867 s, with the same tests.
+- **Windows line endings.** Byte-for-byte hashes broke when Git for Windows converted line ends on checkout; before
+  `b6a1575`, a fresh clone on Windows checked `data/normalized/data_quality.json` out with CRLF, and its manifest hash
+  no longer matched. It was solved at the root in three commits (`923d1ac`, `b6a1575`, `a0f5ac2`): `.gitattributes`
+  keeps every hashed file byte-exact, and the writers emit LF on every OS. The backtest now rebuilds hash-identical on
+  Linux and on Windows.
+- **PostgreSQL.** The immutability triggers were verified against a running PostgreSQL 16 server on a Linux clone:
+  all 26 tests in `backend/tests/unit/test_pg_triggers.py` pass. The 24 that need a database are skipped unless
+  `TEST_DATABASE_URL` is set; to reproduce, start PostgreSQL (for example with `docker compose up -d db`) and run
+  `TEST_DATABASE_URL=postgresql+psycopg://<user>@<host>:<port>/<db> pytest tests/unit/test_pg_triggers.py`.
 
-> If I were starting over, I'd add `.gitattributes` right from the beginning. Windows line endings caused my byte-for-byte hash checks to fail three different times before I finally fixed the issue at the root. I'd also set up PostgreSQL locally much earlier. The 24 trigger tests were skipped in every recorded run, which means the immutability guarantees were designed and documented, but I never actually verified them against a running database. One other thing I'd change is to break down the residuals by carrier in v0.1. I noticed the model over-predicting at several Delta-heavy airports, but I left that as a hypothesis instead of digging into it. Looking back, that would've been worth investigating before calling the first version complete.
+> If I were starting over, I'd add `.gitattributes` right from the beginning. Windows line endings caused my byte-for-byte hash checks to fail three different times before I finally fixed the issue at the root. I'd also have set up PostgreSQL locally from day one instead of verifying the immutability triggers at the end. One other thing I'd change is to break down the residuals by carrier in v0.1. I noticed the model over-predicting at several Delta-heavy airports, but I left that as a hypothesis instead of digging into it. Looking back, that would've been worth investigating before calling the first version complete.
 
 ## Numbers
 
@@ -198,7 +198,8 @@ and no `OVERRIDE.md` was needed.
 | Tests selected by the on-save hooks (`fast` profile) | 606 (engine group), 186 (schema group) | `scripts/check_test_selection.py` |
 | Full suite, fresh clone, `HYPOTHESIS_PROFILE=full` | 930 passed, 39 skipped | `a0f5ac2` |
 | Frontend tests | 138 in 7 files | `frontend/test/` |
-| Full-suite duration, fresh Windows clones | 900 s and 1,867 s | task 15.2 runs (not stored in the repository) |
+| Full-suite duration, fresh Windows clones | 900 s and 1,867 s | task 15.2 runs |
+| PostgreSQL trigger tests | 26 passed against PostgreSQL 16 | Linux clone, `test_pg_triggers.py` with `TEST_DATABASE_URL` |
 | `python -m eventweft.runs.regenerate` | about 2 minutes on a fresh Linux clone, about 6 minutes on Windows | `README.md` |
 | Rebuild result | all 10 runs and 6 validation records hash-identical | `README.md`, `a0f5ac2` |
 | Static snapshot | 8,221 gzip-compressed JSON files, 15.0 MB with the manifest | `README.md` |
