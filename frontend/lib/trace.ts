@@ -21,7 +21,7 @@
  * each flight, not the registration's operator. Other airlines are only used when no Delta flight qualifies.
  */
 import { apiBaseUrl, apiGet, type ApiResult, type Fetcher } from "@/lib/api";
-import { claimsBehind, findConflicts, type Boundary, type Conflict } from "@/lib/evidence";
+import { claimsBehind, findConflicts, supportingClaims, type Boundary, type Conflict } from "@/lib/evidence";
 import { COMPONENTS, type Component } from "@/lib/flights";
 import type { AirportDetail, Flight, Network, Simulated, TailDetail } from "@/lib/network";
 import { numberWord } from "@/lib/hero";
@@ -198,6 +198,8 @@ export interface EvidenceReading {
   /** The reading the model uses (equal to the selected window's boundary). */
   selected: boolean;
   claims: Claim[];
+  /** Claims from other sources that state this reading's time and are about the same boundary (`supportingClaims`, as on the Evidence page). */
+  supporting: Claim[];
 }
 
 export interface EvidenceModel {
@@ -224,6 +226,7 @@ export function evidenceOf(incident: Incident, claims: Claim[]): EvidenceModel |
         note: b.note,
         selected: b.model_reading_utc === (boundary === "start" ? w.start : w.end),
         claims: claimsBehind(c.source_id, b, claims),
+        supporting: supportingClaims(c.source_id, b, claims, boundary),
       });
     }
   }

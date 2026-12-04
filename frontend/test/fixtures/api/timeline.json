@@ -71,6 +71,28 @@
    "title": "Ground stop lifted"
   },
   {
+   "id": "tl-09",
+   "time_utc": "2023-01-11T14:07:00Z",
+   "original_time_text": "9:07 a.m. (the page gives no zone; read as Eastern time)",
+   "original_tz": "Eastern time",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "claim_id": "C15",
+   "title": "Ground stop lifted (notice posted, per AOPA)"
+  },
+  {
+   "id": "tl-08",
+   "time_utc": "2023-01-11T23:30:00Z",
+   "original_time_text": "6:30 p.m. EST (statement)",
+   "original_tz": "EST",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "claim_id": "C13",
+   "title": "Preliminary finding: damaged database file"
+  },
+  {
    "id": "tl-07",
    "time_utc": "2023-01-20T00:15:00Z",
    "original_time_text": "7:15 p.m. EST on 2023-01-19 (statement)",

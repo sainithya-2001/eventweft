@@ -12,6 +12,8 @@ import {
   conflictPartners,
   findConflicts,
   isSelected,
+  supportingClaims,
+  type Boundary,
   type Conflict,
   type EvidenceData,
 } from "@/lib/evidence";
@@ -26,9 +28,10 @@ function Time({ iso }: { iso: string }) {
   );
 }
 
-function BoundaryCell({ b, sourceId, claims }: { b: CandidateBoundary | null; sourceId: string; claims: Claim[] }) {
+function BoundaryCell({ b, boundary, sourceId, claims }: { b: CandidateBoundary | null; boundary: Boundary; sourceId: string; claims: Claim[] }) {
   if (!b) return <p className="muted">This source gives no time for this boundary. None is copied from another source.</p>;
   const behind = claimsBehind(sourceId, b, claims);
+  const supporting = supportingClaims(sourceId, b, claims, boundary);
   return (
     <dl className="boundary">
       <dt>Wording</dt>
@@ -41,6 +44,21 @@ function BoundaryCell({ b, sourceId, claims }: { b: CandidateBoundary | null; so
       <dd>{b.note}</dd>
       <dt>Claim</dt>
       <dd>{behind.length ? behind.map((c) => <a key={c.id} href={`#claim-${c.id}`} className="claim-link">{c.id}</a>) : "none"}</dd>
+      {supporting.length ? (
+        <>
+          <dt>Supporting claims, other sources</dt>
+          <dd data-field="supporting">
+            {supporting.map((c) => (
+              <span key={c.id} className="supporting-claim" data-claim={c.id}>
+                <a href={`#claim-${c.id}`} className="claim-link">{c.id}</a>{" "}
+                <span className="muted small">
+                  {(c.sources ?? []).map((s) => s.publisher).join(", ")} gives the same time. {c.uncertainty_note ?? ""}
+                </span>
+              </span>
+            ))}
+          </dd>
+        </>
+      ) : null}
     </dl>
   );
 }
@@ -70,7 +88,7 @@ function Candidates({ incident, claims }: { incident: Incident; claims: Claim[] 
             {BOUNDARIES.map((boundary) => (
               <section key={boundary} data-boundary={boundary}>
                 <h4>{boundary === "start" ? "Ground stop ordered (start)" : "Ground stop lifted (end)"}</h4>
-                <BoundaryCell b={c[boundary]} sourceId={c.source_id} claims={claims} />
+                <BoundaryCell b={c[boundary]} boundary={boundary} sourceId={c.source_id} claims={claims} />
               </section>
             ))}
           </article>

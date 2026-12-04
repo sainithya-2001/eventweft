@@ -12,6 +12,7 @@ import type { ValidationList } from "@/lib/types";
 
 import artifactsMissing from "./fixtures/api/artifacts_missing.json";
 import sources from "./fixtures/api/sources.json";
+import timeline from "./fixtures/api/timeline.json";
 import validation from "./fixtures/api/validation.json";
 import { unlabelledValues } from "./label-rules";
 import { BASE, json, recordedFetcher } from "./recorded";
@@ -80,7 +81,7 @@ describe("Incident Overview from the recorded API", () => {
   it("shows the key events in UTC order with the claim text and classification", async () => {
     await renderOverview();
     const events = [...document.querySelectorAll<HTMLElement>("[data-event]")];
-    expect(events).toHaveLength(7);
+    expect(events).toHaveLength(timeline.body.length); // every timeline event in the seed, from the API response
     const times = events.map((e) => e.querySelector("time")!.getAttribute("datetime")!);
     expect(times).toEqual([...times].sort());
     expect(events[0]!.querySelector("time")).toHaveTextContent("2023-01-10 18:05Z");
@@ -93,6 +94,8 @@ describe("Incident Overview from the recorded API", () => {
       "EWR/ATL resuming (S2)",
       "Ground stop lifted (S2)",
       "Ground stop lifted (S1)",
+      "Ground stop lifted (notice posted, per AOPA)", // C15: AOPA is not a candidate source, so no (S1) or (S2) tag
+      "Preliminary finding: damaged database file (S2)", // C13: from the FAA statements, the S2 source
       "Preliminary review: files deleted",
     ]);
     const c01 = events.find((e) => e.getAttribute("data-event") === "tl-03")!;

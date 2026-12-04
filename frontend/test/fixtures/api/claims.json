@@ -304,6 +304,81 @@
      "dataset_ref": null
     }
    ]
+  },
+  {
+   "id": "C13",
+   "text": "In its 6:30 p.m. EST statement on 2023-01-11 the FAA said its preliminary work had traced the outage to a damaged database file and that there was no evidence of a cyber attack at that time.",
+   "classification": "reported",
+   "confidence": "high",
+   "status": "accepted",
+   "valid_time": "2023-01-11T23:30:00Z",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "The time is the statement's time (EST, UTC-5). Preliminary; the FAA said its review was continuing.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "faa-notam-statements-2023-01-11",
+     "title": "FAA NOTAM Statement",
+     "publisher": "Federal Aviation Administration",
+     "url": "https://www.faa.gov/newsroom/faa-statement-system-outage",
+     "source_type": "primary",
+     "locator": "statement stamped \"FAA STATEMENT 6:30 p.m. EST\" (2023-01-11)",
+     "excerpt": "Our preliminary work has traced the outage to a damaged database file. At this time, there is no evidence of a cyber attack.",
+     "dataset_ref": null
+    }
+   ]
+  },
+  {
+   "id": "C14",
+   "text": "The testimony says that after the incident the FAA implemented a synchronization delay and a protocol requiring more than one individual to be present and engaged in oversight when work on the database occurs.",
+   "classification": "reported",
+   "confidence": "high",
+   "status": "accepted",
+   "valid_time": "2023-02-15",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "Dated to the testimony; the page does not say when the protocol began.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "faa-nolen-testimony-2023-02-15",
+     "title": "The Federal Aviation Administration's NOTAM System Failure and its Impacts on a Resilient National Airspace",
+     "publisher": "Federal Aviation Administration (Billy Nolen, Acting Administrator, testimony to the Senate Committee on Commerce, Science, and Transportation)",
+     "url": "https://www.transportation.gov/federal-aviation-administrations-notam-system-failure-and-its-impacts-resilient-national-airspace",
+     "source_type": "primary",
+     "locator": "section \"NOTAM Service Interruption and Response\", paragraph 3",
+     "excerpt": "we have implemented a new protocol that requires more than one individual to be present and engaged in oversight when work on the database occurs.",
+     "dataset_ref": null
+    }
+   ]
+  },
+  {
+   "id": "C15",
+   "text": "AOPA reported that the FAA posted notice at 9:07 a.m. that the ground stop had been lifted.",
+   "classification": "reported",
+   "confidence": "medium",
+   "status": "accepted",
+   "valid_time": "2023-01-11T14:07:00Z",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "The page gives 9:07 a.m. with no zone. Read as Eastern time (EST, UTC-5), the zone the article uses elsewhere. It is the time of a notice, not stated as the time of the lift.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "aopa-notam-outage-2023-01-11",
+     "title": "Notam outage halted air traffic",
+     "publisher": "AOPA (Jim Moore)",
+     "url": "https://aopa.org/news-and-media/all-news/2023/january/11/notam-outage-halted-air-traffic",
+     "source_type": "secondary",
+     "locator": "paragraph 3, beginning \"The outage quickly became the top national news\"",
+     "excerpt": "The agency posted notice at 9:07 a.m. that the ground stop had been lifted.",
+     "dataset_ref": null
+    }
+   ]
   }
  ]
 }

@@ -1926,3 +1926,9 @@ a:hover .strands-dot {
 .trace-causes th {
   white-space: nowrap;
 }
+
+.supporting-claim {
+  display: block;
+  margin-bottom: 0.35rem;
+  overflow-wrap: anywhere;
+}

@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Nav } from "@/components/Nav";
 import { TraceView } from "@/components/trace/TraceView";
 import type { ApiResult } from "@/lib/api";
+import { supportingClaims } from "@/lib/evidence";
 import type { AirportDetail, Flight, Simulated, TailDetail } from "@/lib/network";
 import { readManifest, snapshotFetcher } from "@/lib/snapshot";
 import {
@@ -38,7 +39,7 @@ import {
   type TraceData,
   type Window,
 } from "@/lib/trace";
-import type { Incident } from "@/lib/types";
+import type { Claim, Incident } from "@/lib/types";
 import { unlabelledValues } from "./label-rules";
 import { BASE } from "./recorded";
 
@@ -280,7 +281,8 @@ describe("the five steps", () => {
     render(<TraceView data={await load()} />);
     const step = document.getElementById("step-evidence")!;
     for (const id of ["C01", "C05", "C02", "C04"]) expect(within(step).getAllByRole("link", { name: id })[0]).toHaveAttribute("href", `/evidence#claim-${id}`);
-    expect(step.querySelector('[data-boundary="start"]')!.querySelectorAll("[data-claim]")).toHaveLength(2);
+    expect(step.querySelector('[data-boundary="start"]')!.querySelectorAll("li > blockquote[data-claim]")).toHaveLength(2); // C01 and C05 behind the two start readings
+    expect(step.querySelector('[data-boundary="start"]')!.querySelectorAll("[data-supporting]")).toHaveLength(2); // and each shown as support for the other
     expect(step.querySelector('[data-conflict="end"]')).toHaveTextContent("The sources disagree on the end: 13:50Z vs 14:07Z (C02, C04). The model uses 14:07Z.");
     expect(step).toHaveTextContent("I lifted the ground stop at 9:07 a.m. EST on January 11, 2023");
     expect(step.querySelector(".tag")).toHaveTextContent("assumed");
@@ -490,6 +492,37 @@ describe("the five steps", () => {
     expect(timeline.getAttribute("aria-label")).toContain("The next leg is outlined with a dashed line");
   });
 
+  it("shows the Evidence page's supporting claims under each reading, from the same supportingClaims function", async () => {
+    const claims = snapshotJson<Claim[]>(`${INCIDENT_PATH}/claims`);
+    render(<TraceView data={await load()} />);
+    const step = document.getElementById("step-evidence")!;
+    const rendered = (boundary: string, candidate: string) =>
+      [...step.querySelectorAll(`[data-boundary="${boundary}"] li[data-candidate="${candidate}"] [data-field="supporting"] [data-claim]`)].map((e) => e.getAttribute("data-claim"));
+    for (const c of incident.ground_stop.candidates) {
+      for (const boundary of ["start", "end"] as const) {
+        const reading = c[boundary]!;
+        const expected = supportingClaims(c.source_id, reading, claims, boundary).map((x) => x.id);
+        expect(rendered(boundary, c.label), `${c.label} ${boundary}`).toEqual(expected);
+      }
+    }
+    // the values themselves: the AOPA notice (P-0009) under the S1 end reading, the other source's order statement under each start
+    expect(rendered("end", "S1 Nolen testimony")).toEqual(["C15"]);
+    expect(rendered("end", "S2 FAA statements")).toEqual([]);
+    expect(rendered("start", "S1 Nolen testimony")).toEqual(["C05"]);
+    expect(rendered("start", "S2 FAA statements")).toEqual(["C01"]);
+    const c15 = step.querySelector('[data-boundary="end"] [data-field="supporting"] [data-claim="C15"]')!;
+    expect(within(c15 as HTMLElement).getByRole("link", { name: "C15" })).toHaveAttribute("href", "/evidence#claim-C15");
+    expect(c15).toHaveTextContent("The agency posted notice at 9:07 a.m. that the ground stop had been lifted.");
+    expect(c15).toHaveTextContent("It is the time of a notice, not stated as the time of the lift.");
+    expect(step.querySelector('[data-boundary="end"] [data-field="supporting"]')).toHaveTextContent("Supporting claims, other sources");
+    // support is shown apart from the claims behind a reading, and changes nothing about the window or the conflict
+    expect([...step.querySelectorAll('[data-boundary="end"] li[data-candidate="S1 Nolen testimony"] > blockquote[data-claim]')].map((e) => e.getAttribute("data-claim"))).toEqual(["C02"]);
+    expect(step.querySelector(".trace-reading-selected [data-candidate]")).toBeNull();
+    expect(step.querySelector('[data-conflict="end"]')).toHaveTextContent("The sources disagree on the end: 13:50Z vs 14:07Z (C02, C04). The model uses 14:07Z.");
+    expect(step.querySelector('[data-boundary="end"] .trace-reading-selected')).toHaveAttribute("data-candidate", "S1 Nolen testimony");
+    expect(unlabelledValues(document.body)).toEqual([]);
+    expect(bareNumbers(document.querySelector(".trace")!)).toEqual([]);
+  });
   it("ends with the closing line", async () => {
     render(<TraceView data={await load()} />);
     expect(screen.getByTestId("closing")).toHaveTextContent(

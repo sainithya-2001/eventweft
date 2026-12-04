@@ -61,8 +61,8 @@ def test_every_view_is_served_from_committed_files(client: TestClient) -> None:
     assert incident["summary_window_utc"] == {"start": "2023-01-11T12:00:00Z", "end": "2023-01-12T04:00:00Z"}
     assert {"C01", "C02", "C04"} <= set(incident["ground_stop"]["claim_ids"])
     claims = ok(client, f"/incidents/{INCIDENT}/claims")
-    assert len(claims) == 12 and all(c["sources"] and c["classification"] for c in claims)
-    assert len(ok(client, f"/incidents/{INCIDENT}/timeline")) == 7
+    assert len(claims) == 15 and all(c["sources"] and c["classification"] for c in claims)
+    assert len(ok(client, f"/incidents/{INCIDENT}/timeline")) == 9
     assert len(ok(client, f"/incidents/{INCIDENT}/sources")) == 7
     net = ok(client, f"/incidents/{INCIDENT}/network?level=airport")
     assert net["counts"]["airports"]["label"] == "observed" and net["counts"]["flights"]["value"] > 15000

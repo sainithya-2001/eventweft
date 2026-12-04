@@ -48,6 +48,32 @@ export function claimsBehind(sourceId: string, boundary: CandidateBoundary, clai
   );
 }
 
+/**
+ * What a claim is about, read from its own wording: ordering the stop (start) or lifting it (end). A claim that uses both
+ * kinds of word, or neither, is about neither boundary, so it is never offered as support for one.
+ */
+const ABOUT_START = /\b(order|orders|ordered|ordering)\b/i;
+const ABOUT_END = /\b(lift|lifts|lifted|lifting|resume|resumes|resumed|resuming)\b/i;
+
+export function isAboutBoundary(claim: Claim, boundary: Boundary): boolean {
+  const start = ABOUT_START.test(claim.text);
+  const end = ABOUT_END.test(claim.text);
+  return boundary === "start" ? start && !end : end && !start;
+}
+
+/**
+ * Claims from other sources that support a candidate's reading of one boundary: the claim is about that boundary (its
+ * wording orders or lifts the stop, `isAboutBoundary`), it states the reading's time as its valid time, and it does not cite
+ * the candidate's own source (those claims are already behind the reading). A claim's own uncertainty note travels with it:
+ * a statement or notice time is an upper bound, not the time of the order or the lift. This is corroboration of a time, not
+ * a new reading: it never changes the candidates, the conflicts or the selected window. A date-only claim never matches.
+ */
+export function supportingClaims(sourceId: string, boundary: CandidateBoundary, claims: Claim[], which: Boundary): Claim[] {
+  return claims.filter(
+    (c) => c.valid_time === boundary.model_reading_utc && isAboutBoundary(c, which) && !(c.sources ?? []).some((s) => s.source_id === sourceId),
+  );
+}
+
 export interface Reading {
   candidate: string;
   sourceId: string;

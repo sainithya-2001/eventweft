@@ -87,13 +87,13 @@ def test_the_approved_excerpts_are_verbatim(session: Session) -> None:
 
 def test_claims_and_their_classification(session: Session) -> None:
     claims = {c.id: c for c in session.scalars(select(Claim))}
-    assert sorted(claims) == [f"C0{i}" for i in range(1, 10)] + ["C10", "C11", "C12"]
+    assert sorted(claims) == [f"C0{i}" for i in range(1, 10)] + ["C10", "C11", "C12", "C13", "C14", "C15"]
     assert {c.classification for c in claims.values()} == {"reported"}  # nothing is confirmed
     assert {c.status for c in claims.values()} == {"accepted"}
     assert {c.id: c.confidence for c in claims.values()} == {
         "C01": "medium", "C02": "medium", "C03": "high", "C04": "medium", "C05": "high",
         "C06": "high", "C07": "medium", "C08": "medium", "C09": "medium", "C10": "medium",
-        "C11": "medium", "C12": "medium",
+        "C11": "medium", "C12": "medium", "C13": "high", "C14": "high", "C15": "medium",
     }  # fmt: skip
     assert session.scalars(select(ClaimAudit)).all() == []  # loading writes no reclassification
     assert {c.incident_id for c in claims.values()} == {INCIDENT}
@@ -105,6 +105,7 @@ def test_claim_valid_times(session: Session) -> None:
         "C01": "2023-01-11T12:15:00Z", "C02": "2023-01-11T14:07:00Z", "C03": "2023-01-11T13:15:00Z",
         "C04": "2023-01-11T13:50:00Z", "C05": "2023-01-11T12:15:00Z", "C06": "2023-01-20T00:15:00Z",
         "C07": "2023-01-10T18:05:00Z", "C08": None, "C09": None, "C10": "2023-01-04", "C11": "2023-02-01", "C12": "2023-01-25",
+        "C13": "2023-01-11T23:30:00Z", "C14": "2023-02-15", "C15": "2023-01-11T14:07:00Z",
     }  # fmt: skip
 
 
@@ -127,14 +128,16 @@ def test_every_claim_has_a_valid_short_sourced_excerpt(session: Session) -> None
 
 def test_timeline(session: Session) -> None:
     events = service.list_timeline(session, INCIDENT)
-    assert [e.id for e in events] == [f"tl-0{i}" for i in range(1, 8)]
-    assert [e.claim_id for e in events] == ["C07", "C05", "C01", "C03", "C04", "C02", "C06"]
+    assert [e.id for e in events] == ["tl-01", "tl-02", "tl-03", "tl-04", "tl-05", "tl-06", "tl-09", "tl-08", "tl-07"]  # by time; tl-09 and tl-06 tie
+    assert [e.claim_id for e in events] == ["C07", "C05", "C01", "C03", "C04", "C02", "C15", "C13", "C06"]
     assert [e.time_utc for e in events] == sorted(e.time_utc for e in events)
     assert events[1].time_utc == events[2].time_utc  # a tie, broken by id
     assert all(e.time_utc.tzinfo is not None and e.time_utc.utcoffset().total_seconds() == 0 for e in events)  # type: ignore[union-attr]
     assert all(e.original_time_text.strip() and e.original_tz.strip() for e in events)
     assert events[5].original_time_text == "9:07 a.m. EST" and events[5].time_utc == datetime(2023, 1, 11, 14, 7, tzinfo=UTC)
-    assert events[6].time_utc == datetime(2023, 1, 20, 0, 15, tzinfo=UTC)  # 7:15 p.m. EST on 2023-01-19
+    assert events[6].time_utc == events[5].time_utc  # the AOPA notice (C15) at 9:07 a.m. ties with the testimony (C02), broken by id
+    assert events[7].time_utc == datetime(2023, 1, 11, 23, 30, tzinfo=UTC)  # 6:30 p.m. EST statement (C13)
+    assert events[8].time_utc == datetime(2023, 1, 20, 0, 15, tzinfo=UTC)  # 7:15 p.m. EST on 2023-01-19
 
 
 def test_timeline_events_have_short_titles(session: Session) -> None:
@@ -142,7 +145,8 @@ def test_timeline_events_have_short_titles(session: Session) -> None:
     assert titles == {
         "tl-01": "NOTAMs posted after 1:05 p.m. ET removed", "tl-02": "Ground stop ordered", "tl-03": "Ground stop ordered",
         "tl-04": "EWR/ATL resuming", "tl-05": "Ground stop lifted", "tl-06": "Ground stop lifted",
-        "tl-07": "Preliminary review: files deleted",
+        "tl-07": "Preliminary review: files deleted", "tl-08": "Preliminary finding: damaged database file",
+        "tl-09": "Ground stop lifted (notice posted, per AOPA)",
     }  # fmt: skip
 
 
@@ -223,6 +227,6 @@ def test_the_seed_loads_into_a_fresh_database_twice_independently(seed: Seed) ->
         Base.metadata.create_all(engine)
         with Session(engine) as s:
             loaded = load_seed(s, SEED_PATH)
-            assert len(loaded.claims) == 12 and len(loaded.sources) == 7 and len(loaded.timeline) == 7
-            assert len(s.scalars(select(Claim)).all()) == 12
+            assert len(loaded.claims) == 15 and len(loaded.sources) == 7 and len(loaded.timeline) == 9
+            assert len(loaded.claims) == len(seed.claims) and len(s.scalars(select(Claim)).all()) == len(seed.claims)
         engine.dispose()

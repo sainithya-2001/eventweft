@@ -91,6 +91,24 @@ function ReadingItem({ reading, boundary }: { reading: EvidenceReading; boundary
           </blockquote>
         );
       })}
+      {reading.supporting.length ? (
+        <div data-field="supporting">
+          <p className="muted small">Supporting claims, other sources</p>
+          {reading.supporting.map((c) => {
+            const src = (c.sources ?? [])[0];
+            return (
+              <blockquote className="quote" key={c.id} data-claim={c.id} data-supporting="true">
+                <p>
+                  <Link href={`/evidence#claim-${c.id}`} className="claim-link">{c.id}</Link> <span className="tag" data-field="classification">{c.classification}</span>{" "}
+                  {src?.excerpt ? <>&ldquo;{src.excerpt}&rdquo;</> : c.text}
+                </p>
+                {src ? <p className="muted small">{src.publisher}, {src.title}, {src.locator}</p> : null}
+                {c.uncertainty_note ? <p className="muted small">{c.uncertainty_note}</p> : null}
+              </blockquote>
+            );
+          })}
+        </div>
+      ) : null}
     </li>
   );
 }

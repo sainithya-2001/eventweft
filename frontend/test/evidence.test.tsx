@@ -3,17 +3,20 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { EvidenceView } from "@/components/EvidenceView";
-import { claimsBehind, conflictPartners, filterClaims, findConflicts, isSelected, loadEvidence, quotedPart } from "@/lib/evidence";
-import type { Claim, Incident } from "@/lib/types";
+import { sortEvents } from "@/components/Timeline";
+import { claimsBehind, conflictPartners, filterClaims, findConflicts, isAboutBoundary, isSelected, loadEvidence, quotedPart, supportingClaims } from "@/lib/evidence";
+import type { Claim, Incident, TimelineEvent } from "@/lib/types";
 
 import artifactsMissing from "./fixtures/api/artifacts_missing.json";
 import claimsFixture from "./fixtures/api/claims.json";
 import incidentFixture from "./fixtures/api/incident.json";
+import timelineFixture from "./fixtures/api/timeline.json";
 import { unlabelledValues } from "./label-rules";
 import { BASE, json, recordedFetcher } from "./recorded";
 
 const CLAIMS = claimsFixture.body as Claim[];
 const INCIDENT = incidentFixture.body as Incident;
+const TIMELINE = timelineFixture.body as TimelineEvent[];
 
 async function renderEvidence(override: Record<string, Response> = {}) {
   const data = await loadEvidence(recordedFetcher(override), BASE);
@@ -52,11 +55,14 @@ describe("claims", () => {
     await renderEvidence();
     const filters = screen.getByRole("group", { name: "Filter claims" });
     fireEvent.click(within(filters).getByRole("checkbox", { name: "secondary" }));
-    expect(shownClaims()).toEqual(["C01", "C02", "C03", "C04", "C05", "C06"]); // the claims with a primary source
+    const withType = (type: string) => CLAIMS.filter((c) => (c.sources ?? []).some((s) => s.source_type === type)).map((c) => c.id);
+    expect(shownClaims()).toEqual(withType("primary")); // the claims with a primary source
+    expect(withType("primary")).toEqual(["C01", "C02", "C03", "C04", "C05", "C06", "C13", "C14"]);
     expect(screen.getByText("Showing the claims that match the filters.")).toBeInTheDocument();
     fireEvent.click(within(filters).getByRole("checkbox", { name: "secondary" }));
     fireEvent.click(within(filters).getByRole("checkbox", { name: "primary" }));
-    expect(shownClaims()).toEqual(["C07", "C08", "C09", "C10", "C11", "C12"]);
+    expect(shownClaims()).toEqual(withType("secondary"));
+    expect(withType("secondary")).toEqual(["C07", "C08", "C09", "C10", "C11", "C12", "C15"]);
     fireEvent.click(within(filters).getByRole("checkbox", { name: "primary" }));
     expect(shownClaims()).toHaveLength(CLAIMS.length);
     expect(screen.getByText("Showing every claim.")).toBeInTheDocument();
@@ -132,6 +138,78 @@ describe("the ground-stop candidates", () => {
   });
 });
 
+describe("supporting claims from other sources", () => {
+  const S1 = INCIDENT.ground_stop.candidates.find((c) => c.label.startsWith("S1"))!;
+  const S2 = INCIDENT.ground_stop.candidates.find((c) => c.label.startsWith("S2"))!;
+
+  it("finds the AOPA notice (C15, P-0009) at the S1 end reading, and the agreeing start claims, and nothing at the S2 end", () => {
+    const ids = (sourceId: string, b: NonNullable<typeof S1.end>, which: "start" | "end") => supportingClaims(sourceId, b, CLAIMS, which).map((c) => c.id);
+    expect(ids(S1.source_id, S1.end!, "end")).toEqual(["C15"]); // 9:07 a.m., read as Eastern: 14:07Z, the S1 end reading
+    expect(ids(S2.source_id, S2.end!, "end")).toEqual([]); // nothing else states 13:50Z
+    expect(ids(S1.source_id, S1.start!, "start")).toEqual(["C05"]); // the S2 7:15 a.m. statement agrees with the S1 start
+    expect(ids(S2.source_id, S2.start!, "start")).toEqual(["C01"]);
+    // it needs the same time: C03 (EWR/ATL, 13:15Z) and the other dated claims are never offered
+    expect(CLAIMS.find((c) => c.id === "C15")!.valid_time).toBe(S1.end!.model_reading_utc);
+    const allSupporting = new Set([...ids(S1.source_id, S1.end!, "end"), ...ids(S2.source_id, S2.end!, "end"), ...ids(S1.source_id, S1.start!, "start"), ...ids(S2.source_id, S2.start!, "start")]);
+    expect([...allSupporting].sort()).toEqual(["C01", "C05", "C15"]);
+  });
+
+  it("links a claim only when its own wording is about that boundary: C01 and C05 order the stop, C15 lifts it", () => {
+    const claim = (id: string) => CLAIMS.find((c) => c.id === id)!;
+    for (const id of ["C01", "C05"]) expect(isAboutBoundary(claim(id), "start"), id).toBe(true);
+    for (const id of ["C01", "C05"]) expect(isAboutBoundary(claim(id), "end"), id).toBe(false);
+    for (const id of ["C02", "C04", "C15"]) expect(isAboutBoundary(claim(id), "end"), id).toBe(true);
+    for (const id of ["C02", "C04", "C15"]) expect(isAboutBoundary(claim(id), "start"), id).toBe(false);
+    // the claims that state a time and are about neither boundary are never support
+    for (const id of ["C13", "C14"]) expect([isAboutBoundary(claim(id), "start"), isAboutBoundary(claim(id), "end")], id).toEqual([false, false]);
+  });
+
+  it("does not link a claim that has the same time but is about something else, about the other boundary, or about both", () => {
+    const start = S1.start!; // 12:15Z
+    const other = (id: string, text: string): Claim => ({ ...CLAIMS.find((c) => c.id === "C05")!, id, text });
+    const claims = [
+      other("X1", "The FAA held a media briefing."), // the right time, not about the stop
+      other("X2", "The FAA said the ground stop had been lifted."), // about the end, at the start reading's time
+      other("X3", "The FAA ordered the stop and lifted it."), // both boundaries: ambiguous
+      other("X4", "The FAA ordered a ground stop."), // about the start, at the right time
+      { ...other("X5", "The FAA ordered a ground stop."), valid_time: "2023-01-11" }, // about the start, but only dated to the day
+      { ...other("X6", "The FAA ordered a ground stop."), valid_time: "2023-01-11T12:16:00Z" }, // about the start, a minute later
+    ];
+    expect(supportingClaims(S1.source_id, start, claims, "start").map((c) => c.id)).toEqual(["X4"]);
+    expect(supportingClaims(S1.source_id, start, claims, "end").map((c) => c.id)).toEqual(["X2"]); // which is why the boundary is asked for
+    // a claim that cites the candidate's own source is behind the reading, not a supporter of it
+    expect(supportingClaims("faa-notam-statements-2023-01-11", start, claims, "start")).toEqual([]);
+  });
+  it("shows C15 under the S1 end reading with its caveat, and under no other boundary of S1 or S2's end", async () => {
+    await renderEvidence();
+    const cell = (candidate: string, boundary: string) => document.querySelector<HTMLElement>(`article[data-candidate="${candidate}"] section[data-boundary="${boundary}"]`)!;
+    const support = cell(S1.label, "end").querySelector<HTMLElement>('[data-field="supporting"]')!;
+    expect(support).not.toBeNull();
+    expect(within(support).getByRole("link", { name: "C15" })).toHaveAttribute("href", "#claim-C15");
+    expect(support).toHaveTextContent("gives the same time");
+    expect(support).toHaveTextContent("It is the time of a notice, not stated as the time of the lift.");
+    expect(cell(S1.label, "end")).toHaveTextContent("Supporting claims, other sources");
+    expect(cell(S2.label, "end").querySelector('[data-field="supporting"]')).toBeNull();
+    // the claim behind the S1 reading is still C02 alone
+    expect(cell(S1.label, "end").querySelector("dd .claim-link")).toHaveTextContent("C02");
+    expect(unlabelledValues(document.body)).toEqual([]);
+  });
+
+  it("does not change the selected ground stop, the readings or the conflict", async () => {
+    expect(INCIDENT.ground_stop.selected).toMatchObject({ start_utc: "2023-01-11T12:15:00Z", end_utc: "2023-01-11T14:07:00Z", classification: "assumed" });
+    expect(isSelected(INCIDENT, S1.label)).toBe(true);
+    expect(isSelected(INCIDENT, S2.label)).toBe(false);
+    const conflicts = findConflicts(INCIDENT, CLAIMS);
+    expect(conflicts.map((c) => c.boundary)).toEqual(["end"]);
+    expect(conflicts[0]!.readings.flatMap((r) => r.claims.map((c) => c.id)).sort()).toEqual(["C02", "C04"]); // C15 is not a reading
+    await renderEvidence();
+    const selected = document.querySelectorAll(".candidate-selected");
+    expect([...selected].map((s) => s.getAttribute("data-candidate"))).toEqual([S1.label]);
+    expect(claimCard("C15")).not.toHaveClass("claim-conflict");
+    expect(claimCard("C15")).toHaveTextContent("AOPA reported that the FAA posted notice at 9:07 a.m. that the ground stop had been lifted.");
+    expect(claimCard("C15")).toHaveTextContent("reported");
+  });
+});
 describe("conflicting claims", () => {
   it("finds the end-time conflict between C02 and C04 from the evidence, and no start-time conflict", () => {
     expect(quotedPart('FAA STATEMENT 8:50 a.m. EST: "The ground stop has been lifted."')).toBe("The ground stop has been lifted.");
@@ -182,11 +260,28 @@ describe("the timeline", () => {
     await renderEvidence();
     const section = screen.getByRole("heading", { name: "Timeline (UTC)" }).closest("section")!;
     const events = [...section.querySelectorAll<HTMLElement>("[data-event]")];
-    expect(events.map((e) => e.getAttribute("data-event"))).toEqual(["tl-01", "tl-02", "tl-03", "tl-04", "tl-05", "tl-06", "tl-07"]);
+    // by time, ties by id: the AOPA notice (tl-09, C15) shares 14:07Z with the testimony (tl-06, C02)
+    expect(events.map((e) => e.getAttribute("data-event"))).toEqual(["tl-01", "tl-02", "tl-03", "tl-04", "tl-05", "tl-06", "tl-09", "tl-08", "tl-07"]);
+    expect(events.map((e) => e.getAttribute("data-event"))).toEqual(sortEvents(TIMELINE).map((e) => e.id));
     const nolenEnd = events[5]!.querySelector("time")!;
     expect(nolenEnd).toHaveTextContent("2023-01-11 14:07Z");
     expect(nolenEnd.getAttribute("title")).toMatch(/^9:07 a\.m\. EST \(EST\); Jan 11, 9:07 AM EST$/);
-    expect(events[6]!.querySelector("time")!.getAttribute("title")).toContain("7:15 p.m. EST on 2023-01-19 (statement)");
+    expect(events.at(-1)!.querySelector("time")!.getAttribute("title")).toContain("7:15 p.m. EST on 2023-01-19 (statement)");
+  });
+  it("shows the new claims that carry a valid time: C13 at 23:30Z and C15 at 14:07Z", async () => {
+    await renderEvidence();
+    const section = screen.getByRole("heading", { name: "Timeline (UTC)" }).closest("section")!;
+    const at = (claim: string) => [...section.querySelectorAll<HTMLElement>("[data-event]")].find((e) => within(e).queryByRole("link", { name: claim }));
+    for (const c of CLAIMS.filter((x) => x.valid_time && x.valid_time.includes("T") && ["C13", "C15"].includes(x.id))) {
+      const event = at(c.id)!;
+      expect(event, c.id).toBeDefined();
+      expect(event.querySelector("time")).toHaveAttribute("datetime", c.valid_time!);
+    }
+    expect(at("C14"), "C14 is dated to the testimony day only, so it is a claim and not a timeline event").toBeUndefined();
+    expect(at("C15")!.querySelector("time")).toHaveTextContent("2023-01-11 14:07Z");
+    expect(at("C15")!.querySelector("time")!.getAttribute("title")).toBe("9:07 a.m. (the page gives no zone; read as Eastern time) (Eastern time); Jan 11, 9:07 AM EST");
+    expect(at("C13")!.querySelector("time")).toHaveTextContent("2023-01-11 23:30Z");
+    expect(at("C15")).not.toHaveAttribute("data-conflict"); // it is not one of the two conflicting claims
   });
 });
 
