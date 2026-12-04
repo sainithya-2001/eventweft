@@ -1,0 +1,190 @@
+# How EVENTWEFT v0.1 was built with Kiro
+
+A factual log for the Kiroween judges. Every statement points to a commit, a file in `.kiro/`, or a document in the
+repository. Commit hashes are short hashes on `main`. The history has 43 commits from 2026-11-18 to 2026-12-03.
+
+> [NITHYA: why spec-first instead of vibe coding]
+
+## Setup
+
+### The spec (`.kiro/specs/eventweft-v0-1/`)
+
+- **`requirements.md`**: 14 requirement groups, 91 numbered acceptance criteria.
+- **`design.md`**: 12 sections. They cover the generic engine with its five-phase event order (§5.2a), position
+  versus availability (§5.2b), the four-part delay identity (§5.2c), calibration (§6), freezing (§7), the exact M, D, E,
+  R formulas and cohorts (§8), the API and its label rules (§9), and the testing strategy (§11).
+- **`tasks.md`**: 15 task groups with 45 subtasks, each tied to requirement numbers. 14 groups and 44 subtasks are
+  done; 15.3 is this file.
+- The spec was refined before any code: `98a096d`, merged in PR #1 as `98dcf3d`. Changes during the build went through
+  the spec too. For example, `1b4e378` rewrote requirement 11.6 and task 14.5 to match what was built, and deferred new
+  scenario launches.
+
+### Steering (`.kiro/steering/`, six files)
+
+| File | Inclusion | What it enforces |
+|---|---|---|
+| `product.md` | always | the v0.1 scope and non-goals; every number carries one of six labels; misses shown as prominently as matches |
+| `evidence-integrity.md` | always | every claim has a source and a classification; changes only through `set_classification` with an audit row; no causal language |
+| `structure.md` | always | `engine/` never imports `domains/`; no replay values in code; `data/frozen/` never edited by hand; `.kiro/` never gitignored |
+| `tech.md` | always | the stack; Hypothesis profiles only in `conftest.py`; marker-based test selection; strict mypy on `engine/` and `validation/`; UTC everywhere |
+| `simulation-integrity.md` | fileMatch: `engine/`, `domains/`, `runs/`, `validation/`, `backend/tests/` | byte-identical outputs; the exact integer delay identity; the five-phase order; no inferred aircraft movement; rates called a throughput proxy, never capacity |
+| `validation-protocol.md` | fileMatch: `data/config/`, `data/frozen/`, `validation/`, `calibrate.py` | M = S_outage − S_no_outage; D = A_jan11 − control mean; E and R; no Jan 10–12 data in calibration; freeze before looking; no number computed between BTS cause codes and model components |
+
+### Hooks (`.kiro/hooks/eventweft-hooks.json`, four hooks)
+
+| Hook | Trigger | Action | Tests selected |
+|---|---|---|---|
+| `engine-tests-on-save` | save under `backend/eventweft/(engine\|domains\|runs\|validation)/` | `HYPOTHESIS_PROFILE=fast pytest -m "(engine or adapter or runs or validation or synthetic) and not slow"` | 606 |
+| `schema-tests-on-save` | save under `evidence/`, `ingest/`, or `data/seed/evidence.yaml` | `HYPOTHESIS_PROFILE=fast pytest -m "(evidence or ingest) and not slow"` | 186 |
+| `frozen-config-check` | save of `data/config/aviation_2023_replay.yaml` | `pytest tests/unit/test_frozen_config.py` (fails if the config hash differs from the frozen record) | 1 file |
+| `frozen-config-warning` | save of the same file | agent prompt: a frozen config takes no more edits; any change needs `data/frozen/OVERRIDE.md` and is reported as post-freeze | – |
+
+`scripts/check_test_selection.py` runs each hook's `-m` filter with `--collect-only` and fails if one selects zero
+tests. The `and not slow` clauses were added in `69a1e7f`, when the freeze tests became slow.
+
+### Property tests (Hypothesis)
+
+- **Profiles:** `fast` (25 examples, derandomized) and `full` (500 examples, not derandomized). They are registered only
+  in `backend/tests/conftest.py`, selected by `HYPOTHESIS_PROFILE`, and an unknown name stops the run. The hooks use
+  `fast`; checkpoints and the release check use `full`.
+- **Markers:** every test carries an area marker from `backend/pytest.ini` (`engine`, `adapter`, `runs`, `validation`,
+  `synthetic`, `evidence`, `ingest`, `config`), plus `slow` for multi-minute tests. Unmarked tests fail the run.
+- **Counts:** 969 backend tests, 43 of them property tests under `tests/properties/` and 29 marked `slow`. The frontend
+  has 138 Vitest tests in 7 files.
+
+### Before the first Kiro task
+
+- `0f5760f` and `dfffcb5` uploaded the initial scaffold, and then the Kiro spec, steering and hooks, through the GitHub
+  web UI.
+- `c2ece6c` added the task 1 scaffold from a build sandbox where Hypothesis, npm and Docker could not run, so task 1
+  was left unchecked. Its tests first ran and passed in Kiro in `dae4687`, the task 2 commit, which also marked task 1
+  complete.
+
+## How the spec drove the work
+
+1. **Scaffolding.** Backend and frontend skeletons, strict pytest config with area markers, the two Hypothesis
+   profiles, `check_test_selection.py`, docker-compose (`c2ece6c`; dependency pins in `ed48986`; merged `0308cbd`;
+   first run and marked complete in `dae4687`).
+2. **Replay configuration schema.** Pydantic model of the replay YAML, canonical SHA-256 hashing, template/frozen
+   state, and freeze preconditions that refuse any `TODO` (`dae4687`).
+3. **Generic engine.** Integer-second dataclasses, one SimPy coordinator with the five-phase order, half-open shocks,
+   chain status and availability basis, resource states, the four-part delay decomposition, deterministic event ids,
+   and a test that `engine/` never imports `domains/` (`1e78b7e`).
+4. **Synthetic scenarios.** Hand-computed scenarios, including the design's worked vector, and a non-aviation model
+   run with `domains` blocked (`9b9092f`).
+5. **Engine property tests.** Hypothesis properties for the delay identity, determinism and queue order (`2aea79e`,
+   `f61f142`, `238f009`).
+6. **Aviation adapter.** A hand-built 3-airport BTS fixture; flights, tails and airports mapped to engine concepts;
+   rotation continuity rules with structured break reasons (`5796012`).
+7. **Runs and reproducibility.** Immutable Scenario, RunRecord and ModelParameter storage; re-running from a stored
+   record must give identical bytes (`f6219fe`; `d9c145c` pinned the T0 departure boundary and added task 13.3).
+8. **Evidence layer.** Sources, claims, audits, timeline; the seed evidence with every ground-stop candidate's
+   original wording (`10e1bbb`).
+9. **BTS ingestion.** Per-day Parquet with a hashed manifest and a data-quality report, the PBI time-zone override, and
+   excluded rows that break a tail's chain (`ff299bd`, `6df9745`).
+10. **Calibration.** p95 active-hour departure throughput as the rate proxy, p90/p99/peak variants, carrier
+    turnarounds, written into the config's `calibrated` block (`fdc37ca`).
+11. **Freeze checkpoint.** Config frozen to `data/frozen/baseline_2023.json` with 10 runs for 6 variants, before any
+    validation result was opened (`072a9ea`; artifact cleanup in `5957cf5`).
+12. **Validation.** M, D, E, R per airport-hour, summary metrics, both position-unknown treatments, separate observed
+    and modelled cause panels, and the committed results bundle `results/validation_2023/` with a SHA-256 manifest
+    (`2e1211f`).
+13. **API.** FastAPI serving committed data with labelled numbers, plus PostgreSQL triggers that reject UPDATE and
+    DELETE (`056d7c9`; fixes in `e2a65e2` and `4301f6b`).
+14. **Frontend.** App shell, label colours and Overview, together with Evidence & Timeline (`1b6d65b`, which also covers
+    14.1 and 14.2). Dependency Network (`8e43727`, `edd252a`). Simulation & Validation with re-run-and-verify
+    (`7a1e79d`). Chart and canvas fixes (`fcb8bb0`, `99f9f35`, `00d7b46`, `55b1b18`). Beyond the task list: the
+    hash-verified `eventweft.runs.regenerate` and a Hugging Face Docker deployment (`923d1ac`), and the static
+    snapshot mode for Vercel (`4fd0c3a`).
+15. **Documentation and release check.** `docs/methodology.md`, the Model section of `docs/limitations.md`, and the
+    `.gitattributes` fix (`b6a1575`); the fresh-clone release check and the ingest line-end fix (`a0f5ac2`).
+
+> [NITHYA: the decision I'm most glad I made]
+
+## Where the guardrails caught real problems
+
+**Percentile collapse in the first calibration rule.** Kiro caught a percentile-collapse bug in the first version of
+the departure-rate rule during task 10, before it was committed. The corrected rule landed in `fdc37ca`:
+- design §6 now counts only hours with at least one departure, and states "There is no peak floor on the percentile
+  rates";
+- `test_departure_rate_is_the_rounded_percentile_floored_with_no_peak_floor` and
+  `test_the_peak_variant_is_never_below_a_percentile_rate` pin it;
+- the property test `test_a_departure_rate_is_the_rounded_percentile_floored_and_never_above_the_peak_variant` covers
+  random inputs.
+
+**Run artifacts committed.** `072a9ea` (the freeze) committed 12 files under `data/frozen/runs/`, which can be
+regenerated. The next commit, `5957cf5`, removed the same 12 and added `data/frozen/runs/` to `.gitignore`. No
+automated check caught it. The fix kept the frozen record, which holds every result's
+SHA-256, and later `923d1ac` added a command that rebuilds the runs and verifies them against those hashes.
+
+**PostgreSQL tests hanging.** `056d7c9` added the PostgreSQL trigger tests. Without a reachable server they waited on
+connection timeouts. `e2a65e2` probes the server once per session with `connect_timeout` = 2 s and skips the module when
+it is unreachable. It also gave the API's own connections a 5 s timeout.
+
+**M and D carrying the wrong labels.** Before `4301f6b`, `labels.py` labelled D `observed` and M `modelled`. The
+product steering requires "attributed (model)" and "attributed (data)" for exactly these numbers. `4301f6b` moved M to
+`attributed_model` and D to `attributed_data`, updated the label rules in design §9, and added `test_api_labels.py`.
+
+**The hero chart's index-based time axis.** The first Simulation & Validation chart (`7a1e79d`) placed hours by their
+position in the series. Hours with no rows (2023-01-11 00Z–03Z) therefore had no width, and the windows were drawn on a
+different scale from the data. `fcb8bb0` moved everything onto one continuous UTC scale, with missing hours drawn as a
+gap, never as zero. It added the tests "puts every hour, the windows and the ground stops on one continuous UTC axis"
+and "has no two text labels in the chart overlapping". No test covered the axis before that commit.
+
+**The network canvas clipping.** `7a1e79d` set `MIN_DISPLAY_WIDTH = { main: 800, zoom: 320 }` to keep airport codes at
+least 11 px tall. Inside a narrower container the canvas then scrolled, and airports east of about 85°W were out of
+view. `00d7b46` removed the minimum width and sizes the label font from the measured width instead. It added three
+tests:
+- no fixed or minimum pixel width anywhere;
+- codes stay at least 11 CSS px from 1024 to 1920 px;
+- every node and label lies inside the viewBox.
+
+The last of these also found two captions that ran off the canvas, which the commit fixed.
+
+**CRLF hash failures and the `.gitattributes` fix.** Several committed files are hashed byte for byte. Git for Windows'
+`core.autocrlf` changes their line ends on checkout.
+- `923d1ac`: `regenerate` accepts a JSON input whose line-end-normalized bytes match the frozen record, and prints a
+  note, because the record hashed `data/normalized/manifest.json` as checked out on Windows.
+- `b6a1575`: a root `.gitattributes` marks every hashed or byte-compared path `-text`: normalized and frozen JSON, the
+  config and seed YAML, `results/**`, `docs/limitations.md`, the snapshot and the test fixtures. The regenerate test now
+  expects a note for each file whose bytes actually differ, and the fixture recorder writes LF on every OS.
+- `a0f5ac2`: ingestion now writes `manifest.json` with `newline="\n"`. The byte-for-byte re-ingest test had exposed the
+  Windows text-mode write.
+
+**The frozen-config hook on the header edit.** `b6a1575` replaced the config's stale "TEMPLATE, NOT FROZEN" header
+with a frozen notice. Saving the file triggers `frozen-config-check` and `frozen-config-warning`. The change touched
+comment lines only. `config_hash()` drops comments, so the hash stayed
+`954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a` (commit message), `test_frozen_config.py` passed,
+and no `OVERRIDE.md` was needed.
+
+## What didn't work well
+
+- **Long full-profile runs.** The freeze and regenerate tests take minutes each. `69a1e7f` added the `slow` marker so
+  the on-save hooks skip them. The `full` suite in the 15.2 fresh clones took 900 s and 1,867 s, with the same tests
+  (measured during task 15.2; not stored in the repository).
+- **Windows line endings.** Three commits were needed (`923d1ac`, `b6a1575`, `a0f5ac2`). Before `b6a1575`, a fresh clone
+  on Windows checked `data/normalized/data_quality.json` out with CRLF, and its manifest hash no longer matched
+  (found in the first 15.2 run; not stored in the repository).
+- **Windows-specific test fix.** `69a1e7f` fixed a calibrate test that failed on Windows.
+- **Scratch files.** Output and smoke-test files were committed twice and removed in `4301f6b` and `e2a65e2`.
+- **PostgreSQL never ran locally.** Its 24 trigger tests are skipped in every recorded run
+  (`backend/tests/unit/test_pg_triggers.py` needs `TEST_DATABASE_URL`).
+
+> [NITHYA: what I'd do differently]
+
+## Numbers
+
+| What | Value | Source |
+|---|---|---|
+| Backend tests | 969 (43 property tests, 29 `slow`) | `pytest --collect-only` |
+| Tests selected by the on-save hooks (`fast` profile) | 606 (engine group), 186 (schema group) | `scripts/check_test_selection.py` |
+| Full suite, fresh clone, `HYPOTHESIS_PROFILE=full` | 930 passed, 39 skipped | `a0f5ac2` |
+| Frontend tests | 138 in 7 files | `frontend/test/` |
+| Full-suite duration, fresh Windows clones | 900 s and 1,867 s | task 15.2 runs (not stored in the repository) |
+| `python -m eventweft.runs.regenerate` | about 2 minutes on a fresh Linux clone, about 6 minutes on Windows | `README.md` |
+| Rebuild result | all 10 runs and 6 validation records hash-identical | `README.md`, `a0f5ac2` |
+| Static snapshot | 8,221 gzip-compressed JSON files, 15.0 MB with the manifest | `README.md` |
+| Backtest, baseline | M 620,697 vs D 771,688 total excess departure delay minutes: 80% reproduced, percentage error −19.6% | `docs/methodology.md`, `results/validation_2023/baseline/window_totals.json` |
+| Backtest, position-unknown excluded | percentage error −14.4% | same |
+| Sensitivity variants (6) | percentage error −10.6% (`rate_p90`) to −37.1% (`ground_stop_S2`); every variant under-predicts | `docs/methodology.md` §7 |
+| Frozen config hash | `954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a` | `data/frozen/baseline_2023.json` |
