@@ -18,8 +18,8 @@ import { durationText } from "@/lib/hero";
 import { hrefWith, DEFAULTS, type Flight } from "@/lib/network";
 import {
   barScale,
-  CAUSE_LINE,
   CAUSES,
+  causeLine,
   causesOf,
   DEFAULT_RULE_TEXT,
   evidenceOf,
@@ -31,6 +31,7 @@ import {
   type EvidenceReading,
   type RunComponents,
   type TraceData,
+  type Window,
 } from "@/lib/trace";
 import type { Claim, Incident } from "@/lib/types";
 
@@ -296,7 +297,7 @@ function ModelBody({ flight }: { flight: Flight }) {
 // --- 5. what actually happened ------------------------------------------------------------------------------------
 
 /** BTS delay-cause minutes of the traced flight and of the next leg, with the labels the Mechanism panel uses. */
-function CausesTable({ flight, next }: { flight: Flight; next: Flight | null }) {
+function CausesTable({ flight, next, window: w }: { flight: Flight; next: Flight | null; window: Window | null }) {
   const columns = [
     { f: flight, role: "this flight", causes: causesOf(flight) },
     ...(next ? [{ f: next, role: "next leg", causes: causesOf(next) }] : []),
@@ -337,7 +338,7 @@ function CausesTable({ flight, next }: { flight: Flight; next: Flight | null }) 
         </table>
       </div>
       {!next ? <p className="muted small">This is the last leg of the rotation in the data, so there is no next leg to carry a delay into.</p> : null}
-      <p className="small" data-testid="cause-line">{CAUSE_LINE}</p>
+      <p className="small" data-testid="cause-line">{causeLine(flight, w)}</p>
       <p className="muted small">
         The same five causes, summed by airport and hour, are in the <Link href="/validation#mechanism">Mechanism panel</Link>.
       </p>
@@ -345,7 +346,7 @@ function CausesTable({ flight, next }: { flight: Flight; next: Flight | null }) 
   );
 }
 
-function ActualBody({ flight, next }: { flight: Flight; next: Flight | null }) {
+function ActualBody({ flight, next, window: w }: { flight: Flight; next: Flight | null; window: Window | null }) {
   const out = flight.simulated?.outage ?? null;
   const diff = residualOf(flight.observed_departure_delay, out?.departure_delay ?? null);
   return (
@@ -383,7 +384,7 @@ function ActualBody({ flight, next }: { flight: Flight; next: Flight | null }) {
         The model is checked on airport and network totals, not flight by flight.
       </p>
       {out?.fixed_at_observed ? <p className="muted small" role="note">The model fixes this flight at its observed departure, so the difference is zero by construction.</p> : null}
-      <CausesTable flight={flight} next={next} />
+      <CausesTable flight={flight} next={next} window={w} />
     </>
   );
 }
@@ -482,7 +483,7 @@ export function TraceView({ data }: { data: TraceData }) {
               <ModelBody flight={flight} />
             </Step>
             <Step index={4}>
-              <ActualBody flight={flight} next={legs.find((l) => l.isNext)?.flight ?? null} />
+              <ActualBody flight={flight} next={legs.find((l) => l.isNext)?.flight ?? null} window={w} />
             </Step>
           </ol>
           <p className="panel trace-closing" data-testid="closing">{CLOSING_LINE}</p>

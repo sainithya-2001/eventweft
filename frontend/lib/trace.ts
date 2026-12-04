@@ -316,10 +316,42 @@ export function causesOf(f: Flight): CauseMinutes[] | null {
   return CAUSES.map((c) => ({ key: c.key, name: c.name, value: causes[c.key] ?? { value: null, label: "not_attributed", unit: "minutes" } }));
 }
 
-/** The disclaimer under the cause table, word for word. */
-export const CAUSE_LINE =
-  "Cause codes are reported by the airline and are not causal proof. A ground stop can be recorded under Weather or NAS. Late aircraft on the next leg is the delay carried forward through the aircraft's rotation."
+/**
+ * The cause with the most minutes on the traced flight (ties go to the earlier cause in `CAUSES`), or null when the flight has
+ * no cause minutes: BTS left every field empty, every field is 0, or the response carries no `delay_causes`.
+ */
+export function leadingCause(f: Flight): CauseMinutes | null {
+  let best: CauseMinutes | null = null;
+  for (const c of causesOf(f) ?? []) {
+    if ((c.value.value ?? 0) > (best?.value.value ?? 0)) best = c;
+  }
+  return best;
+}
 
+/** Whether the flight is scheduled to depart inside the selected ground-stop window (start inclusive, end exclusive). */
+export function scheduledInside(f: Flight, w: Window | null): boolean {
+  return w !== null && ms(f.sched_dep_utc) >= ms(w.start) && ms(f.sched_dep_utc) < ms(w.end);
+}
+
+/**
+ * The line under the cause table. Everything about this flight comes from the data: whether it was scheduled inside the
+ * window, and the cause with the largest minutes. With no cause minutes the clause about this flight is left out. "yet"
+ * is used when the largest cause is not one a ground stop would be expected under (Weather, NAS), "and" when it is.
+ */
+export function causeLine(f: Flight, w: Window | null): string {
+  const cause = leadingCause(f);
+  const expected = "ground stop can appear under Carrier, Weather or NAS.";
+  const parts = ["Cause codes are reported by the airline and are not causal proof."];
+  if (cause) {
+    const connector = cause.key === "WeatherDelay" || cause.key === "NASDelay" ? "and" : "yet";
+    const lead = scheduledInside(f, w) ? `This flight was scheduled inside the ground-stop window, ${connector} its` : "This flight's";
+    parts.push(`${lead} delay is recorded under ${cause.name}; a ${expected}`);
+  } else {
+    parts.push(`A ${expected}`);
+  }
+  parts.push("Late aircraft on the next leg is the delay carried forward through the aircraft's rotation.");
+  return parts.join(" ");
+}
 /** An axis in whole UTC hours that holds every drawn time and the ground-stop window, with a tick on each hour. */
 export function axisOf(legs: Leg[], w: Window | null): Axis {
   const times: number[] = w ? [ms(w.start), ms(w.end)] : [];
@@ -338,7 +370,6 @@ export function axisOf(legs: Leg[], w: Window | null): Axis {
 export function pct(axis: Axis, time: string): number {
   return Math.min(100, Math.max(0, ((ms(time) - axis.t0) / (axis.t1 - axis.t0)) * 100));
 }
-
 // --- the model card and the actuals card --------------------------------------------------------------------------
 
 export interface RunComponents {

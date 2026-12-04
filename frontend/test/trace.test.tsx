@@ -20,11 +20,12 @@ import type { AirportDetail, Flight, Simulated, TailDetail } from "@/lib/network
 import { readManifest, snapshotFetcher } from "@/lib/snapshot";
 import {
   axisOf,
-  CAUSE_LINE,
+  causeLine,
   chooseDefault,
   DEFAULT_RULE,
   hasRotation,
   isCandidate,
+  leadingCause,
   legsOf,
   loadTrace,
   parseTraceParams,
@@ -32,6 +33,7 @@ import {
   rankCandidates,
   residualOf,
   runOf,
+  scheduledInside,
   windowOf,
   type TraceData,
   type Window,
@@ -61,7 +63,17 @@ const tailOf = (tail: string) => snapshotJson<TailDetail>(`${INCIDENT_PATH}/netw
 
 afterEach(() => cleanup());
 
-const load = (sp: Record<string, string> = {}) => loadTrace(parseTraceParams(sp), snapshotFetcher(SNAPSHOT), BASE);
+// The snapshot files do not change while the tests run, so each distinct request is loaded once.
+const loaded = new Map<string, Promise<TraceData>>();
+const load = (sp: Record<string, string> = {}): Promise<TraceData> => {
+  const key = JSON.stringify(sp);
+  let hit = loaded.get(key);
+  if (!hit) {
+    hit = loadTrace(parseTraceParams(sp), snapshotFetcher(SNAPSHOT), BASE);
+    loaded.set(key, hit);
+  }
+  return hit;
+};
 
 // --- the default flight -------------------------------------------------------------------------------------------
 
@@ -375,15 +387,82 @@ describe("the five steps", () => {
     for (const tr of document.querySelectorAll("[data-testid=causes] tbody tr")) expect(tr.querySelectorAll("td")[column - 1]).toHaveTextContent("not reported by BTS");
   });
 
-  it("states the cause line word for word, under the cause table", async () => {
+  it("states the cause line word for word for the default flight, under the cause table", async () => {
     render(<TraceView data={await load()} />);
     expect(screen.getByTestId("cause-line").textContent).toBe(
-      "Cause codes are reported by the airline and are not causal proof. A ground stop can be recorded under Weather or NAS. Late aircraft on the next leg is the delay carried forward through the aircraft's rotation.",
+      "Cause codes are reported by the airline and are not causal proof. This flight was scheduled inside the ground-stop window, yet its delay is recorded under Carrier; a ground stop can appear under Carrier, Weather or NAS. Late aircraft on the next leg is the delay carried forward through the aircraft's rotation.",
     );
     expect(screen.getByTestId("causes").lastElementChild!.previousElementSibling).toBe(screen.getByTestId("cause-line"));
     expect(document.getElementById("step-actual")!.contains(screen.getByTestId("causes"))).toBe(true);
   });
 
+  describe("the cause line follows the traced flight's data", () => {
+    const inside = (f: Flight) => ms(f.sched_dep_utc) >= ms(WINDOW.start) && ms(f.sched_dep_utc) < ms(WINDOW.end);
+    const largest = (f: Flight) => {
+      // the cause with the most minutes, written out again from the data (ties: the earlier of the five)
+      let best: [string, number] | null = null;
+      for (const k of ["CarrierDelay", "WeatherDelay", "NASDelay", "SecurityDelay", "LateAircraftDelay"]) {
+        const v = f.delay_causes![k]!.value ?? 0;
+        if (v > (best?.[1] ?? 0)) best = [k, v];
+      }
+      return best?.[0] ?? null;
+    };
+    const named = { CarrierDelay: "Carrier", WeatherDelay: "Weather", NASDelay: "NAS", SecurityDelay: "Security", LateAircraftDelay: "Late aircraft" } as const;
+    const traceable = atl.departures.filter((f) => f.fate === "simulated" && f.tail);
+    const pick = (cause: string | null, isInside: boolean) => traceable.find((f) => largest(f) === cause && inside(f) === isInside)!;
+
+    async function lineFor(f: Flight): Promise<string> {
+      const view = render(<TraceView data={await load({ airport: "ATL", flight: f.flight_id })} />);
+      const line = within(view.container).getByTestId("cause-line").textContent!;
+      view.unmount();
+      return line;
+    }
+
+    it.each([
+      ["CarrierDelay", true, "This flight was scheduled inside the ground-stop window, yet its delay is recorded under Carrier; "],
+      ["NASDelay", true, "This flight was scheduled inside the ground-stop window, and its delay is recorded under NAS; "],
+      ["WeatherDelay", true, "This flight was scheduled inside the ground-stop window, and its delay is recorded under Weather; "],
+      ["SecurityDelay", true, "This flight was scheduled inside the ground-stop window, yet its delay is recorded under Security; "],
+      ["LateAircraftDelay", true, "This flight was scheduled inside the ground-stop window, yet its delay is recorded under Late aircraft; "],
+      ["CarrierDelay", false, "This flight's delay is recorded under Carrier; "],
+      ["LateAircraftDelay", false, "This flight's delay is recorded under Late aircraft; "],
+    ] as const)("names the largest cause, %s, for a flight scheduled inside the window: %s", async (cause, isInside, clause) => {
+      const f = pick(cause, isInside);
+      expect(f, `a ${cause} flight, inside the window: ${isInside}`).toBeDefined();
+      expect(named[cause]).toBeDefined();
+      expect(await lineFor(f)).toBe(`Cause codes are reported by the airline and are not causal proof. ${clause}a ground stop can appear under Carrier, Weather or NAS. Late aircraft on the next leg is the delay carried forward through the aircraft's rotation.`);
+    });
+
+    it("leaves the clause about the flight out when it has no cause minutes", async () => {
+      for (const isInside of [true, false]) {
+        const f = pick(null, isInside);
+        expect(f).toBeDefined();
+        const line = await lineFor(f);
+        expect(line).toBe("Cause codes are reported by the airline and are not causal proof. A ground stop can appear under Carrier, Weather or NAS. Late aircraft on the next leg is the delay carried forward through the aircraft's rotation.");
+        expect(line).not.toContain("recorded under");
+      }
+    });
+
+    it("treats a flight whose five fields are all 0 as having no cause minutes, and a response without delay_causes the same", () => {
+      const f = pick("CarrierDelay", true);
+      const zeros: Flight = { ...f, delay_causes: Object.fromEntries(Object.entries(f.delay_causes!).map(([k, v]) => [k, { ...v, value: 0 }])) };
+      expect(leadingCause(zeros)).toBeNull();
+      expect(causeLine(zeros, WINDOW)).not.toContain("recorded under");
+      const bare: Flight = { ...atl.departures[0]! };
+      delete bare.delay_causes;
+      expect(leadingCause(bare)).toBeNull();
+      expect(causeLine(bare, WINDOW)).not.toContain("recorded under");
+    });
+
+    it("picks the first of two equal causes, and the window is half-open", () => {
+      const f = pick("CarrierDelay", true);
+      const tied: Flight = { ...f, delay_causes: { ...f.delay_causes!, CarrierDelay: { ...f.delay_causes!.CarrierDelay!, value: 30 }, NASDelay: { ...f.delay_causes!.NASDelay!, value: 30 } } };
+      expect(leadingCause(tied)!.key).toBe("CarrierDelay");
+      expect(scheduledInside({ ...f, sched_dep_utc: WINDOW.start }, WINDOW)).toBe(true);
+      expect(scheduledInside({ ...f, sched_dep_utc: WINDOW.end }, WINDOW)).toBe(false);
+      expect(scheduledInside(f, null)).toBe(false);
+    });
+  });
   it("marks the next leg in the rotation timeline and flags its observed delay", async () => {
     const data = await load();
     const tail = data.tail?.kind === "ok" ? data.tail.data : null;
@@ -522,8 +601,9 @@ describe("wording", () => {
     const page = document.querySelector(".trace")!;
     const text = [spacedText(page), ...[...page.querySelectorAll("[aria-label], [title]")].map((e) => `${e.getAttribute("aria-label") ?? ""} ${e.getAttribute("title") ?? ""}`)].join(" ");
     // The disclaimer under the cause table is the one place that says "causal", and BTS call their categories "causes": both are named exactly.
-    const allowed = text.replace(CAUSE_LINE, "").replace(/\bdelay[- ]causes?\b|\bCause\b|\bcauses\b/gi, "");
-    expect(text).toContain(CAUSE_LINE);
+    const line = screen.getByTestId("cause-line").textContent!;
+    const allowed = text.replace(line, "").replace(/\bdelay[- ]causes?\b|\bCause\b|\bcauses\b/gi, "");
+    expect(text).toContain(line);
     expect(allowed.match(CAUSAL)?.[0] ?? null).toBeNull();
     expect(text).not.toMatch(/\bunexplained\b/i); // R is what the model does not reproduce
     expect(text).not.toMatch(/\bcapacity\b(?!_queue)/i); // the departure rates are a throughput proxy
