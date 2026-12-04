@@ -54,6 +54,44 @@ uvicorn eventweft.api.app:app --reload
 ```
 It serves every view from committed files: the evidence seed, `data/normalized/` with the adapter, `data/frozen/baseline_2023.json`, and `results/validation_2023/`. Every number in a response is `{"value", "label"}` (observed, modelled, attributed_model, attributed_data, not_attributed, residual). Two regenerable directories are optional. When `data/frozen/runs/` is missing, the tail-chain and resource-state views answer 404 with `run artifacts not present; regenerate with python -m eventweft.runs.regenerate`. When `data/validation/` is missing, the validation views serve the bundle and say how to regenerate the rest (`python -m eventweft.validation.run`). Runs and validation records made through the API go to `DATABASE_URL` (PostgreSQL in docker-compose, with triggers that reject UPDATE and DELETE; a local SQLite file otherwise) and `EVENTWEFT_RUNTIME_DIR`.
 
+## Ask the investigation from Kiro (MCP)
+
+`backend/eventweft/mcp/` is an MCP server that gives Kiro, or any MCP client, the investigation as 11 read-only tools: `list_claims`, `get_claim`, `find_conflicts`, `get_timeline`, `get_ground_stop_candidates`, `get_validation_summary`, `compare_response_variants`, `get_airport`, `get_tail`, `verify_frozen_run` and `explain_label`. It reads the committed files in-process through the same functions as the API, so its values equal the API's. It needs no running API server. Every number keeps its label, and every claim comes with its source, quote and locator. No tool creates runs or records or edits a file. The server writes only to a temporary directory, which it deletes when it exits.
+
+1. Install the optional `[mcp]` group in the backend virtual environment:
+   ```
+   cd backend
+   pip install -e ".[dev,mcp]"
+   ```
+2. Register the server in `.kiro/settings/mcp.json`. The command below is for Windows, run from the repository root:
+   ```json
+   {
+     "mcpServers": {
+       "eventweft": {
+         "command": "backend\\.venv\\Scripts\\python.exe",
+         "args": ["-m", "eventweft.mcp"],
+         "env": {},
+         "disabled": false,
+         "autoApprove": ["list_claims", "get_claim", "find_conflicts", "get_timeline", "get_ground_stop_candidates",
+                         "get_validation_summary", "compare_response_variants", "get_airport", "get_tail",
+                         "verify_frozen_run", "explain_label"]
+       }
+     }
+   }
+   ```
+   - **macOS or Linux:** set `"command"` to `"backend/.venv/bin/python"`.
+   - **If Kiro does not start the server:** use the absolute path to that Python. Kiro's documentation does not say which directory a relative command is resolved from. The package is installed in editable mode, so the Python process itself can start in any directory.
+   - **Check it by hand:** `backend/.venv/bin/python -m eventweft.mcp` (or the Windows path) waits for MCP messages on stdin. Stop it with Ctrl+C.
+3. Save the file. Kiro reconnects and lists the tools under the `eventweft` server in the MCP panel.
+
+Example questions for a Kiro chat:
+
+- "Which sources disagree about when the ground stop ended, and what does each say?"
+- "How much of the extra delay does the model reproduce, and where is it furthest off?"
+- "What if the stop had been lifted 17 minutes earlier?"
+
+The steering file `.kiro/steering/investigation-answers.md` tells the agent to answer such questions from these tools, cite claim ids and sources, keep every label and use no causal language. The hook `evidence-conflicts-on-save` asks the agent to run `find_conflicts` and `get_ground_stop_candidates` when `data/seed/evidence.yaml` is saved. The server reloads the saved file on the next call. Kiro runs file-save hooks for edits the agent makes, not for manual saves in the editor.
+
 ## Tests
 
 ```

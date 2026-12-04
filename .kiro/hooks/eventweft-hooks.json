@@ -47,6 +47,17 @@
         "prompt": "The replay configuration was just saved. If data/frozen/baseline_2023.json exists, this config is frozen: do not continue with further edits. Tell the user what changed, and that any post-freeze change needs data/frozen/OVERRIDE.md with a reason and date, and must be reported as a post-freeze result. If no frozen record exists yet, confirm the change does not use any January 10-12, 2023 data or any control-day outcomes to set parameters."
       },
       "enabled": true
+    },
+    {
+      "name": "evidence-conflicts-on-save",
+      "description": "When the evidence seed is saved, check the source conflicts and ground-stop candidates through the eventweft MCP server.",
+      "trigger": "PostFileSave",
+      "matcher": "data/seed/evidence\\.yaml$",
+      "action": {
+        "type": "agent",
+        "prompt": "data/seed/evidence.yaml was just saved. Call the eventweft MCP tools find_conflicts and get_ground_stop_candidates (the server reloads the saved file). To see what the edit changed, run git diff -- data/seed/evidence.yaml (against the last commit). Report any new, removed or changed conflict (boundary, each reading with its candidate label, source and claim ids, and the gap with its label), and any claim about the ground stop that no longer links to a candidate. If nothing changed, say so in one line. Cite claim ids and sources, keep every number's label, and use no causal language. Do not edit any file."
+      },
+      "enabled": true
     }
   ]
 }

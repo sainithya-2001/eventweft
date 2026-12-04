@@ -32,6 +32,9 @@ dev = [
   "pandas-stubs",      # types for pandas, so validation/ is checked without Any
   "types-PyYAML",      # types for yaml
 ]
+mcp = [
+  "mcp>=2.3,<3",       # official MCP SDK: serves the investigation to Kiro as read-only tools (python -m eventweft.mcp)
+]
 
 [tool.setuptools.packages.find]
 include = ["eventweft*"]
@@ -40,7 +43,7 @@ include = ["eventweft*"]
 python_version = "3.12"
 
 [[tool.mypy.overrides]]
-module = ["eventweft.engine", "eventweft.engine.*", "eventweft.validation", "eventweft.validation.*"]
+module = ["eventweft.engine", "eventweft.engine.*", "eventweft.validation", "eventweft.validation.*", "eventweft.mcp", "eventweft.mcp.*"]
 strict = true
 
 [[tool.mypy.overrides]]

@@ -1,0 +1,40 @@
+# Implementation Plan — EVENTWEFT MCP server
+Work one task at a time. Task 1 must show byte-identical API output before anything else changes.
+- [x] 1. Move the inline API code into shared functions
+  - [x] 1.1 Before the change, run `scripts/record_frontend_fixtures.py` and `scripts/export_static_snapshot.py` and confirm `git status` shows no change under `frontend/test/fixtures/api/` or `frontend/public/snapshot/`.
+  - [x] 1.2 Add `api/incident_service.py` with `incident_summary`, `sources_json`, `claims_json` and `timeline_json`, moved unchanged from `app.py`. The routes call them.
+  - [x] 1.3 Run both scripts again, before installing `mcp`. Every fixture and snapshot file must be byte-identical. If anything differs, stop and report it.
+  - _Requirements: 2.1, 2.2_
+- [x] 2. Label meanings
+  - [x] 2.1 `LABEL_MEANINGS` in `api/labels.py` (meaning, carried by, say, avoid), with the docstring pointing to it, and `label_notes`.
+  - _Requirements: 2.6, 8.1, 8.2_
+- [x] 3. Packaging and the read-only context
+  - [x] 3.1 Add the `[mcp]` optional group (`mcp>=2.3,<3`) with its justification, and install it. Add `eventweft.mcp` to the `mypy --strict` overrides.
+  - [x] 3.2 `mcp/context.py`: `ReadOnlyContext` per design §2.
+  - _Requirements: 1.4–1.6, 10.1_
+- [x] 4. Tool functions
+  - [x] 4.1 Evidence tools: `list_claims`, `get_claim`, `get_timeline`, `get_ground_stop_candidates`, `find_conflicts` (design §5.1).
+  - [x] 4.2 Validation tools: `get_validation_summary` (§5.2), and `compare_response_variants` with the `mcp/whatif.py` port (§5.3).
+  - [x] 4.3 Network, run and label tools: `get_airport` (§5.4), `get_tail`, `verify_frozen_run`, `explain_label`.
+  - _Requirements: 2.3–2.5, 3, 4, 5, 6, 7, 8_
+- [x] 5. Server
+  - [x] 5.1 `mcp/server.py` and `mcp/__main__.py`: `MCPServer("eventweft")`, the eleven tools with descriptions, typed parameters, read-only annotations and error results; stdio transport; temporary directory cleanup.
+  - _Requirements: 1.1–1.3, 9, 10.2_
+- [x] 6. Tests
+  - [x] 6.1 `test_mcp_evidence.py` (`evidence`), `test_mcp_validation.py` (`validation`) and `test_mcp_server.py` (`runs`), per design §8.
+  - [x] 6.2 `frontend/test/fixtures/what-if-expected.json`, and the agreement check in `frontend/test/what-if.test.tsx` and the backend.
+  - [x] 6.3 `mypy --strict` on `eventweft/mcp`; `scripts/check_test_selection.py` passes.
+  - _Requirements: 11_
+- [x] 7. Kiro wiring
+  - [x] 7.1 `.kiro/settings/mcp.json` (the `eventweft` server, all eleven tools in `autoApprove`).
+  - [x] 7.2 `.kiro/steering/investigation-answers.md` (`inclusion: always`).
+  - [x] 7.3 The `evidence-conflicts-on-save` agent hook in `.kiro/hooks/eventweft-hooks.json`.
+  - _Requirements: 10.3–10.5_
+- [x] 8. Docs
+  - [x] 8.1 README "Ask the investigation from Kiro (MCP)": setup, the macOS/Linux command, three example questions.
+  - [x] 8.2 KIRO_NOTES.md "MCP: the investigation as Kiro tools": what it exposes, why read-only, the steering file, the hook.
+  - _Requirements: 10.6, 10.7_
+- [x] 9. Checkpoint
+  - [x] 9.1 Confirm the server starts from `mcp.json` and lists its eleven tools.
+  - [x] 9.2 Ask the three questions through a stdio MCP client (labelled as a client test) and keep the raw results.
+  - [x] 9.3 Run the full backend fast suite, the frontend tests, typecheck, lint and the snapshot build. Don't commit.

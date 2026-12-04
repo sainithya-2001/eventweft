@@ -79,6 +79,13 @@ describe("What-if numbers", () => {
     expect(st.minutes!.value).toBe(52);
     expect(st.title).toBe("EWR and ATL released before the other airports"); // the config's order, as the variant's description gives it
   });
+  it("agrees with the Python port in the MCP server (the shared expected-values file)", () => {
+    // backend/tests/unit/test_mcp_validation.py checks eventweft/mcp/whatif.py against the same file
+    const expected = JSON.parse(readFileSync(join(__dirname, "fixtures", "what-if-expected.json"), "utf-8"));
+    expect({ cards: w.cards, share: w.share }).toEqual({ cards: expected.cards, share: expected.share });
+    expect(Math.round(w.cards.find((c) => c.variant === "ground_stop_S2")!.difference.value!)).toBe(135_579);
+    expect(Math.round(w.cards.find((c) => c.variant === "staggered_ewr_atl")!.difference.value!)).toBe(41_369);
+  });
 });
 
 describe("What-if on the page", () => {
