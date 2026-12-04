@@ -5,11 +5,13 @@
 import Link from "next/link";
 
 import { BaselineHeadline } from "@/components/BaselineHeadline";
+import { OverviewHero } from "@/components/OverviewHero";
 import { CellValue, ColumnHeader, Labelled, LabelLegend } from "@/components/Labelled";
 import { Result } from "@/components/Notice";
 import { Timeline } from "@/components/Timeline";
 import { formatEastern, formatLongDate, formatShortUtc, formatUtcTime } from "@/lib/format";
 import { baselineOf, neverRecovered, reproducedShare } from "@/lib/headline";
+import { heroOf, orderSources } from "@/lib/hero";
 import { columnLabelOf } from "@/lib/labels";
 import type { ApiResult } from "@/lib/api";
 import type { OverviewData } from "@/lib/overview";
@@ -102,6 +104,7 @@ function VariantsTable({ records }: { records: ValidationSummary[] }) {
   const values = (key: (typeof VARIANT_COLUMNS)[number]["key"]) => records.map((r) => r.positions.included.headline[metric][key]);
   const columns = VARIANT_COLUMNS.map((c) => ({ ...c, label: columnLabelOf(values(c.key)), unit: values(c.key).find((v) => v.unit)?.unit }));
   return (
+    <div className="table-scroll">
     <table className="variants">
       <caption>
         Every declared sensitivity variant, all eligible flights, {METRIC_NAMES[metric]}. Fixed order; not ranked.
@@ -133,6 +136,7 @@ function VariantsTable({ records }: { records: ValidationSummary[] }) {
         })}
       </tbody>
     </table>
+    </div>
   );
 }
 function Headline({ validation }: { validation: ValidationList }) {
@@ -158,7 +162,7 @@ function Headline({ validation }: { validation: ValidationList }) {
 function SourceList({ sources }: { sources: Source[] }) {
   return (
     <ul className="sources">
-      {sources.map((s) => (
+      {orderSources(sources).map((s) => (
         <li key={s.id} data-source={s.id}>
           <a href={s.url} target="_blank" rel="noopener noreferrer">
             {s.title}
@@ -174,9 +178,25 @@ function SourceList({ sources }: { sources: Source[] }) {
   );
 }
 
+function Hero({ data }: { data: OverviewData }) {
+  if (data.incident.kind !== "ok" || data.validation.kind !== "ok") return null;
+  const baseline = baselineOf(data.validation.data.records);
+  if (!baseline) return null;
+  const detail = data.baselineDetail?.kind === "ok" ? data.baselineDetail.data : null;
+  const hero = heroOf(
+    data.incident.data,
+    data.claims.kind === "ok" ? data.claims.data : [],
+    data.timeline.kind === "ok" ? data.timeline.data : [],
+    baseline,
+    detail,
+  );
+  return hero ? <OverviewHero hero={hero} date={data.incident.data.date} /> : null;
+}
+
 export function OverviewView({ data }: { data: OverviewData }) {
   return (
     <div className="overview">
+      <Hero data={data} />
       <Result result={data.incident} ok={(incident) => <IncidentHeader incident={incident} validation={data.validation} />} />
 
       <section className="panel" aria-labelledby="headline-title">

@@ -51,6 +51,7 @@ export function BaselineHeadline({ baseline }: { baseline: ValidationSummary }) 
           </button>
         ))}
       </div>
+      <div className="table-scroll">
       <table className="headline">
         <thead>
           <tr>
@@ -75,6 +76,7 @@ export function BaselineHeadline({ baseline }: { baseline: ValidationSummary }) 
           ))}
         </tbody>
       </table>
+      </div>
       <PeakRow hours={position.peak_hour_utc} />
       <RecoveryRow hours={position.recovery_hour_utc} />
     </div>

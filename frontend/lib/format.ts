@@ -14,6 +14,8 @@ const wholePercent = new Intl.NumberFormat("en-US", { style: "percent", maximumF
 
 /** Unit of the share of the observed excess that the model reproduces, M / D. */
 export const SHARE_UNIT = "fraction (M / D)";
+/** Unit of a What-if difference as a share of the baseline's M. */
+export const BASELINE_SHARE_UNIT = "fraction of baseline M";
 
 /** Short unit text shown after a number. */
 export function unitText(unit: string | undefined): string {
@@ -27,6 +29,8 @@ export function unitText(unit: string | undefined): string {
     case "fraction (E / D)":
     case SHARE_UNIT:
       return "of D";
+    case BASELINE_SHARE_UNIT:
+      return "of baseline M";
     default:
       return unit;
   }
@@ -37,6 +41,7 @@ export function formatValue(value: number | null | undefined, unit: string | und
   if (value === null || value === undefined || Number.isNaN(value)) return UNDEFINED_TEXT;
   if (unit === "fraction (E / D)") return signed(percent.format(value));
   if (unit === SHARE_UNIT) return signed(wholePercent.format(value));
+  if (unit === BASELINE_SHARE_UNIT) return signed(percent.format(value));
   if (unit === "minutes per scheduled departure") return signed(twoDecimals.format(value));
   if (Number.isInteger(value) || unit === "minutes" || unit === "flights" || unit === "airports") {
     return signed(integer.format(value));

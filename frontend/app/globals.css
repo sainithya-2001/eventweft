@@ -228,7 +228,7 @@ h4 {
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 1rem 1.5rem;
   margin: 0;
 }
@@ -263,7 +263,7 @@ h4 {
 
 .columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
   gap: 1.5rem;
 }
 
@@ -330,7 +330,7 @@ h4 {
 
 .legend {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 0.75rem 1.5rem;
   margin: 0;
 }
@@ -396,7 +396,7 @@ tbody th {
 
 .hours {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 1rem 2rem;
   margin: 1.25rem 0 0.5rem;
 }
@@ -597,7 +597,7 @@ tbody th {
 .candidates,
 .conflict-sides {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 1rem;
 }
 
@@ -1341,7 +1341,7 @@ rect.lane-alt-staggered-ewr-atl {
 
 .mechanism {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
   gap: 1.25rem;
 }
 
@@ -1433,4 +1433,194 @@ rect.lane-alt-staggered-ewr-atl {
 
 .legend-lane-dashed.lane-alt-staggered-ewr-atl {
   border: 1.5px dotted #e6c46a;
+}
+
+/* --- Overview hero ------------------------------------------------------------------------------------------- */
+
+.hero .hero-title {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: clamp(1.5rem, 4.5vw, 2.4rem);
+  line-height: 1.2;
+  margin: 0 0 0.6rem;
+}
+
+.hero-sub {
+  margin: 0 0 0.6rem;
+}
+
+.hero-pitch {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin: 0 0 1rem;
+  max-width: 70ch;
+}
+
+.strands-figure {
+  margin: 0 0 1rem;
+  min-width: 0;
+}
+
+.strands {
+  width: 100%;
+  min-width: 0;
+}
+
+.strands-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #060a14;
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+}
+
+.strands-band {
+  fill: rgba(195, 204, 218, 0.13);
+  stroke: rgba(195, 204, 218, 0.35);
+}
+
+.strands-lane-line,
+.strands-zero {
+  stroke: #1f2a44;
+}
+
+.strands-lane-name,
+.strands-tick {
+  fill: var(--text-muted);
+  font-size: 12px;
+  font-family: var(--font-sans);
+}
+
+.strands-tick {
+  font-family: var(--font-mono);
+}
+
+.strands-series {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.strands-stitch {
+  stroke: #e6c46a;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.strands-dot {
+  fill: #c3ccda;
+  stroke: #060a14;
+  stroke-width: 1;
+}
+
+a:focus-visible .strands-dot,
+a:hover .strands-dot {
+  fill: var(--cyan);
+}
+
+.strands-legend {
+  margin-top: 0.5rem;
+}
+
+.strands-key {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  vertical-align: middle;
+}
+
+.strands-key-dot {
+  border-radius: 50%;
+  background: #c3ccda;
+}
+
+.strands-conflict {
+  margin: 0.5rem 0 0;
+  color: #e6c46a;
+}
+
+.hero-cards {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 0.75rem;
+}
+
+.hero-card {
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  background: var(--bg-raised);
+  min-width: 0;
+}
+
+.hero-card p {
+  margin: 0;
+}
+
+.hero-card-value {
+  font-size: 1.6rem;
+  margin-bottom: 0.25rem !important;
+}
+
+.hero-card-value .labelled {
+  flex-wrap: wrap;
+}
+
+.hero-audience {
+  margin: 0 0 0.6rem;
+}
+
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+
+.strands-key-band {
+  background: rgba(195, 204, 218, 0.35);
+  border: 1px solid rgba(195, 204, 218, 0.6);
+  opacity: 1;
+}
+
+/* --- What if? (Simulation & Validation) --- */
+
+.what-if-cards {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 0.75rem;
+}
+
+.what-if-card {
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  background: var(--bg-raised);
+  min-width: 0;
+}
+
+.what-if-card p {
+  margin: 0.35rem 0 0;
+}
+
+.what-if-title {
+  margin: 0;
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* SHA-256 values and long identifiers (paths, config keys) have no break points: let them wrap on narrow screens. */
+.hash-list code,
+.limitations-doc code,
+.record-limitations code {
+  overflow-wrap: anywhere;
+  word-break: break-all;
 }

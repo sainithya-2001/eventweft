@@ -27,6 +27,7 @@ describe("client module boundaries", () => {
       "components/BaselineHeadline.tsx",
       "components/ClaimsBrowser.tsx",
       "components/Nav.tsx",
+      "components/WovenStrands.tsx",
       "components/network/DataTables.tsx",
       "components/network/FlightsTable.tsx",
       "components/network/NetworkCanvas.tsx",

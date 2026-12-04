@@ -13,10 +13,12 @@ import { ArtifactsMissing, Result } from "@/components/Notice";
 import { SeriesChart } from "@/components/validation/SeriesChart";
 import { StoredVerification } from "@/components/validation/StoredVerification";
 import { VerifyButton } from "@/components/validation/VerifyButton";
+import { WhatIfPanel } from "@/components/validation/WhatIfPanel";
+import { whatIfOf } from "@/lib/whatif";
 import type { ApiResult } from "@/lib/api";
 import { formatLongDate, formatUtc, formatUtcTime } from "@/lib/format";
 import { columnLabelOf } from "@/lib/labels";
-import type { LabelledValue, Source, ValidationList } from "@/lib/types";
+import type { Incident, LabelledValue, Source, ValidationList } from "@/lib/types";
 import {
   groundStopLanes,
   groupOf,
@@ -175,6 +177,7 @@ function CountsTable({ counts }: { counts: Metrics["counts"] }) {
   const removed = counts.removed_by_position_variant;
   const removedLabel = removed ? columnLabelOf([removed.incident, ...Object.values(removed.controls)]) : undefined;
   return (
+    <div className="table-scroll">
     <table className="counts-table" data-counts="window">
       <caption>The six cohort counts over the summary window, beside the totals they belong to.</caption>
       <thead>
@@ -202,6 +205,7 @@ function CountsTable({ counts }: { counts: Metrics["counts"] }) {
         ))}
       </tbody>
     </table>
+    </div>
   );
 }
 
@@ -292,6 +296,7 @@ function StateStrip({ title, states }: { title: string; states: States }) {
       </div>
       <details className="text-alternative">
         <summary>State transitions as a table</summary>
+        <div className="table-scroll">
         <table className="states-table">
           <thead>
             <tr>
@@ -310,6 +315,7 @@ function StateStrip({ title, states }: { title: string; states: States }) {
             ))}
           </tbody>
         </table>
+        </div>
       </details>
       <p className="muted small">
         Recovery (no active stop and an empty queue): {a.recovery_times_utc.length ? a.recovery_times_utc.map((t) => (t ? formatUtc(t) : "not reached")).join(", ") : "no stop in this run"}.
@@ -363,6 +369,7 @@ function StatesSection({ data, params, airports }: { data: ValidationPageData; p
 function ControlDays({ detail, sources }: { detail: Detail; sources: Source[] }) {
   const byId = new Map(sources.map((s) => [s.id, s]));
   return (
+    <div className="table-scroll">
     <table className="decisions-table">
       <thead>
         <tr>
@@ -396,6 +403,7 @@ function ControlDays({ detail, sources }: { detail: Detail; sources: Source[] })
         })}
       </tbody>
     </table>
+    </div>
   );
 }
 
@@ -647,6 +655,11 @@ function RecordLimitations({ detail }: { detail: Detail }) {
 // --- the page ---------------------------------------------------------------------------------------------------------------
 
 /** `verify` re-runs through the API; leave it out in snapshot mode, where `data.stored` holds the stored answers. */
+function WhatIfSection({ list, incident }: { list: ValidationList; incident: Incident | null }) {
+  const whatIf = whatIfOf(list.records, incident);
+  return whatIf ? <WhatIfPanel whatIf={whatIf} /> : <p className="muted">No baseline validation record.</p>;
+}
+
 export function ValidationView({ data, params, verify }: { data: ValidationPageData; params: ValidationParams; verify?: Verify }) {
   const list = data.list.kind === "ok" ? data.list.data : null;
   const baseline = data.baseline?.kind === "ok" ? data.baseline.data : null;
@@ -658,7 +671,7 @@ export function ValidationView({ data, params, verify }: { data: ValidationPageD
       <h1>Simulation &amp; Validation</h1>
       <nav className="panel view-links" aria-label="Sections">
         <ul className="inline-links">
-          {[["series", "Hourly series"], ["totals", "Totals"], ["states", "Airport states"], ["control-days", "Control days"], ["mechanism", "Mechanism panels"], ["runs", "Run records"], ["limitations", "Limitations"]].map(([id, text]) => (
+          {[["series", "Hourly series"], ["totals", "Totals"], ["what-if", "What if?"], ["states", "Airport states"], ["control-days", "Control days"], ["mechanism", "Mechanism panels"], ["runs", "Run records"], ["limitations", "Limitations"]].map(([id, text]) => (
             <li key={id}><a href={`#${id}`}>{text}</a></li>
           ))}
         </ul>
@@ -674,6 +687,9 @@ export function ValidationView({ data, params, verify }: { data: ValidationPageD
         {selected ? <Totals detail={selected} params={params} /> : data.selected ? <Result result={data.selected} ok={() => null} /> : null}
       </Section>
 
+      <Section id="what-if" title="What if?">
+        {list ? <WhatIfSection list={list} incident={data.incident.kind === "ok" ? data.incident.data : null} /> : null}
+      </Section>
       <Section id="states" title={`Airport states over time: ${params.airport}`}>
         <StatesSection data={data} params={params} airports={airports} />
       </Section>
