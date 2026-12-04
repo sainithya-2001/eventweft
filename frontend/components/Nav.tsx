@@ -8,6 +8,7 @@ const VIEWS = [
   { href: "/evidence", text: "Evidence & Timeline" },
   { href: "/network", text: "Dependency Network" },
   { href: "/validation", text: "Simulation & Validation" },
+  { href: "/trace", text: "Trace a flight" },
 ] as const;
 
 export function Nav() {

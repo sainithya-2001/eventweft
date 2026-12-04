@@ -31,6 +31,33 @@
     "availability_basis": "assumed_at_scheduled_start",
     "position_unknown": false,
     "break_reasons": [],
+    "delay_causes": {
+     "CarrierDelay": {
+      "value": 0,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "WeatherDelay": {
+      "value": 0,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "NASDelay": {
+      "value": 80,
+      "label": "attributed_data",
+      "unit": "minutes"
+     },
+     "SecurityDelay": {
+      "value": 0,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "LateAircraftDelay": {
+      "value": 0,
+      "label": "attributed_data",
+      "unit": "minutes"
+     }
+    },
     "simulated": {
      "no_outage": {
       "sim_start_utc": "2023-01-11T13:58:52Z",
@@ -126,6 +153,33 @@
     "availability_basis": null,
     "position_unknown": false,
     "break_reasons": [],
+    "delay_causes": {
+     "CarrierDelay": {
+      "value": null,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "WeatherDelay": {
+      "value": null,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "NASDelay": {
+      "value": null,
+      "label": "attributed_data",
+      "unit": "minutes"
+     },
+     "SecurityDelay": {
+      "value": null,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "LateAircraftDelay": {
+      "value": null,
+      "label": "attributed_data",
+      "unit": "minutes"
+     }
+    },
     "simulated": {
      "no_outage": null,
      "outage": null
@@ -155,6 +209,33 @@
     "break_reasons": [
      "removed_flight"
     ],
+    "delay_causes": {
+     "CarrierDelay": {
+      "value": 0,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "WeatherDelay": {
+      "value": 0,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "NASDelay": {
+      "value": 17,
+      "label": "attributed_data",
+      "unit": "minutes"
+     },
+     "SecurityDelay": {
+      "value": 0,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "LateAircraftDelay": {
+      "value": 0,
+      "label": "attributed_data",
+      "unit": "minutes"
+     }
+    },
     "simulated": {
      "no_outage": {
       "sim_start_utc": "2023-01-11T17:13:00Z",
@@ -250,6 +331,33 @@
     "availability_basis": null,
     "position_unknown": false,
     "break_reasons": [],
+    "delay_causes": {
+     "CarrierDelay": {
+      "value": null,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "WeatherDelay": {
+      "value": null,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "NASDelay": {
+      "value": null,
+      "label": "attributed_data",
+      "unit": "minutes"
+     },
+     "SecurityDelay": {
+      "value": null,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "LateAircraftDelay": {
+      "value": null,
+      "label": "attributed_data",
+      "unit": "minutes"
+     }
+    },
     "simulated": {
      "no_outage": null,
      "outage": null
@@ -279,6 +387,33 @@
     "break_reasons": [
      "removed_flight"
     ],
+    "delay_causes": {
+     "CarrierDelay": {
+      "value": null,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "WeatherDelay": {
+      "value": null,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "NASDelay": {
+      "value": null,
+      "label": "attributed_data",
+      "unit": "minutes"
+     },
+     "SecurityDelay": {
+      "value": null,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "LateAircraftDelay": {
+      "value": null,
+      "label": "attributed_data",
+      "unit": "minutes"
+     }
+    },
     "simulated": {
      "no_outage": {
       "sim_start_utc": "2023-01-11T21:25:00Z",
@@ -374,6 +509,33 @@
     "availability_basis": "predecessor_end_plus_gap",
     "position_unknown": false,
     "break_reasons": [],
+    "delay_causes": {
+     "CarrierDelay": {
+      "value": null,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "WeatherDelay": {
+      "value": null,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "NASDelay": {
+      "value": null,
+      "label": "attributed_data",
+      "unit": "minutes"
+     },
+     "SecurityDelay": {
+      "value": null,
+      "label": "not_attributed",
+      "unit": "minutes"
+     },
+     "LateAircraftDelay": {
+      "value": null,
+      "label": "attributed_data",
+      "unit": "minutes"
+     }
+    },
     "simulated": {
      "no_outage": {
       "sim_start_utc": "2023-01-12T01:40:39Z",

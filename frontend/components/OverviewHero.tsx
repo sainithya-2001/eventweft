@@ -165,7 +165,7 @@ export function OverviewHero({ hero, date }: { hero: Hero; date: string }) {
 
       <p className="hero-audience">For incident investigators, aviation analysts and journalists who need every number traced to a source.</p>
       <p className="hero-links">
-        <Link href="/network?airport=ATL#details">Follow one flight through the day</Link>
+        <Link href="/trace">Follow one flight through the day</Link>
         <Link href="/validation#what-if">What if the response had been different?</Link>
         <Link href="/evidence">See every source</Link>
       </p>

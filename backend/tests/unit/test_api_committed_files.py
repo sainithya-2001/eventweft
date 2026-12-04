@@ -72,6 +72,34 @@ def test_every_view_is_served_from_committed_files(client: TestClient) -> None:
     ok(client, "/validation")
 
 
+def test_flight_delay_causes_are_the_bts_row_with_the_mechanism_panels_labels(client: TestClient) -> None:
+    """Each flight of an airport carries its five BTS delay-cause minutes, equal to its row in the normalized file."""
+    import pandas as pd
+
+    from eventweft.api.labels import CAUSE_LABELS
+    from eventweft.domains.aviation.adapter import flight_id
+    from eventweft.validation.causes import CAUSE_FIELDS
+
+    frame = pd.read_parquet(REPO_ROOT / "data" / "normalized" / "2023-01-11.parquet")
+    rows = {
+        flight_id(r["FlightDate"], str(r["Reporting_Airline"]).strip(), int(float(r["Flight_Number_Reporting_Airline"])), str(r["Origin"]).strip(), str(r["Dest"]).strip()): r
+        for r in frame.to_dict("records")
+    }
+    jfk = ok(client, f"/incidents/{INCIDENT}/network/airport/JFK")
+    flights = jfk["departures"] + jfk["arrivals"]
+    filled = 0
+    for f in flights:
+        causes = f["delay_causes"]
+        assert list(causes) == list(CAUSE_FIELDS)
+        for name in CAUSE_FIELDS:
+            raw = rows[f["flight_id"]][name]
+            expected = None if raw is None or float(raw) != float(raw) else round(float(raw))
+            assert causes[name] == {"value": expected, "label": CAUSE_LABELS[name], "unit": "minutes"}, (f["flight_id"], name)
+            filled += expected is not None
+    assert {CAUSE_LABELS[n] for n in CAUSE_FIELDS} == {"not_attributed", "attributed_data"}
+    assert filled > 0  # some flights arrived 15 or more minutes late, so BTS filled their cause minutes
+
+
 def test_a_frozen_run_record_comes_from_the_committed_record(client: TestClient) -> None:
     entry = frozen_entries()[0]
     run = ok(client, f"/runs/{entry['outage']['run_id']}")

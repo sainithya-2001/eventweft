@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from "react";
 
-import { formatValue, unitText } from "@/lib/format";
+import { formatMinutesExact, formatValue, unitText } from "@/lib/format";
 import { CHIP_BACKGROUND, chipSpec, LABEL_KEYS, LABELS, type LabelKey } from "@/lib/labels";
 import type { LabelledValue } from "@/lib/types";
 
@@ -29,10 +29,12 @@ interface LabelledProps {
   v: LabelledValue;
   /** Hide the unit text (when a column header already states it). */
   hideUnit?: boolean;
+  /** Minutes of one flight, with the decimals the run stores (two at most), not rounded to whole minutes. */
+  exact?: boolean;
 }
 
-export function Labelled({ v, hideUnit = false }: LabelledProps) {
-  const text = formatValue(v.value, v.unit);
+export function Labelled({ v, hideUnit = false, exact = false }: LabelledProps) {
+  const text = exact ? formatMinutesExact(v.value) : formatValue(v.value, v.unit);
   const unit = hideUnit ? "" : unitText(v.unit);
   const undefinedValue = v.value === null;
   return (
@@ -91,11 +93,11 @@ export function ColumnHeader({ children, label, unit }: { children: ReactNode; l
   );
 }
 
-export function CellValue({ v, column }: { v: LabelledValue; column: string | undefined }) {
+export function CellValue({ v, column, exact = false }: { v: LabelledValue; column: string | undefined; exact?: boolean }) {
   const undefinedValue = v.value === null;
   return (
     <span className="labelled cell-value" data-label={v.label}>
-      <span className={undefinedValue ? "labelled-value labelled-undefined" : "labelled-value"}>{formatValue(v.value, v.unit)}</span>
+      <span className={undefinedValue ? "labelled-value labelled-undefined" : "labelled-value"}>{exact ? formatMinutesExact(v.value) : formatValue(v.value, v.unit)}</span>
       {v.label !== column ? (
         <>
           {" "}

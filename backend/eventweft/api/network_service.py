@@ -13,11 +13,12 @@ from typing import Any
 import pandas as pd
 
 from eventweft.api.context import REGENERATE_RUNS, ApiContext, ArtifactsMissing
-from eventweft.api.labels import MODELLED_COMPONENTS, num
+from eventweft.api.labels import CAUSE_LABELS, MODELLED_COMPONENTS, num
 from eventweft.api.runs_service import default_pair
 from eventweft.domains.aviation import Dependency, Entity
 from eventweft.domains.aviation.adapter import AIRCRAFT_ROTATION, AIRPORT_DEPARTURE_CAPACITY, flight_id
 from eventweft.ingest.timezones import airport_location, airport_location_source
+from eventweft.validation.causes import CAUSE_FIELDS
 from eventweft.validation.flights import delay_seconds, modelled_delay
 
 DATASET_NOTE = "BTS Reporting Carrier On-Time Performance, normalized"
@@ -42,6 +43,17 @@ def _dataset_evidence(ctx: ApiContext) -> list[dict[str, Any]]:
             for name, h in sorted(data.dataset_sha256s.items()) if name.endswith(f"{day}.parquet")]  # fmt: skip
 
 
+def _cause_minutes(value: object) -> int | None:
+    """BTS delay-cause minutes of one flight, or None when BTS left the field empty. A missing value is never read as 0."""
+    if value is None or value is pd.NA or value is pd.NaT:
+        return None
+    try:
+        number = float(str(value))
+    except ValueError:
+        return None
+    return None if number != number else round(number)
+
+
 def observed_index(ctx: ApiContext) -> dict[str, dict[str, Any]]:
     """Flight id to its observed row: times, delay, cancelled, diverted. Built once."""
 
@@ -56,6 +68,7 @@ def observed_index(ctx: ApiContext) -> dict[str, dict[str, Any]]:
                 "sched_arr_utc": _iso(row["sched_arr_utc"]), "actual_arr_utc": _iso(row["actual_arr_utc"]),
                 "delay_s": None if cancelled or diverted else delay_seconds(row["DepDelayMinutes"]),
                 "cancelled": cancelled, "diverted": diverted,
+                "causes": {name: _cause_minutes(row.get(name)) for name in CAUSE_FIELDS},
             }  # fmt: skip
         return out
 
@@ -177,6 +190,9 @@ def _flight_json(ctx: ApiContext, attrs: dict[str, Any]) -> dict[str, Any]:
         "fate": attrs["fate"], "position_status": attrs["position_status"], "position_airport": attrs["position_airport"],
         "availability_basis": attrs["availability_basis"], "position_unknown": attrs["position_unknown"],
         "break_reasons": attrs["break_reasons"],
+        # BTS delay-cause minutes (arrival side; BTS fills them only for flights arriving 15 or more minutes late). Weather, carrier and
+        # security are not_attributed; NAS and late aircraft are attributed_data, as in the Mechanism panel. Empty in BTS: value null.
+        "delay_causes": {name: num(obs["causes"][name], CAUSE_LABELS[name], "minutes") for name in CAUSE_FIELDS},
     }  # fmt: skip
 
 

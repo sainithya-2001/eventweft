@@ -117,7 +117,7 @@ describe("the hero on the page", () => {
     expect(within(card("gap")).getByRole("link", { name: "two official end times" })).toHaveAttribute("href", "/evidence#candidates-title");
     expect([..."share D gap".split(" ")].map((k) => card(k).querySelector(".chip")?.getAttribute("data-label"))).toEqual(["m_over_d", "attributed_data", "modelled"]);
     expect(hero).toHaveTextContent("For incident investigators, aviation analysts and journalists who need every number traced to a source.");
-    expect(within(hero).getByRole("link", { name: "Follow one flight through the day" })).toHaveAttribute("href", "/network?airport=ATL#details");
+    expect(within(hero).getByRole("link", { name: "Follow one flight through the day" })).toHaveAttribute("href", "/trace");
     expect(within(hero).getByRole("link", { name: "What if the response had been different?" })).toHaveAttribute("href", "/validation#what-if");
     expect(within(hero).getByRole("link", { name: "See every source" })).toHaveAttribute("href", "/evidence");
     expect(within(hero).getAllByRole("link").filter((l) => l.closest(".hero-links")).map((l) => l.textContent)).toEqual(["Follow one flight through the day", "What if the response had been different?", "See every source"]);

@@ -1624,3 +1624,305 @@ a:hover .strands-dot {
   overflow-wrap: anywhere;
   word-break: break-all;
 }
+
+/* --- Trace a flight (/trace) --- */
+.trace-intro h1 {
+  margin-top: 0;
+}
+.trace-picker {
+  margin-top: 1rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 0.75rem;
+}
+.trace-picker h2 {
+  font-size: 0.95rem;
+}
+.trace-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 0.75rem;
+}
+.trace-form label {
+  flex: 0 0 auto;
+}
+.trace-form select {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-raised);
+  border: 1px solid var(--panel-edge);
+  border-radius: 3px;
+  padding: 0.25rem 0.4rem;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 12rem;
+}
+.trace-form button {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-raised);
+  border: 1px solid var(--panel-edge);
+  border-radius: 3px;
+  padding: 0.25rem 0.7rem;
+  cursor: pointer;
+}
+.trace-index ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+.trace-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: trace-step;
+}
+.trace-step {
+  position: relative;
+  counter-increment: trace-step;
+  min-width: 0;
+}
+.trace-step h2::before {
+  content: counter(trace-step);
+  display: inline-block;
+  margin-right: 0.6rem;
+  min-width: 1.6rem;
+  padding: 0 0.4rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  color: var(--bg);
+  background: var(--orange);
+  border-radius: 3px;
+}
+.trace-next {
+  margin: 1rem 0 0;
+}
+.trace-readings {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+.trace-reading {
+  border-left: 3px solid var(--panel-edge);
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  margin: 0 0 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.trace-reading-selected {
+  border-left-color: var(--orange);
+}
+.trace-reading p {
+  margin: 0 0 0.25rem;
+}
+.quote {
+  margin: 0.25rem 0;
+  padding: 0;
+}
+.ident {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.trace-rule li {
+  margin: 0.25rem 0;
+}
+.trace-figure {
+  margin: 0.75rem 0 0;
+}
+.trace-timeline {
+  min-width: 56rem; /* inside .canvas-wrap, which scrolls: the page itself never overflows */
+  padding-right: 2rem; /* room for the last hour label, which is centred on the axis end */
+  font-size: 0.75rem;
+}
+.trace-row {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+.trace-lane-name {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.trace-track {
+  position: relative;
+  display: block;
+  height: 2rem;
+  background: var(--bg-raised);
+  border-radius: 3px;
+}
+.trace-axis .trace-track {
+  height: 1.25rem;
+  background: none;
+}
+.trace-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.trace-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(195, 204, 218, 0.22);
+  border-left: 1px dashed rgba(195, 204, 218, 0.7);
+  border-right: 1px dashed rgba(195, 204, 218, 0.7);
+}
+.trace-leg {
+  position: absolute;
+  top: 0.3rem;
+  bottom: 0.3rem;
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0 0.25rem;
+  line-height: 1.4rem;
+  border-radius: 3px;
+  color: var(--bg);
+  background: #7d8aa6;
+  font-size: 0.7rem;
+}
+.trace-leg-observed {
+  background: #5ee7f7; /* the observed label colour */
+}
+.trace-leg-sim_no_outage {
+  background: #c4b5ff; /* the modelled label colour */
+}
+.trace-leg-sim_outage {
+  background: #ffa45c; /* the attributed (model) label colour */
+}
+.trace-leg-this {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+  font-weight: 700;
+}
+.trace-key {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.7rem;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+.trace-key-this {
+  background: #7d8aa6;
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+.trace-key-band {
+  background: rgba(195, 204, 218, 0.35);
+  border: 1px dashed rgba(195, 204, 218, 0.7);
+}
+.trace-row-this th,
+.trace-row-this td {
+  background: rgba(255, 138, 61, 0.1);
+}
+.trace-bars {
+  margin: 0.75rem 0;
+}
+.trace-bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+.trace-bar-name {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.trace-bar {
+  display: flex;
+  height: 1.6rem;
+  background: var(--bg-raised);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.trace-seg {
+  display: block;
+  height: 100%;
+  min-width: 0;
+}
+.trace-seg-pre_t0_backlog {
+  background: #8b95a8;
+}
+.trace-seg-rotation_wait {
+  background: #6ea8ff;
+}
+.trace-seg-outage_hold {
+  background: #ff8a3d;
+}
+.trace-seg-capacity_queue {
+  background: #6ee7b0;
+}
+.trace-legend {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+.trace-legend li {
+  margin: 0.2rem 0;
+  overflow-wrap: anywhere;
+}
+.trace-swatch {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+.trace-components td,
+.trace-components th,
+.trace-actuals td,
+.trace-actuals th {
+  white-space: nowrap;
+}
+.trace-closing {
+  font-size: 1.05rem;
+  margin-top: 0;
+}
+
+.trace-leg-next {
+  outline: 2px dashed var(--amber);
+  outline-offset: 1px;
+}
+.trace-key-next {
+  background: #5ee7f7;
+  outline: 2px dashed var(--amber);
+  outline-offset: 1px;
+}
+.trace-track-flag {
+  background: none;
+  height: 2.25rem;
+}
+.trace-flag {
+  position: absolute;
+  top: 0.15rem;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  white-space: nowrap;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--amber);
+  border-radius: 3px;
+  background: var(--bg-raised);
+  font-size: 0.75rem;
+}
+.trace-flag-end {
+  transform: translateX(-100%);
+}
+.trace-row-next th,
+.trace-row-next td {
+  background: rgba(245, 185, 66, 0.1);
+}
+.trace-causes td,
+.trace-causes th {
+  white-space: nowrap;
+}

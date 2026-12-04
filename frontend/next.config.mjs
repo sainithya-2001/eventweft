@@ -10,6 +10,7 @@ const nextConfig = {
     "/evidence": SNAPSHOT,
     "/network": SNAPSHOT,
     "/validation": SNAPSHOT,
+    "/trace": SNAPSHOT,
   },
 };
 

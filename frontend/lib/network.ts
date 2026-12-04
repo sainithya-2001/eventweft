@@ -92,6 +92,8 @@ export interface Flight {
   availability_basis: string | null;
   position_unknown: boolean;
   break_reasons: string[];
+  /** BTS delay-cause minutes by field name (CarrierDelay, WeatherDelay, NASDelay, SecurityDelay, LateAircraftDelay); a value is null when BTS left it empty. Absent in older recordings. */
+  delay_causes?: Record<string, LabelledValue>;
   simulated?: { no_outage: Simulated | null; outage: Simulated | null };
 }
 

@@ -49,6 +49,17 @@ export function formatValue(value: number | null | undefined, unit: string | und
   return signed(twoDecimals.format(value));
 }
 
+const exactMinutes = new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+/**
+ * Minutes of one flight, with the two decimals the run stores (trailing zeros dropped). `formatValue` rounds minutes to
+ * whole numbers, which suits totals but would make one flight's four components look as if they do not add up.
+ */
+export function formatMinutesExact(value: number | null | undefined): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return UNDEFINED_TEXT;
+  return signed(exactMinutes.format(value));
+}
+
 /** "2023-01-11 12:15Z" from an ISO UTC timestamp. */
 export function formatUtc(iso: string): string {
   const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::\d{2})?Z$/.exec(iso);
