@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "eventweft": {
+            "command": "C:\\Projects\\eventweft\\backend\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "eventweft.mcp"],
+      "env": {},
+      "disabled": false,
+      "autoApprove": ["list_claims", "get_claim", "find_conflicts", "get_timeline", "get_ground_stop_candidates",
+                      "get_validation_summary", "compare_response_variants", "get_airport", "get_tail",
+                      "verify_frozen_run", "explain_label"]
+    }
+  }
+}
