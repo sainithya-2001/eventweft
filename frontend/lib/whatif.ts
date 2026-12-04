@@ -30,10 +30,12 @@ function windowsOf(r: ValidationSummary): Window[] {
 export interface WhatIfCard {
   variant: string;
   kind: "earlier_lift" | "staggered_release" | "other";
-  /** Plain-language description, as parts so the number in it can carry its chip. */
-  before: string;
+  /** Plain-language title, with no number in it (numbers carry chips, and chips stay out of headings). */
+  title: string;
+  /** The first body line, around the labelled minutes: "Lifted " 17 min " earlier than the baseline." */
+  bodyBefore: string;
   minutes: LabelledValue | null;
-  after: string;
+  bodyAfter: string;
   /** The UTC time the description names, shown as a <time>. */
   time: string | null;
   timeNote: string;
@@ -80,7 +82,7 @@ export function whatIfOf(records: ValidationSummary[], incident: Incident | null
     const M = r.positions.included.headline[METRIC].M;
     const diff = baseM.value === null || M.value === null ? null : baseM.value - M.value;
     const card: WhatIfCard = {
-      variant: r.variant, kind: "other", before: r.description ?? r.variant, minutes: null, after: "", time: null, timeNote: "",
+      variant: r.variant, kind: "other", title: r.description ?? r.variant, bodyBefore: "", minutes: null, bodyAfter: "", time: null, timeNote: "",
       M,
       difference: { value: diff, label: "modelled", unit: "minutes" },
       differenceShare: { value: diff === null || !baseM.value ? null : diff / baseM.value, label: "modelled", unit: BASELINE_SHARE_UNIT },
@@ -96,9 +98,10 @@ export function whatIfOf(records: ValidationSummary[], incident: Incident | null
       // the minutes come from the two candidate end times when both are known, else from the windows
       const minutes = candidate && selectedEnd ? Math.round((ms(selectedEnd) - ms(candidate.end!.model_reading_utc)) / MINUTE) : earlier;
       card.kind = minutes > 0 ? "earlier_lift" : "other";
-      card.before = "Stop lifted ";
+      card.title = minutes > 0 ? "Stop lifted earlier" : "Stop lifted later";
+      card.bodyBefore = "Lifted ";
       card.minutes = { value: Math.abs(minutes), label: "modelled", unit: "minutes" };
-      card.after = minutes > 0 ? " earlier" : " later";
+      card.bodyAfter = minutes > 0 ? " earlier than the baseline." : " later than the baseline.";
       card.time = end;
       card.timeNote = candidate ? `the ${candidate.label.replace(/^S\d+\s+/, "").replace(/statements$/i, "statement")} time` : "";
       if (minutes > 0 && diff !== null) card.perMinute = { value: Math.round(diff / minutes / 100) * 100, label: "modelled", unit: "minutes" };
@@ -109,9 +112,10 @@ export function whatIfOf(records: ValidationSummary[], incident: Incident | null
       const codes = inDescriptionOrder(early.airport_codes!, r.description);
       const minutes = rest ? Math.round((ms(rest.end_utc) - ms(early.end_utc)) / MINUTE) : null;
       card.kind = "staggered_release";
-      card.before = `${joinAnd(codes)} released `;
+      card.title = `${joinAnd(codes)} released before the other airports`;
+      card.bodyBefore = "Released ";
       card.minutes = minutes === null ? null : { value: minutes, label: "modelled", unit: "minutes" };
-      card.after = " before the other airports";
+      card.bodyAfter = " before the other airports.";
       card.time = early.end_utc;
       card.timeNote = "";
     }

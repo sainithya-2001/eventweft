@@ -90,8 +90,16 @@ describe("the hero on the page", () => {
     const hero = await renderOverview();
     const overview = hero.closest(".overview")!;
     expect(overview.firstElementChild).toBe(hero);
-    expect(hero.compareDocumentPosition(screen.getByRole("heading", { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(within(hero).getByRole("heading", { level: 2 })).toHaveTextContent("January 11, 2023: the FAA stopped every domestic departure.");
+    // heading order: the hero headline is the page's only h1, and the incident title follows it as an h2
+    const h1s = screen.getAllByRole("heading", { level: 1 });
+    expect(h1s).toHaveLength(1);
+    expect(hero.contains(h1s[0]!)).toBe(true);
+    expect(h1s[0]).toHaveTextContent("January 11, 2023: the FAA stopped every domestic departure.");
+    const title = overview.querySelector("h2.incident-title")!;
+    expect(title).toHaveTextContent("FAA NOTAM outage and nationwide ground stop, January 11, 2023");
+    expect(h1s[0]!.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // no label chip inside any heading of the hero
+    expect(hero.querySelectorAll("h1 .chip, h2 .chip, h3 .chip")).toHaveLength(0);
   });
 
   it("states the duration from the selected times, and the three findings with their chips", async () => {
@@ -105,7 +113,8 @@ describe("the hero on the page", () => {
     expect(card("D")).toHaveTextContent(`${Math.round(totals.D.value!).toLocaleString("en-US")} min`);
     expect(card("D")).toHaveTextContent("extra delay compared with four normal Wednesdays");
     expect(card("gap")).toHaveTextContent("17 min");
-    expect(card("gap")).toHaveTextContent("between two official end times");
+    expect(card("gap").querySelectorAll("p")[1]).toHaveTextContent(/^between the two official end times, both run as model inputs$/);
+    expect(within(card("gap")).getByRole("link", { name: "two official end times" })).toHaveAttribute("href", "/evidence#candidates-title");
     expect([..."share D gap".split(" ")].map((k) => card(k).querySelector(".chip")?.getAttribute("data-label"))).toEqual(["m_over_d", "attributed_data", "modelled"]);
     expect(hero).toHaveTextContent("For incident investigators, aviation analysts and journalists who need every number traced to a source.");
     expect(within(hero).getByRole("link", { name: "Follow one flight through the day" })).toHaveAttribute("href", "/network?airport=ATL#details");
@@ -146,8 +155,32 @@ describe("the hero on the page", () => {
     expect([...svg.querySelectorAll("[data-stitch]")].map((s) => s.getAttribute("data-stitch"))).toEqual(["2023-01-11T12:15:00Z", "2023-01-11T13:50:00Z", "2023-01-11T14:07:00Z"]);
     expect(hero.querySelector('[data-conflict="end"]')).toHaveTextContent("The sources disagree on the end: 13:50Z vs 14:07Z (C02, C04). The model uses 14:07Z.");
     expect(svg.getAttribute("aria-label")).toMatch(/^The day on one UTC axis/);
+    expect(svg.getAttribute("aria-label")).toContain("Hours before the summary window opens at 12:00Z are hatched: they are outside the model.");
     expect(hero.querySelector("details summary")).toHaveTextContent("The figure as tables");
     expect(hero.querySelectorAll("table.strands-hours tbody tr")).toHaveLength(DETAIL.positions.included.hourly_network.length);
+  });
+});
+
+describe("the hours before the summary window", () => {
+  it("are shaded across all four lanes, from the axis start to the window start, and named in the legend", async () => {
+    widthIs(1024);
+    const hero = await renderOverview();
+    const svg = hero.querySelector<SVGSVGElement>("svg.strands-canvas")!;
+    const shade = svg.querySelector<SVGRectElement>('rect[data-region="before-window"]')!;
+    expect(shade).not.toBeNull();
+    expect(shade.getAttribute("fill")).toBe("url(#strands-outside-model)");
+    expect(svg.querySelector("pattern#strands-outside-model")).not.toBeNull();
+    // the same axis as the figure: 116 px for the lane names and 8 px on the right at this width
+    const f = heroOf(INCIDENT, CLAIMS, TIMELINE, BASELINE, DETAIL)!.figure!;
+    const plotW = 1024 - 116 - 8;
+    const at = (iso: string) => 116 + ((ms(iso) - f.t0) / (f.t1 - f.t0)) * plotW;
+    expect(Number(shade.getAttribute("x"))).toBe(116);
+    expect(Number(shade.getAttribute("x")) + Number(shade.getAttribute("width"))).toBeCloseTo(at(DETAIL.summary_window_utc.start), 6);
+    expect(f.windowStart).toBe(DETAIL.summary_window_utc.start);
+    // it spans all four lanes, like the ground-stop band
+    const band = svg.querySelector<SVGRectElement>("rect.strands-band")!;
+    expect([shade.getAttribute("y"), shade.getAttribute("height")]).toEqual([band.getAttribute("y"), band.getAttribute("height")]);
+    expect(hero.querySelector('[data-legend="before-window"]')).toHaveTextContent("Before the summary window (12:00Z): outside the model");
   });
 });
 

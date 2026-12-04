@@ -42,6 +42,8 @@ export interface HeroFigure {
   /** Timeline events outside the axis, listed beside the figure instead of drawn. */
   outside: HeroEvent[];
   band: { start: string; end: string };
+  /** The summary window's start: hours before it are drawn but are outside the model. */
+  windowStart: string;
   /** Candidate boundary readings that a timeline claim states: where the evidence lane is stitched to the data. */
   stitches: { time: string; claimIds: string[] }[];
   conflict: { boundary: "start" | "end"; times: string[]; claimIds: string[] } | null;
@@ -129,6 +131,7 @@ function figureOf(incident: Incident, timeline: TimelineEvent[], detail: Detail,
     events: sorted.filter(inside).map(toEvent),
     outside: sorted.filter((e) => !inside(e)).map(toEvent),
     band,
+    windowStart: detail.summary_window_utc.start,
     stitches: [...stitchMap].map(([time, claimIds]) => ({ time, claimIds })).sort((a, b) => ms(a.time) - ms(b.time)),
     conflict: conflict
       ? {

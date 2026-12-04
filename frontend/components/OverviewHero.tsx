@@ -31,6 +31,7 @@ function figureLabel(figure: HeroFigure): string {
     `${figure.events.length} timeline claims as dots, hourly D (attributed, data), hourly M (attributed, model) and hourly R (residual) as bars. ` +
     `The selected ground stop, ${formatUtcTime(figure.band.start)} to ${formatUtcTime(figure.band.end)}, is shaded, and dashed lines join the claims that state an order or lift time ` +
     `(${figure.stitches.map((s) => formatUtcTime(s.time)).join(", ")}) to the data. D peaks in the hour from ${formatUtcTime(peakD.hour)}. ` +
+    `Hours before the summary window opens at ${formatUtcTime(figure.windowStart)} are hatched: they are outside the model. ` +
     "Every value is in the tables below the figure."
   );
 }
@@ -94,9 +95,9 @@ export function OverviewHero({ hero, date }: { hero: Hero; date: string }) {
   const f = hero.figure;
   return (
     <section className="panel hero" aria-labelledby="hero-title" data-testid="hero">
-      <h2 id="hero-title" className="hero-title">
+      <h1 id="hero-title" className="hero-title">
         <time dateTime={date}>{headlineDate(date)}</time>: the FAA stopped every domestic departure.
-      </h2>
+      </h1>
       <p className="hero-sub">
         For <LabelledText label="modelled">{hero.duration.text}</LabelledText>, from <Time iso={hero.start} /> (<Time iso={hero.start} eastern />) to{" "}
         <Time iso={hero.end} /> (<Time iso={hero.end} eastern />): the selected, assumed reading of the sources.
@@ -114,6 +115,7 @@ export function OverviewHero({ hero, date }: { hero: Hero; date: string }) {
               <li><span className="legend-line" style={{ background: LABELS.attributed_data.colour }} data-key="D" /> Flight data: hourly D <LabelChip label="attributed_data" /></li>
               <li><span className="legend-line" style={{ background: LABELS.attributed_model.colour }} data-key="M" /> Model: hourly M <LabelChip label="attributed_model" /></li>
               <li><span className="strands-key strands-key-bar" style={{ background: LABELS.residual.colour }} data-key="R" /> Error: hourly R, the part not reproduced <LabelChip label="residual" /></li>
+              <li data-legend="before-window"><span className="legend-hatch" /> Before the summary window (<time dateTime={f.windowStart}>{formatUtcTime(f.windowStart)}</time>): outside the model</li>
               <li><span className="legend-band strands-key-band" /> Selected ground stop; dashed lines: claims that state an order or lift time</li>
             </ul>
             {f.conflict ? (
@@ -154,7 +156,9 @@ export function OverviewHero({ hero, date }: { hero: Hero; date: string }) {
         {hero.gap ? (
           <li className="hero-card" data-card="gap">
             <p className="hero-card-value"><Labelled v={hero.gap} /></p>
-            <p>between two official end times</p>
+            <p>
+              between the <Link href="/evidence#candidates-title">two official end times</Link>, both run as model inputs
+            </p>
           </li>
         ) : null}
       </ul>

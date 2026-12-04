@@ -77,7 +77,7 @@ describe("What-if numbers", () => {
     const rest = windows.find((x) => !x.airport_codes)!;
     expect(st.minutes!.value).toBe((ms(rest.end_utc) - ms(early.end_utc)) / 60_000);
     expect(st.minutes!.value).toBe(52);
-    expect(st.before).toBe("EWR and ATL released "); // the config's order, as the variant's description gives it
+    expect(st.title).toBe("EWR and ATL released before the other airports"); // the config's order, as the variant's description gives it
   });
 });
 
@@ -93,13 +93,23 @@ describe("What-if on the page", () => {
   it("states each card in plain language with every number labelled", async () => {
     const s = await renderValidation();
     const s2 = s.querySelector<HTMLElement>('[data-what-if="ground_stop_S2"]')!;
-    expect(s2.querySelector("h3")).toHaveTextContent("Stop lifted 17 minutes modelled earlier (13:50Z, the FAA statement time)");
+    expect(s2.querySelector("h3")!.textContent!.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ ([,)])/g, "$1").trim()).toBe(
+      "Stop lifted earlier (13:50Z, the FAA statement time)",
+    );
+    expect(s2.querySelector('[data-field="shift"]')).toHaveTextContent("Lifted 17 min modelled earlier than the baseline.");
+    expect(s2.querySelector('[data-field="shift"] .chip')?.getAttribute("data-label")).toBe("modelled");
     const diff = M("baseline").value! - M("ground_stop_S2").value!;
     expect(s2.querySelector('[data-field="difference"]')).toHaveTextContent(`${Math.round(diff).toLocaleString("en-US")} min modelled`);
     expect(s2.querySelector('[data-field="difference"]')).toHaveTextContent("less modelled excess delay than the baseline");
     expect(s2.querySelector('[data-field="per-minute"]')).toHaveTextContent(`≈ ${(Math.round(diff / 17 / 100) * 100).toLocaleString("en-US")} modelled modelled delay minutes per minute of ground stop`);
     const st = s.querySelector<HTMLElement>('[data-what-if="staggered_ewr_atl"]')!;
-    expect(st.querySelector("h3")).toHaveTextContent("EWR and ATL released 52 minutes modelled before the other airports");
+    expect(st.querySelector("h3")!.textContent!.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ ([,)])/g, "$1").trim()).toBe(
+      "EWR and ATL released before the other airports (13:15Z)",
+    );
+    expect(st.querySelector('[data-field="shift"]')).toHaveTextContent("Released 52 min modelled before the other airports.");
+    // card titles are plain text: no number and no chip inside any heading
+    expect(s.querySelectorAll("h2 .chip, h3 .chip")).toHaveLength(0);
+    for (const h of s.querySelectorAll("h3")) expect(h.textContent!.replace(/\d{2}:\d{2}Z/g, "")).not.toMatch(/\d/);
     expect(s.querySelectorAll("[data-what-if]")).toHaveLength(2);
     expect(s.querySelector('[data-field="caveat"]')).toHaveTextContent(
       "Modelled values. The baseline model reproduces 80% M ÷ D of the observed excess (M ÷ D), so differences are estimates of direction and scale.",

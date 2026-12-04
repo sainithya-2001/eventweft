@@ -2,14 +2,9 @@
  * "What if?": the frozen runs of a different response, each compared with the baseline using the same model. Every
  * value is modelled and carries its chip; the wording says "modelled", never "caused" (evidence-integrity steering).
  */
-import { Labelled, LabelledText } from "@/components/Labelled";
+import { Labelled } from "@/components/Labelled";
 import { formatEastern, formatUtcTime } from "@/lib/format";
 import type { WhatIf, WhatIfCard } from "@/lib/whatif";
-
-function Minutes({ v }: { v: WhatIfCard["minutes"] }) {
-  if (!v) return null;
-  return <LabelledText label={v.label}>{`${v.value} minutes`}</LabelledText>;
-}
 
 function Card({ card }: { card: WhatIfCard }) {
   const diff = card.difference.value;
@@ -18,9 +13,7 @@ function Card({ card }: { card: WhatIfCard }) {
   return (
     <li className="what-if-card" data-what-if={card.variant}>
       <h3 className="what-if-title">
-        {card.before}
-        <Minutes v={card.minutes} />
-        {card.after}
+        {card.title}
         {card.time ? (
           <>
             {" "}(<time dateTime={card.time} title={formatEastern(card.time)}>{formatUtcTime(card.time)}</time>
@@ -29,6 +22,13 @@ function Card({ card }: { card: WhatIfCard }) {
         ) : null}
       </h3>
       <p className="muted small"><code>{card.variant}</code></p>
+      {card.minutes ? (
+        <p className="what-if-shift" data-field="shift">
+          {card.bodyBefore}
+          <Labelled v={card.minutes} />
+          {card.bodyAfter}
+        </p>
+      ) : null}
       <p className="what-if-m" data-field="M">M in this variant: <Labelled v={card.M} /></p>
       <p className="what-if-diff" data-field="difference">
         <Labelled v={abs(card.difference)} /> (<Labelled v={abs(card.differenceShare)} />) {less ? "less" : "more"} modelled excess delay than the baseline

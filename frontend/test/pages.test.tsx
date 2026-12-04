@@ -86,7 +86,8 @@ for (const mode of ["api", "snapshot"] as const) {
 
     it("Overview", async () => {
       await page(import("@/app/page"));
-      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("FAA NOTAM outage and nationwide ground stop, January 11, 2023");
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("January 11, 2023: the FAA stopped every domestic departure.");
+      expect(document.querySelector("h2.incident-title")).toHaveTextContent("FAA NOTAM outage and nationwide ground stop, January 11, 2023");
       expect(document.querySelector(".baseline table.headline")).not.toBeNull();
       expect(screen.queryByRole("alert")).toBeNull();
       expect(unlabelledValues(document.body)).toEqual([]);

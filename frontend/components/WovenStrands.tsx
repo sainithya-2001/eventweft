@@ -89,6 +89,7 @@ export function WovenStrands({ figure, label }: { figure: HeroFigure; label: str
   const ticks: number[] = [];
   for (let t = Math.ceil(figure.t0 / (step * HOUR)) * step * HOUR; t <= figure.t1; t += step * HOUR) ticks.push(t);
 
+  const preWindowX = Math.min(left + plotW, x(figure.windowStart));
   const bandX = x(figure.band.start);
   const bandW = Math.max(2, x(figure.band.end) - bandX);
   const barW = Math.max(1.5, (plotW / span) * 0.6);
@@ -98,6 +99,17 @@ export function WovenStrands({ figure, label }: { figure: HeroFigure; label: str
   return (
     <div className="strands" ref={ref}>
       <svg className="strands-canvas" viewBox={`0 0 ${width} ${height}`} role="group" aria-label={label} data-width={width}>
+        <defs>
+          <pattern id="strands-outside-model" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" className="hatch" />
+          </pattern>
+        </defs>
+        {/* the hours before the summary window: drawn, but outside the model */}
+        {preWindowX > left ? (
+          <rect data-region="before-window" x={left} y={laneTop(0) - 4} width={preWindowX - left} height={laneTop(lanes.length) - gap - laneTop(0) + 8} fill="url(#strands-outside-model)" className="outside-model">
+            <title>{`Before the summary window (${formatUtcTime(figure.windowStart)}): outside the model`}</title>
+          </rect>
+        ) : null}
         <rect className="strands-band" data-band={`${figure.band.start}/${figure.band.end}`} x={bandX} y={laneTop(0) - 4} width={bandW} height={laneTop(lanes.length) - gap - laneTop(0) + 8}>
           <title>{`Selected ground stop ${formatUtcTime(figure.band.start)} to ${formatUtcTime(figure.band.end)}`}</title>
         </rect>

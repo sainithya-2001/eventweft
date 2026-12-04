@@ -3,52 +3,29 @@
  * declared variants, the key sources and events, and links to the other views.
  */
 import Link from "next/link";
+import type { ReactElement } from "react";
 
 import { BaselineHeadline } from "@/components/BaselineHeadline";
 import { OverviewHero } from "@/components/OverviewHero";
-import { CellValue, ColumnHeader, Labelled, LabelLegend } from "@/components/Labelled";
+import { CellValue, ColumnHeader, LabelLegend } from "@/components/Labelled";
 import { Result } from "@/components/Notice";
 import { Timeline } from "@/components/Timeline";
 import { formatEastern, formatLongDate, formatShortUtc, formatUtcTime } from "@/lib/format";
-import { baselineOf, neverRecovered, reproducedShare } from "@/lib/headline";
+import { baselineOf } from "@/lib/headline";
 import { heroOf, orderSources } from "@/lib/hero";
 import { columnLabelOf } from "@/lib/labels";
-import type { ApiResult } from "@/lib/api";
 import type { OverviewData } from "@/lib/overview";
 import { METRIC_NAMES, type Incident, type Source, type ValidationList, type ValidationSummary } from "@/lib/types";
 
-/** "The frozen model reproduces X% of the observed excess delay after the ground stop (M … vs D … min, E …%). …" */
-function ResultBanner({ incident, validation }: { incident: Incident; validation: ValidationList }) {
-  const baseline = baselineOf(validation.records);
-  if (!baseline) return null;
-  const position = baseline.positions.included;
-  const h = position.headline.total_excess_departure_delay_minutes;
-  const end = incident.summary_window_utc?.end;
-  const model = incident.config_state === "frozen" ? "The frozen model" : "The model";
-  return (
-    <p className="result-banner" data-testid="result-banner">
-      {model} reproduces <Labelled v={reproducedShare(position)} hideUnit /> of the observed excess delay after the ground stop{" "}
-      <span className="nowrap">
-        (M <Labelled v={h.M} />
-      </span>{" "}
-      vs D <Labelled v={h.D} />, E <Labelled v={h.percentage_error} hideUnit />).{" "}
-      {neverRecovered(position) ? (
-        <>Not recovered by {end ? formatUtcTime(end) : "the end of the summary window"}.</>
-      ) : (
-        <>See the recovery hours below.</>
-      )}
-    </p>
-  );
-}
-
-function IncidentHeader({ incident, validation }: { incident: Incident; validation: ApiResult<ValidationList> }) {
+/** The incident's facts. Its title is the page's h1 only when there is no hero above it (the hero needs a validation record). */
+function IncidentHeader({ incident, titleLevel }: { incident: Incident; titleLevel: 1 | 2 }) {
+  const Title = titleLevel === 1 ? "h1" : "h2";
   const window = incident.summary_window_utc;
   const sel = incident.ground_stop.selected;
   return (
     <header className="panel incident-header">
       <p className="eyebrow">Incident {incident.id}</p>
-      <h1>{incident.title}</h1>
-      {validation.kind === "ok" ? <ResultBanner incident={incident} validation={validation.data} /> : null}
+      <Title className="incident-title">{incident.title}</Title>
       <dl className="facts">
         <div>
           <dt>Date</dt>
@@ -178,7 +155,7 @@ function SourceList({ sources }: { sources: Source[] }) {
   );
 }
 
-function Hero({ data }: { data: OverviewData }) {
+function Hero({ data }: { data: OverviewData }): ReactElement | null {
   if (data.incident.kind !== "ok" || data.validation.kind !== "ok") return null;
   const baseline = baselineOf(data.validation.data.records);
   if (!baseline) return null;
@@ -194,10 +171,11 @@ function Hero({ data }: { data: OverviewData }) {
 }
 
 export function OverviewView({ data }: { data: OverviewData }) {
+  const hero = Hero({ data });
   return (
     <div className="overview">
-      <Hero data={data} />
-      <Result result={data.incident} ok={(incident) => <IncidentHeader incident={incident} validation={data.validation} />} />
+      {hero}
+      <Result result={data.incident} ok={(incident) => <IncidentHeader incident={incident} titleLevel={hero ? 2 : 1} />} />
 
       <section className="panel" aria-labelledby="headline-title">
         <h2 id="headline-title">Baseline validation: modelled against observed excess</h2>

@@ -38,7 +38,11 @@ function showTreatment(name: "All flights" | "Excluding position-unknown") {
 describe("Incident Overview from the recorded API", () => {
   it("shows the incident title, date, the short window with the ISO range in a tooltip, and the selected ground stop", async () => {
     await renderOverview();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("FAA NOTAM outage and nationwide ground stop, January 11, 2023");
+    // the hero headline is the page's h1; the incident title follows as an h2
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("January 11, 2023: the FAA stopped every domestic departure.");
+    const title = document.querySelector(".incident-title")!;
+    expect(title.tagName).toBe("H2");
+    expect(title).toHaveTextContent("FAA NOTAM outage and nationwide ground stop, January 11, 2023");
     expect(screen.getByText("Wednesday, January 11, 2023")).toBeInTheDocument();
     const window = screen.getByTestId("summary-window");
     expect(window).toHaveTextContent("Jan 11 12:00Z \u2192 Jan 12 04:00Z");
@@ -48,30 +52,18 @@ describe("Incident Overview from the recorded API", () => {
     expect(document.body).toHaveTextContent("Only source giving both order and lift times");
   });
 
-  it("puts a one-line result under the title, every number through the label component", async () => {
+  it("no longer repeats the result under the title (the hero states it), and keeps the facts and notes", async () => {
     await renderOverview();
-    const banner = screen.getByTestId("result-banner");
-    expect(banner.previousElementSibling?.tagName).toBe("H1");
-    const withoutChips = banner.cloneNode(true) as HTMLElement;
-    withoutChips.querySelectorAll(".chip").forEach((el) => el.remove());
-    const sentence = withoutChips.textContent!.replace(/\s+/g, " ").replace(/\s+([),.])/g, "$1").trim();
-    expect(sentence).toBe(
-      "The frozen model reproduces 80% of the observed excess delay after the ground stop (M 620,697 min vs D 771,688 min, E \u221219.6%). Not recovered by 04:00Z.",
-    );
-    const labelled = [...banner.querySelectorAll<HTMLElement>(".labelled")];
-    expect(labelled.map((el) => el.getAttribute("data-label"))).toEqual(["m_over_d", "attributed_model", "attributed_data", "residual"]);
-    const share = within(banner).getByText("M \u00f7 D");
+    expect(screen.queryByTestId("result-banner")).toBeNull();
+    const header = document.querySelector<HTMLElement>(".incident-header")!;
+    expect(header).not.toHaveTextContent("reproduces");
+    expect([...header.querySelectorAll("dt")].map((d) => d.textContent)).toEqual(["Date", "Summary window (UTC)", "Selected ground stop (UTC)", "Configuration"]);
+    expect(header).toHaveTextContent("Why these times: Only source giving both order and lift times");
+    expect(header).toHaveTextContent("Observed excess before the window opens (the overnight NOTAM failure) is outside the modelled window");
+    // the share M \u00f7 D is still on the page, once, in the hero
+    const share = within(screen.getByTestId("hero")).getByText("M \u00f7 D");
     expect(share).toHaveAttribute("title", "share of observed excess reproduced by the model");
     expect(share.closest(".labelled")).toHaveTextContent("80%");
-    expect(within(banner).getAllByText("attributed (model)")).toHaveLength(1);
-    const keep = banner.querySelector(".nowrap")!;
-    expect(keep).toHaveTextContent(/^\(M 620,697 min attributed \(model\)$/); // "(M 620,697 min" stays on one line
-    expect(within(banner).getByText("attributed (data)")).toBeInTheDocument();
-    expect(within(banner).getByText("residual")).toBeInTheDocument();
-    // no digit in the banner sits outside a labelled value, except the window end time
-    const bare = banner.cloneNode(true) as HTMLElement;
-    bare.querySelectorAll(".labelled").forEach((el) => el.remove());
-    expect(bare.textContent!.replace("04:00Z", "")).not.toMatch(/\d/);
   });
 
   it("lists every key source with its type and a safe external link", async () => {
@@ -204,7 +196,6 @@ describe("Incident Overview from the recorded API", () => {
     expect(recovery.querySelectorAll("[data-key]")).toHaveLength(4);
     expect(recovery.querySelector('[data-key="D_raw"]')).toHaveTextContent("22:00Z");
     expect(recovery.querySelector('[data-key="M_raw"]')).toHaveTextContent("not recovered within summary window");
-    expect(screen.getByTestId("result-banner")).not.toHaveTextContent("Not recovered by");
   });
 
   it("lists all six variants in the API's fixed order, not only the baseline", async () => {
@@ -245,7 +236,9 @@ describe("missing artifacts and API failures", () => {
     expect(within(notice).getByText("python -m eventweft.runs.regenerate").tagName).toBe("CODE");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByTestId("result-banner")).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("FAA NOTAM outage"); // the other sections still render
+    // no validation record, so no hero: the incident title is the page's h1, and the other sections still render
+    expect(screen.queryByTestId("hero")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("FAA NOTAM outage");
     expect(document.querySelectorAll("[data-source]").length).toBeGreaterThan(0);
   });
 
