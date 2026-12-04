@@ -15,7 +15,7 @@ python ../scripts/export_static_snapshot.py
 ```
 
 The script runs `python -m eventweft.runs.regenerate` first if the run artifacts are missing. It prints the size by
-kind and writes nothing if the snapshot is over 30 MB (`--max-mb`). The current snapshot is 8,221 files plus the manifest, 15.0 MB.
+kind and writes nothing if the snapshot is over 30 MB (`--max-mb`). The current snapshot is 8,221 files plus the manifest, 15.78 MB.
 
 ## Steps
 

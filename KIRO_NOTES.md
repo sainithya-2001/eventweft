@@ -175,6 +175,12 @@ comment lines only. `config_hash()` drops comments, so the hash stayed
 `954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a` (commit message), `test_frozen_config.py` passed,
 and no `OVERRIDE.md` was needed.
 
+**Run 7 queued a shorter cut of a quote rejected in run 4.** P-0016 was a shorter cut of P-0001, and the Evidence Desk's first duplicate check compared quotes for equality, so it did not match. Desk commit `42d2d2c` added overlap matching: when one normalized quote contains the other and both are at least 25 characters, the proposal is refused as `already_proposed:<id> (<status>)`. `tests/test_already_proposed.py` in the Desk repo covers a shorter and a longer cut, an earlier proposal that was rejected, approved or exported, the same quote on another URL (not refused) and a short shared fragment (not refused). The duplicate flag and the refusal call one function, `excerpts_overlap`, so the two rules use the same test.
+
+**Run 6 flagged P-0015 as a duplicate of C01 because both quotes sit in one paragraph.** The only rule that matched was a shared locator on the same source, and the two quotes differed. Desk commit `0ffd843` made a shared locator count only next to a match on the statement or the quote (`text_equal`, `excerpt_equal` or `excerpt_overlap`); by itself it is not a flag. The tests `test_a_shared_locator_alone_is_not_a_duplicate` and `test_end_quote_is_not_flagged_against_the_start_claim_for_sharing_a_paragraph` pin it.
+
+**Run 8 queued six drafts from pages unchanged since run 6.** The five pages that were fetched had the same content hash in runs 4, 6, 7 and 8, and the scout drafted from them again (P-0017 to P-0022). Desk commit `70ef50e` compares each page's content hash with the one the last finished run read. `fetch_page` then answers `unchanged: true` with no text, and `submit_proposal` refuses anything for that page as `page_unchanged:<short hash>`. The "Re-read all pages" option turns the check off for one run and the run records it. `tests/test_unchanged_pages.py` covers a changed page, a page that failed last time, a page no finished run read, and a run that did not finish (not a baseline). Run 9 read the same five pages, marked all five unchanged and queued 0.
+
 ## Engineering challenges and how they were solved
 
 - **Long full-profile runs.** The freeze and regenerate tests take minutes each. `69a1e7f` added the `slow` marker and
@@ -215,6 +221,30 @@ The spec is `.kiro/specs/eventweft-mcp/`: 11 requirements in EARS form, a design
 - **Steering.** `.kiro/steering/investigation-answers.md` (`inclusion: always`) tells the agent to answer incident questions from these tools rather than files, cite claim ids and sources, keep every number's label, and use no causal language.
 - **Hook.** `evidence-conflicts-on-save` is an agent hook on `data/seed/evidence.yaml`. It asks the agent to run `find_conflicts` and `get_ground_stop_candidates` and report any new or changed conflict. The server is long-running and caches the evidence, so it reloads any committed file whose hash changed before each call. A test edits a seed and sees the change on the next call.
 
+## Kiro Crew: the Evidence Desk
+
+The Evidence Desk, https://github.com/sainithya-2001/eventweft-evidence-desk, is a separate repository: a Kiro Crew app that keeps this investigation's evidence current. Its own spec came first, in `.kiro/specs/evidence-desk/` (14 requirements in EARS form, a design and a task list), and its steering file holds the guardrails below.
+
+- **Crew features it uses.**
+  - The app manifest, `app.json`, declares the agent, the skill, the cron job, a Python backend with a UI page, and the permissions it needs (network, storage, cron).
+  - The agent, `agents/evidence-scout.json`, lists its tools. It has no file-write or shell tool and no tool to approve, reject, edit or export.
+  - The skill, `skills/evidence-scout/SKILL.md`, gives it the procedure and the guardrails at run time.
+  - The cron job `evidence-scout-daily` (`0 6 * * *`) runs the scout every day. "Run scout now" starts a run on demand.
+  - Its own MCP server, `backend/mcp_server.py`, has five tools: `start_run`, `list_watchlist`, `fetch_page`, `submit_proposal` and `finish_run`.
+  - This repository's MCP server is a read-only tool source. The agent allows four of its 11 tools: `list_claims`, `get_claim`, `get_ground_stop_candidates` and `find_conflicts`.
+- **How the two repos connect.**
+  - The Desk reads `data/seed/evidence.yaml` and starts `python -m eventweft.mcp` through `backend/eventweft_mcp_launcher.py`, from one setting (`eventweft_path`).
+  - The scout compares each draft with the existing claims and the ground-stop candidates through those tools, and queues it in the seed's claim format.
+  - The Desk checks every export by loading the merged file through `eventweft.evidence.seed.read_seed`. That function forbids extra keys, so each exported claim names its proposal in a `# from proposal P-000N` comment.
+  - A person approves each proposal. The export is `evidence.patch`, and a person applies it here with `git apply --check` and `git apply`. A test in the Desk repo checks that an export leaves this repository's files unchanged.
+  - The frozen record and the config hash (`954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a`) do not change when an export is applied, because `data/seed/evidence.yaml` is not an input to either. With C13 to C16 applied, the hashes of both files are the same as before, and `python -m eventweft.runs.regenerate` still verified all 10 runs and 6 validation records.
+  - Claims through the Desk: C13 from P-0004, C14 from P-0007, C15 from P-0009 and C16 from P-0019.
+- **Guardrails, enforced by the Desk's backend and not by the prompt.**
+  - A quote must appear verbatim in the fetched page text. A proposal needs a locator, uses no causal language, and is classified `reported` only.
+  - A near duplicate is flagged and queued. A quote already proposed is refused as `already_proposed:<id> (<status>)`, including a longer or shorter cut of it. A quote already in `evidence.yaml` from the same source is refused as `already_in_evidence`. A page whose content hash equals the one the last finished run read is refused as `page_unchanged`.
+  - Pages that return 401, 403, 429 or 451 are recorded as failed and are not fetched another way.
+- **Per-run counters.** The Desk counts from its own run log, not from the scout, and stores them on the run row: pages read, pages unchanged, pages failed (with the HTTP status codes), proposals queued, refusals as already proposed, as already in evidence and as page unchanged, and proposals rejected by guardrails. The "Re-read all pages" option is recorded on the run too. `finish_run` returns a summary that quotes these numbers, and each accepted proposal is logged as `queued P-xxxx`. In run 9 the counters read: pages read 5, unchanged 5, failed 2 (HTTP 403 twice), queued 0.
+
 ## Numbers
 
 | What | Value | Source |
@@ -222,12 +252,14 @@ The spec is `.kiro/specs/eventweft-mcp/`: 11 requirements in EARS form, a design
 | Backend tests | 969 (43 property tests, 29 `slow`) | `pytest --collect-only` |
 | Tests selected by the on-save hooks (`fast` profile) | 606 (engine group), 186 (schema group) | `scripts/check_test_selection.py` |
 | Full suite, fresh clone, `HYPOTHESIS_PROFILE=full` | 930 passed, 39 skipped | `a0f5ac2` |
-| Frontend tests | 138 in 7 files | `frontend/test/` |
+| Frontend tests | 219 in 10 files | `npx vitest run` in `frontend/` |
+| Evidence claims | 16 (C01 to C12 the original seed, C13 to C16 through the Evidence Desk), with 7 sources and 9 timeline events | `data/seed/evidence.yaml`, loaded with `eventweft.evidence.seed.read_seed` |
+| Evidence Desk tests | 140 passed | `pytest tests` in the Desk repo, run with this repository's interpreter |
 | Full-suite duration, fresh Windows clones | 900 s and 1,867 s | task 15.2 runs |
 | PostgreSQL trigger tests | 26 passed against PostgreSQL 16 | Linux clone, `test_pg_triggers.py` with `TEST_DATABASE_URL` |
 | `python -m eventweft.runs.regenerate` | about 2 minutes on a fresh Linux clone, about 6 minutes on Windows | `README.md` |
 | Rebuild result | all 10 runs and 6 validation records hash-identical | `README.md`, `a0f5ac2` |
-| Static snapshot | 8,221 gzip-compressed JSON files, 15.0 MB with the manifest | `README.md` |
+| Static snapshot | 8,221 gzip-compressed JSON files, 15.78 MB (15,784,781 bytes) with the manifest | sum of the file sizes under `frontend/public/snapshot/` (8,222 files including `manifest.json`), in decimal MB |
 | Backtest, baseline | M 620,697 vs D 771,688 total excess departure delay minutes: 80% reproduced, percentage error −19.6% | `docs/methodology.md`, `results/validation_2023/baseline/window_totals.json` |
 | Backtest, position-unknown excluded | percentage error −14.4% | same |
 | Sensitivity variants (6) | percentage error −10.6% (`rate_p90`) to −37.1% (`ground_stop_S2`); every variant under-predicts | `docs/methodology.md` §7 |

@@ -12,7 +12,7 @@ The first incident is the January 11, 2023 FAA NOTAM outage and nationwide groun
 
 This is the static snapshot of the frozen v0.1 backtest. The live re-run needs the local API; see "Reproduce the backtest" below.
 
-The demo is a static snapshot. `scripts/export_static_snapshot.py` writes every API response the frontend uses to `frontend/public/snapshot/`: 8,221 gzip-compressed JSON files, 15.0 MB with the manifest. `manifest.json` lists the SHA-256 of every stored file and the frozen config hash (`954b296d…`). With `EVENTWEFT_DATA_MODE=snapshot` the frontend reads those files and makes no API call. In the demo, the run records show each run's stored result hash and whether it matches the frozen record; a live re-run needs the local API (see "Reproduce the backtest", and Backend and Frontend below, or Docker). Deployment steps: `deploy/vercel/DEPLOY.md`.
+The demo is a static snapshot. `scripts/export_static_snapshot.py` writes every API response the frontend uses to `frontend/public/snapshot/`: 8,221 gzip-compressed JSON files, 15.78 MB with the manifest. `manifest.json` lists the SHA-256 of every stored file and the frozen config hash (`954b296d…`). With `EVENTWEFT_DATA_MODE=snapshot` the frontend reads those files and makes no API call. In the demo, the run records show each run's stored result hash and whether it matches the frozen record; a live re-run needs the local API (see "Reproduce the backtest", and Backend and Frontend below, or Docker). Deployment steps: `deploy/vercel/DEPLOY.md`.
 
 ## Reproduce the backtest
 
@@ -91,6 +91,26 @@ Example questions for a Kiro chat:
 - "What if the stop had been lifted 17 minutes earlier?"
 
 The steering file `.kiro/steering/investigation-answers.md` tells the agent to answer such questions from these tools, cite claim ids and sources, keep every label and use no causal language. The hook `evidence-conflicts-on-save` asks the agent to run `find_conflicts` and `get_ground_stop_candidates` when `data/seed/evidence.yaml` is saved. The server reloads the saved file on the next call. Kiro runs file-save hooks for edits the agent makes, not for manual saves in the editor.
+
+## Keeping the evidence current (Evidence Desk)
+
+The [Evidence Desk](https://github.com/sainithya-2001/eventweft-evidence-desk) is a separate repository: a [Kiro Crew](https://kiro.dev/docs/crew/apps/) app that keeps this investigation's evidence current. It reads `data/seed/evidence.yaml` and never writes to this repository.
+
+1. A daily scout (06:00 local time, or on demand) reads the Desk's watch list, which is seeded with the 7 sources in `evidence.yaml`. It uses this repository's MCP tools read-only (`list_claims`, `get_claim`, `get_ground_stop_candidates`, `find_conflicts`) to compare each draft with the existing claims and the ground-stop candidates, then queues it as a proposal in `evidence.yaml`'s claim format.
+2. A person approves, edits or rejects each proposal. A rejection needs a reason.
+3. Approved claims export as `evidence.patch`. You check it with `git apply --check` and apply it to `data/seed/evidence.yaml`.
+
+The Desk's backend refuses these automatically, whatever the scout drafts:
+
+- a quote that was already proposed, including a longer or shorter cut of it (one contains the other, 25 characters or more): `already_proposed:<id>`;
+- a quote already in `evidence.yaml` from the same source: `already_in_evidence`;
+- a page whose content hash equals the one the last finished run read: `page_unchanged`.
+
+Applying an export does not change the frozen record or the config hash (`954b296d…`). The record holds the config hash, the BTS dataset hashes, the engine version and the run results, and `data/seed/evidence.yaml` is not an input to any of them. `evidence.yaml` now holds 16 claims. C01 to C12 are the original seed. C13, C14 and C15 came through the Desk from proposals P-0004, P-0007 and P-0009, and C16 from P-0019, as the `# from proposal` comments in the file record.
+
+![The Evidence Desk's run list: run 9 read 5 pages, all unchanged, recorded 2 pages that returned HTTP 403 as failed, and queued 0 proposals](docs/images/evidence-desk-run.png)
+
+![An Evidence Desk proposal card, P-0019, exported as C16: its quote, source and locator, the duplicate and source checks, the scout's assessment, the saved EVENTWEFT tool output, and the audit trail from page fetch to approval](docs/images/evidence-desk-proposal.png)
 
 ## Tests
 
