@@ -57,7 +57,7 @@ describe("claims", () => {
     fireEvent.click(within(filters).getByRole("checkbox", { name: "secondary" }));
     const withType = (type: string) => CLAIMS.filter((c) => (c.sources ?? []).some((s) => s.source_type === type)).map((c) => c.id);
     expect(shownClaims()).toEqual(withType("primary")); // the claims with a primary source
-    expect(withType("primary")).toEqual(["C01", "C02", "C03", "C04", "C05", "C06", "C13", "C14"]);
+    expect(withType("primary")).toEqual(["C01", "C02", "C03", "C04", "C05", "C06", "C13", "C14", "C16"]);
     expect(screen.getByText("Showing the claims that match the filters.")).toBeInTheDocument();
     fireEvent.click(within(filters).getByRole("checkbox", { name: "secondary" }));
     fireEvent.click(within(filters).getByRole("checkbox", { name: "primary" }));
@@ -210,6 +210,45 @@ describe("supporting claims from other sources", () => {
     expect(claimCard("C15")).toHaveTextContent("reported");
   });
 });
+describe("a date-only claim (C16, P-0019)", () => {
+  const C16 = CLAIMS.find((c) => c.id === "C16")!;
+  const boundaries = INCIDENT.ground_stop.candidates.flatMap((c) =>
+    (["start", "end"] as const).flatMap((which) => (c[which] ? [{ candidate: c, which, b: c[which]! }] : [])),
+  );
+
+  it("is in the claims, dated to the day only, from the Nolen testimony", () => {
+    expect(C16.valid_time).toBe("2023-01-11");
+    expect(C16.text).toContain("the system appeared to have been restored, but formatting issues persisted");
+    expect((C16.sources ?? []).map((s) => s.source_id)).toEqual(["faa-nolen-testimony-2023-02-15"]);
+  });
+
+  it("gets no timeline entry", () => {
+    expect(TIMELINE.some((e) => e.claim_id === "C16")).toBe(false);
+  });
+
+  it("supports no reading, sits behind none, and is about neither boundary", () => {
+    expect([isAboutBoundary(C16, "start"), isAboutBoundary(C16, "end")]).toEqual([false, false]);
+    for (const { candidate, which, b } of boundaries) {
+      const label = `${candidate.label} ${which}`;
+      expect(supportingClaims(candidate.source_id, b, CLAIMS, which).map((c) => c.id), label).not.toContain("C16");
+      expect(claimsBehind(candidate.source_id, b, CLAIMS).map((c) => c.id), label).not.toContain("C16");
+    }
+  });
+
+  it("is not one of the ground-stop claims, and changes no conflict", () => {
+    expect(INCIDENT.ground_stop.claim_ids).not.toContain("C16"); // the API lists claims whose text mentions the ground stop
+    expect(findConflicts(INCIDENT, CLAIMS).flatMap((c) => c.readings.flatMap((r) => r.claims.map((x) => x.id)))).not.toContain("C16");
+  });
+
+  it("shows as a claim card, outside every candidate's readings and supporting claims", async () => {
+    await renderEvidence();
+    expect(claimCard("C16")).toHaveTextContent("formatting issues persisted");
+    expect(claimCard("C16")).not.toHaveClass("claim-conflict");
+    const links = [...document.querySelectorAll<HTMLElement>("article[data-candidate] a")].map((a) => a.textContent);
+    expect(links).not.toContain("C16");
+  });
+});
+
 describe("conflicting claims", () => {
   it("finds the end-time conflict between C02 and C04 from the evidence, and no start-time conflict", () => {
     expect(quotedPart('FAA STATEMENT 8:50 a.m. EST: "The ground stop has been lifted."')).toBe("The ground stop has been lifted.");

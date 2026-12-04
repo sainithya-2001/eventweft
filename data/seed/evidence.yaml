@@ -234,6 +234,18 @@ claims:
       - source_id: aopa-notam-outage-2023-01-11
         locator: "paragraph 3, beginning \"The outage quickly became the top national news\""
         excerpt: "The agency posted notice at 9:07 a.m. that the ground stop had been lifted."
+  # from proposal P-0019
+  - id: C16
+    text: "In testimony dated 2023-02-15, Nolen said that in the early morning hours of 2023-01-11 the system appeared to have been restored, but formatting issues persisted."
+    classification: reported
+    confidence: medium
+    valid_time: "2023-01-11"
+    entity_ids: ["incident:faa-notam-2023-01-11"]
+    uncertainty_note: "Date only. The source says 'early morning hours' with no clock time."
+    sources:
+      - source_id: faa-nolen-testimony-2023-02-15
+        locator: "section \"NOTAM Service Interruption and Response\", paragraph 1"
+        excerpt: "In the early morning hours of January 11, 2023, the system appeared to have been restored, but formatting issues persisted."
 timeline:
   - id: tl-01
     title: "NOTAMs posted after 1:05 p.m. ET removed"

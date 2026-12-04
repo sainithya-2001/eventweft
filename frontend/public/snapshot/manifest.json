@@ -19,8 +19,8 @@
    "url": "/incidents/faa-notam-2023-01-11"
   },
   "incidents/faa-notam-2023-01-11/claims.json.gz": {
-   "bytes": 3452,
-   "sha256": "2b05ff2542ed6f2976aeb60d6de6961a5aec6a7c1855c176eb5cb09cbc01153e",
+   "bytes": 3576,
+   "sha256": "60b14419b9f08ac5591d27c486da98d186d1b966f10e02faad5aa26749bcbb03",
    "url": "/incidents/faa-notam-2023-01-11/claims"
   },
   "incidents/faa-notam-2023-01-11/network/airport/ABE.json.gz": {
@@ -41117,6 +41117,6 @@
  "frozen_config_sha256": "954b296d4aa3762a1755e380d4d450d119a17d122097063d1fe46c1783d3f26a",
  "incident_id": "faa-notam-2023-01-11",
  "snapshot": "eventweft",
- "total_bytes": 13821370,
+ "total_bytes": 13821494,
  "url_to_file": "path without the leading slash, then '~' and the query string if any, then '.json.gz'"
 }

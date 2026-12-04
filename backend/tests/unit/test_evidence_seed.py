@@ -87,13 +87,13 @@ def test_the_approved_excerpts_are_verbatim(session: Session) -> None:
 
 def test_claims_and_their_classification(session: Session) -> None:
     claims = {c.id: c for c in session.scalars(select(Claim))}
-    assert sorted(claims) == [f"C0{i}" for i in range(1, 10)] + ["C10", "C11", "C12", "C13", "C14", "C15"]
+    assert sorted(claims) == [f"C0{i}" for i in range(1, 10)] + ["C10", "C11", "C12", "C13", "C14", "C15", "C16"]
     assert {c.classification for c in claims.values()} == {"reported"}  # nothing is confirmed
     assert {c.status for c in claims.values()} == {"accepted"}
     assert {c.id: c.confidence for c in claims.values()} == {
         "C01": "medium", "C02": "medium", "C03": "high", "C04": "medium", "C05": "high",
         "C06": "high", "C07": "medium", "C08": "medium", "C09": "medium", "C10": "medium",
-        "C11": "medium", "C12": "medium", "C13": "high", "C14": "high", "C15": "medium",
+        "C11": "medium", "C12": "medium", "C13": "high", "C14": "high", "C15": "medium", "C16": "medium",
     }  # fmt: skip
     assert session.scalars(select(ClaimAudit)).all() == []  # loading writes no reclassification
     assert {c.incident_id for c in claims.values()} == {INCIDENT}
@@ -105,7 +105,7 @@ def test_claim_valid_times(session: Session) -> None:
         "C01": "2023-01-11T12:15:00Z", "C02": "2023-01-11T14:07:00Z", "C03": "2023-01-11T13:15:00Z",
         "C04": "2023-01-11T13:50:00Z", "C05": "2023-01-11T12:15:00Z", "C06": "2023-01-20T00:15:00Z",
         "C07": "2023-01-10T18:05:00Z", "C08": None, "C09": None, "C10": "2023-01-04", "C11": "2023-02-01", "C12": "2023-01-25",
-        "C13": "2023-01-11T23:30:00Z", "C14": "2023-02-15", "C15": "2023-01-11T14:07:00Z",
+        "C13": "2023-01-11T23:30:00Z", "C14": "2023-02-15", "C15": "2023-01-11T14:07:00Z", "C16": "2023-01-11",
     }  # fmt: skip
 
 
@@ -227,6 +227,6 @@ def test_the_seed_loads_into_a_fresh_database_twice_independently(seed: Seed) ->
         Base.metadata.create_all(engine)
         with Session(engine) as s:
             loaded = load_seed(s, SEED_PATH)
-            assert len(loaded.claims) == 15 and len(loaded.sources) == 7 and len(loaded.timeline) == 9
+            assert len(loaded.claims) == 16 and len(loaded.sources) == 7 and len(loaded.timeline) == 9  # C16 is date-only: no timeline entry
             assert len(loaded.claims) == len(seed.claims) and len(s.scalars(select(Claim)).all()) == len(seed.claims)
         engine.dispose()

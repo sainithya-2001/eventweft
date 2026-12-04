@@ -379,6 +379,31 @@
      "dataset_ref": null
     }
    ]
+  },
+  {
+   "id": "C16",
+   "text": "In testimony dated 2023-02-15, Nolen said that in the early morning hours of 2023-01-11 the system appeared to have been restored, but formatting issues persisted.",
+   "classification": "reported",
+   "confidence": "medium",
+   "status": "accepted",
+   "valid_time": "2023-01-11",
+   "entity_ids": [
+    "incident:faa-notam-2023-01-11"
+   ],
+   "uncertainty_note": "Date only. The source says 'early morning hours' with no clock time.",
+   "rationale": null,
+   "sources": [
+    {
+     "source_id": "faa-nolen-testimony-2023-02-15",
+     "title": "The Federal Aviation Administration's NOTAM System Failure and its Impacts on a Resilient National Airspace",
+     "publisher": "Federal Aviation Administration (Billy Nolen, Acting Administrator, testimony to the Senate Committee on Commerce, Science, and Transportation)",
+     "url": "https://www.transportation.gov/federal-aviation-administrations-notam-system-failure-and-its-impacts-resilient-national-airspace",
+     "source_type": "primary",
+     "locator": "section \"NOTAM Service Interruption and Response\", paragraph 1",
+     "excerpt": "In the early morning hours of January 11, 2023, the system appeared to have been restored, but formatting issues persisted.",
+     "dataset_ref": null
+    }
+   ]
   }
  ]
 }
